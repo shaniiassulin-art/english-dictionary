@@ -2948,7 +2948,7 @@ function wBind(w,x){
 function wBadSent(){const R=WS&&WS.res,sn=R&&R.snap;if(!sn)return;const k=WS.list[WS.i];let w=AMS.w[k];if(!w)return;
   const cur=WS.cur||{},ens=[...new Set([R.en,cur.en,w.rv&&w.rv.en,w.rvh&&w.rvh.en,w.trc&&w.trc.en].filter(Boolean))],hes=R.task==='hecl'?[...new Set([R.he,w.rvh&&w.rvh.he].filter(Boolean))]:[];
   let old=null;try{old=JSON.parse(sn.w)}catch(e){}
-  if(!R.ok&&old){const o2=old;delete o2.rv;delete o2.rvh;delete o2.trc;AMS.w[k]=o2;w=o2;WS.again=sn.again.concat(sn.again.includes(k)?[]:[k]);WS.list.length=sn.n;WS.ok=sn.ok;WS.bad=sn.bad;if(WS.opts)delete WS.opts[k]}
+  if(!R.ok&&old){const o2=old;delete o2.rv;delete o2.rvh;delete o2.trc;AMS.w[k]=o2;w=o2;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.list.push(k);WS.ok=sn.ok;WS.bad=sn.bad;if(WS.opts)delete WS.opts[k]}
   const hs=wHeSent(w);if(R.task==='hecl'&&hs)hes.push(hs);
   w.used=(w.used||[]).filter(x=>!ens.includes(x)&&!hes.some(h=>x==='he:'+h)).concat(ens,hes.map(h=>'he:'+h)).slice(-30);w.bads=(w.bads||[]).concat(ens).slice(-12);
   if(w.rv&&ens.includes(w.rv.en))delete w.rv;if(w.rvh)delete w.rvh;if(w.trc&&ens.includes(w.trc.en))delete w.trc;
@@ -3027,20 +3027,22 @@ function wNextWord(){WS.nwOpen=0;WS.e2hOther='';WS.draft='';WS.busy=false;WS.cur
   if(WS.i>=WS.list.length&&WS.mode==='r2')WS.mode='rev';
   wSave();draw();window.scrollTo(0,0)}
 /* result of a recall: the stage goes up (a hint keeps it), a miss goes back and comes again at the end of this session */
-function wAfter(w,ok){w=wLive(w);if(WS.res&&!WS.res.snap)WS.res.snap={w:JSON.stringify(w),again:(WS.again||[]).slice(),n:(WS.list||[]).length,ok:WS.ok||0,bad:WS.bad||0};if(WS.res&&!WS.res.task)WS.res.task=wTaskNow(w);if(WS.res&&WS.res.st0==null)WS.res.st0=w.st;if(!ok)wMiss(w);/* the answered task stays on screen even after the stage changes */
+function wAfter(w,ok){w=wLive(w);if(WS.res&&!WS.res.snap)WS.res.snap={w:JSON.stringify(w),again:(WS.again||[]).slice(),re:(WS.re||[]).slice(),n:(WS.list||[]).length,ok:WS.ok||0,bad:WS.bad||0};if(WS.res&&!WS.res.task)WS.res.task=wTaskNow(w);if(WS.res&&WS.res.st0==null)WS.res.st0=w.st;if(!ok)wMiss(w);/* the answered task stays on screen even after the stage changes */
   if(WS.mode==='r2'){/* second round of the new words, same session: practice only */if(WS.perWord&&WS.round){if(ok){w.lr=Math.max(lrOf(w),WS.round+1);if(w.lr>=5)wLrDoneMark(w);if(w.lr>=5&&w.st>=1&&w.st<WMAST)wR1Wait(w)/* review 1 = once the whole day's learning is done, else tomorrow */}else wRequeue(w)}wHeUsed(w);if(w.rvh){if(w.rvh.en)w.used=(w.used||[]).filter(x=>x!==w.rvh.en).concat(w.rvh.en).slice(-24);delete w.rvh}if(w.rv&&String(w.rv.st)[0]==='L'){w.used=(w.used||[]).filter(x=>x!==w.rv.en).concat(w.rv.en).slice(-24);delete w.rv}wLog(w,'r2',ok?1:0,WS.hint||0);w.t=amNow();if(!ok&&!(WS.again||[]).includes(wK(w)))WS.again=(WS.again||[]).concat(wK(w));if(ok)WS.ok=(WS.ok||0)+1;amSave();return}
   if(WS.step==='first'){/* the first recall right after learning */
     wLog(w,'first',ok?(WS.hint?.5:1):0,WS.hint||0);if(ok)w.ok=(w.ok||0)+1;else w.bad=(w.bad||0)+1;w.st=1;w.due=amNow()+WINT[1];w.t=amNow();if(!(WS.counted&&WS.counted.includes(wK(w)))&&WS.jr)jrCount(WS.jr);AMS.nd[dayKey()]=(AMS.nd[dayKey()]||0)+(WS.counted&&WS.counted.includes(wK(w))?0:1);WS.counted=(WS.counted||[]).concat(wK(w));
     if(!ok){WS.again=(WS.again||[]).filter(k=>k!==wK(w)).concat(wK(w))}amSave();return}
   wGrade(w,ok,WS.hint||0)}
+/* a missed review comes again at the end of this round – added to the list at once, so the count at the top grows right away (her request) */
+function wAgainNow(k){if(!WS||!WS.list)return;const rest=WS.list.slice(WS.i+1);if(!(rest.includes(k)&&(WS.re||[]).includes(k)))WS.list.push(k);WS.re=(WS.re||[]).filter(x=>x!==k).concat(k)}
 function wGrade(w,ok,hint){w=wLive(w);const k=wK(w),task=WS&&WS.res&&WS.res.task||wTask(w);
   if((WS.re||[]).includes(k)){wLog(w,'re',ok?1:0,hint);wSentUsed(w);w.t=amNow();if(ok)WS.ok=(WS.ok||0)+1;
     /* wrong again: once more at the end of this round, with another sentence – the word moves on only when she gets it right (her request) */
-    else if(!(WS.again||[]).includes(k))WS.again=(WS.again||[]).concat(k);amSave();return}
+    else wAgainNow(k);amSave();return}
   wLog(w,task,ok?(hint?.5:1):0,hint);
   /* right without a hint: one stage up; with a hint: same stage again; wrong: one stage back (her request, Nov 23) */
   if(ok){w.ok=(w.ok||0)+1;if(task==='en2he')delete w.e2hBad;if(!hint)w.st=Math.min(WMAST,w.st+1);if(w.st>=WMAST)wMaster(w);else w.due=amNow()+WINT[w.st]}
-  else{/* wrong: one review back (Nov 23, her request; was two), practised again at the end of this round (WS.again), next review tomorrow – not again 20 min after the round (Nov 16, her request) */w.bad=(w.bad||0)+1;w.st=Math.max(1,w.st-1);w.due=amNow()+DAY;if(!(WS.again||[]).includes(k))WS.again=(WS.again||[]).concat(k)}
+  else{/* wrong: one review back (Nov 23, her request; was two), practised again at the end of this round (WS.again), next review tomorrow – not again 20 min after the round (Nov 16, her request) */w.bad=(w.bad||0)+1;w.st=Math.max(1,w.st-1);w.due=amNow()+DAY;wAgainNow(k)}
   wSentUsed(w);
   w.t=amNow();if(ok)WS.ok=(WS.ok||0)+1;else WS.bad=(WS.bad||0)+1;amSave()}
 /* the sentence just answered goes to the used ones, so the next question has another one */

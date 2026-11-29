@@ -8,13 +8,14 @@ with sync_playwright() as p:
     const w=AMS.w[k],o=[];
     o.push(sSim('My father reads in his study.','My father is working quietly in his study right now.',w));
     o.push(sSim('My father reads in his study.','She left her keys on the desk in the study.',w));
-    wStart('rev');WS.res={ok:false,task:'mc'};wAfter(w,false);o.push(WS.again.join());
-    WS.i=WS.list.length-1;WS.res=null;wNextWord();o.push(WS.re.join(),WS.list.length,WS.i);
-    WS.res={ok:false,task:'mc'};wAfter(AMS.w[k],false);o.push((WS.again||[]).join());
+    wStart('rev');WS.res={ok:false,task:'mc'};wAfter(w,false);o.push((WS.re||[]).join()+'|'+WS.list.length);
+    WS.i=0;WS.res=null;wNextWord();o.push(WS.re.join(),WS.list.length,WS.i);
+    WS.res={ok:false,task:'mc'};wAfter(AMS.w[k],false);o.push((WS.re||[]).join()+'|'+WS.list.length);
     WS.res=null;wNextWord();o.push(WS.list.length,WS.i);
-    WS.res={ok:true,task:'mc'};wAfter(AMS.w[k],true);o.push((WS.again||[]).length);
+    WS.res={ok:true,task:'mc'};wAfter(AMS.w[k],true);o.push(WS.list.length-WS.i-1);
     return o})()""")
   print(r)
   assert r[0] is True and r[1] is False,'similarity'
-  assert r[2]=='c:study#1' and r[6]=='c:study#1' and r[7]==3 and r[9]==0,'redo until right'
+  # Nov 29: a miss is added to the list at once (the count at the top grows)
+  assert r[2]=='c:study#1|2' and r[6]=='c:study#1|3' and r[7]==3 and r[9]==0,('redo until right',r)
   assert not errs,errs;print('OK');b.close()
