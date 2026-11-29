@@ -16,6 +16,11 @@ with sync_playwright() as p:
   pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
   pg.evaluate("""(()=>{AMS.w={};const c=DW.find(c=>c.e==='usually');const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:5,pv:2,due:Date.now()-1000,log:[],t:Date.now(),used:[]};WS=null;go({screen:'amw'});wStart('rev')})()""");pg.wait_for_timeout(2500)
   print(pg.evaluate("wTaskNow(Object.values(AMS.w)[0])"))
+  # before answering (Nov 29, her request): the link is there and fixes the sentence in place, still unanswered
+  assert pg.locator('.screen .am-card #wBadS').count()==1,'link before answering'
+  pg.click('#wBadS');pg.wait_for_timeout(1500)
+  r=pg.evaluate("[WS.res,(Object.values(AMS.w)[0].rvh||{}).he||'']");print('before',r);assert r[0] is None and r[1]=='אני _____ הולכת לחדר כושר בבוקר.'
+  pg.evaluate("delete Object.values(AMS.w)[0].rvh;Object.values(AMS.w)[0].used=[];draw()");pg.wait_for_timeout(1500)
   pg.locator('[data-wmc]').first.click();pg.wait_for_timeout(800)
   assert pg.locator('.screen .am-card #wBadS').count()==1
   pg.click('#wBadS');pg.wait_for_timeout(1500)
