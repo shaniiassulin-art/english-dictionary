@@ -51,7 +51,7 @@ function amMerge(a,b){a=a||{};b=b||{};const o={a:{},w:{},n:(b.t||0)>(a.t||0)?b.n
 function amPathVer(w){const want=WTROFF?2:1,have=w.pv===2?2:1;if(have===want){if(WTROFF&&w.pv!==2)w.pv=2;return}const st=w.st||0;
   if(want===2){const M={4:4,5:4,6:5,7:5};if(M[st]!=null){if(M[st]!==st||st===4)delete w.rv;w.st=M[st];if(w.st>=WMAST)w.due=0}w.pv=2}
   else{const M={4:5,5:7};if(M[st]!=null){w.st=M[st];delete w.rv;if(w.st>=7)w.due=0}w.pv=1}}
-function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const w=A[k];if(!w||typeof w!=='object'||typeof w.e!=='string'||!w.e){delete A[k];continue}if(!w.k)w.k=k;amPathVer(w);/* a stored Gemini sentence with another meaning of the word (made before senseOk) is dropped – a new one is made (no t bump) */try{if(typeof senseOk==='function'&&DIX){if(w.trc&&w.trc.he&&w.trc.src==='ai'&&!senseOk(w,w.trc.he))delete w.trc;if(w.rv&&w.rv.he&&w.rv.src==='ai'&&!senseOk(w,w.rv.he))delete w.rv}}catch(e){}
+function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const w=A[k];if(!w||typeof w!=='object'||typeof w.e!=='string'||!w.e){delete A[k];continue}if(!w.k)w.k=k;amPathVer(w);if(w.e2hBad&&typeof w.e2hBad!=='number')delete w.e2hBad;if(w.e2hBad===1)delete w.e2hBad;/* a stored Gemini sentence with another meaning of the word (made before senseOk) is dropped – a new one is made (no t bump) */try{if(typeof senseOk==='function'&&DIX){if(w.trc&&w.trc.he&&w.trc.src==='ai'&&!senseOk(w,w.trc.he))delete w.trc;if(w.rv&&w.rv.he&&w.rv.src==='ai'&&!senseOk(w,w.rv.he))delete w.rv}}catch(e){}
   /* Hebrew sentences blanked straight from a book translation (Nov 16 version) could blank the wrong word – dropped, made again */
   if(w.rvh&&!w.rvh.g&&w.rvh.src!=='ai')delete w.rvh;if(typeof w.st!=='number')w.st=0;
   /* a card's word (c:<id>) learns that card's single meaning – older entries could hold all the meanings joined */
@@ -2341,7 +2341,7 @@ const wHard=w=>w.st>0&&w.st<WMAST&&((w.bad||0)>=3||((w.bad||0)>=2&&(wAcc(w)??1)<
 /* the name of the task a word really gets now (a fallback when it has no fitting sentence) */
 const WTN={hecl:'משפט בעברית',tr:'תרגום משפט',mc:'משפט באנגלית',en2he:'הפירוש בעברית'};
 const wRevLbl=s=>s>=WMAST?'🏆 נלמדה':s>=1?`חזרה ${s} · ${WREV[s][1]}`:'עוד לא התחילה';
-const wFb=(w,s)=>{const t=wTask(w),n=WTN[t];return n&&t!==WPATH[s]?` (במילה הזו: ${n} – אין לה משפט מתאים)`:''};
+const wFb=(w,s)=>{const t=wTask(w),n=WTN[t];return n&&t!==WPATH[s]?(WPATH[s]==='en2he'?` (הפעם ${n} – טעית בפירוש קודם בסבב הזה)`:` (במילה הזו: ${n} – אין לה משפט מתאים)`):''};
 /* the learning round a word is in: 1–4 = סבב 1–4, 5 = finished learning (in the reviews) */
 const lrOf=w=>w?(w.lr!=null?w.lr:(w.st===0?1:5)):1;
 /* a word missed in any learning round goes back to round 1; it starts round 1 again by itself once all the rounds are over (Nov 16, her request) */
@@ -2436,7 +2436,7 @@ try{WS=JSON.parse(LS.get('dictAmWs')||'null')}catch(e){}
 setTimeout(()=>{try{if(WS&&!((AMS.ss||{}).ws&&AMS.ss.ws[0]))amSessPut('ws',WS);if(AQ&&!((AMS.ss||{}).aq&&AMS.ss.aq[0]))amSessPut('aq',AQ)}catch(e){}},0);
 function wStart(mode,keys,cnt){
   if(mode==='collect'){const L=(keys||[]).filter(k=>AMS.w[k]&&AMS.w[k].st===0);if(!L.length)return;WS={mode:'new',perWord:1,list:L,i:0,step:'tr',hint:0,from:S.screen,ok:0,bad:0,collect:1,t0:amNow()};if(JRGO){WS.jr=JRGO;WS.from='am';JRGO=null}wSave();go({screen:'amwl'});return}
-  if(mode==='rev'){const d=wDue(cnt||0);if(!d.length)return;WS={mode,list:d.map(w=>wK(w)),i:0,step:'recall',hint:0,from:S.screen==='am'?'am':'amw',ok:0,bad:0}}
+  if(mode==='rev'){const d=wDue(cnt||0);if(!d.length)return;WS={mode,t0:amNow(),list:d.map(w=>wK(w)),i:0,step:'recall',hint:0,from:S.screen==='am'?'am':'amw',ok:0,bad:0}}
   else{const n=cnt||Math.max(0,wNPer()-wNewToday());if(!n)return;const q=wQueue(n);if(!q.length)return;
     q.forEach(w=>{if(w.fresh){const x=wAdd(w.e,w.h,w.c,w.src,w.k);}});q.splice(0,q.length,...q.filter(w=>AMS.w[wK(w)]));if(!q.length)return;WS={mode,perWord:1,t0:amNow(),list:q.map(w=>wK(w)),i:0,step:'tr',hint:0,from:S.screen==='am'?'am':'amw',ok:0,bad:0}}
   if(JRGO){WS.jr=JRGO;WS.from='am';JRGO=null}
@@ -2457,10 +2457,11 @@ const wPick=(w,he)=>he?(wHeOk(w)?'hecl':(wRevNow(w)||wCtx(w)||wOther(w))?'mc':'e
 /* a missed question: its sentence goes to w.used, its options are drawn again */
 function wMiss(w){w=wLive(w);const k=wK(w),t=WS&&WS.res&&WS.res.task||wTaskNow(w);
   if(t==='hecl'){const s=wHeSent(w);if(s&&!(w.used||[]).includes('he:'+s))w.used=(w.used||[]).concat('he:'+s).slice(-24)}
-  if(t==='en2he')w.e2hBad=1;
+  if(t==='en2he')w.e2hBad=(WS&&WS.t0)||1;/* only for the redo at the end of THIS round (was kept forever and turned every later review 3 into an English sentence) */
   if(WS&&WS.opts)delete WS.opts[k]}
+const wE2hBadNow=w=>!!(w.e2hBad&&WS&&(WS.t0?w.e2hBad===WS.t0:w.e2hBad!==1)&&(WS.re||[]).includes(wK(w)));
 function wTask(w){let t=WPATH[w.st]||'mc';
-  if(t==='en2he'&&w.e2hBad)t=wPick(w,0)==='en2he'?'en2he':wPick(w,0);
+  if(t==='en2he'&&wE2hBadNow(w))t=wPick(w,0)==='en2he'?'en2he':wPick(w,0);
   if(t==='hecl')t=wPick(w,1);
   else if(t==='mc')t=wPick(w,0);
   return t}
@@ -2707,7 +2708,7 @@ function wDqPage(){const key=wDqKey(),open=SESS[key]&&SESS[key].kind==='quiz',n=
   app.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>wRoundSwitch(+b.dataset.round))}
 /* going back to words already done in this round: each one is shown as it was answered (read only) */
 /* the planned question was replaced (no fitting sentence) – kept with the answer, so it shows again in "→ למילה הקודמת" (her request) */
-const fbNote=(pl,task)=>`<div class="am-fbnote">💬 כאן אמור היה להיות <b>${esc(WTN[pl])}</b>, אבל ${pl==='hecl'?'לא הצלחתי להכין משפט בעברית':'אין משפט מתאים'} למילה הזו – לכן ${esc(WTN[task]||'שאלה אחרת')}.</div>`;
+const fbNote=(pl,task)=>`<div class="am-fbnote">💬 כאן אמור היה להיות <b>${esc(WTN[pl])}</b>, אבל ${pl==='en2he'?'טעית בשאלה הזו קודם בסבב הזה, אז הפעם שאלה אחרת':pl==='hecl'?'לא הצלחתי להכין משפט בעברית למילה הזו':'אין משפט מתאים למילה הזו'} – לכן ${esc(WTN[task]||'שאלה אחרת')}.</div>`;
 /* "→ למילה הקודמת" works on every page of a round, also while a sentence is still being made */
 function wPrevBind(){const pv=$('wPrev');if(pv&&!pv.onclick)pv.onclick=()=>{WS.view=WS.hist.length-1;wSave();draw();window.scrollTo(0,0)}}
 function wHistPage(){const H=WS.hist||[],v=Math.max(0,Math.min(WS.view,H.length-1)),it=H[v],w=it&&AMS.w[it.k];if(!it||!w){WS.view=null;wSave();return draw()}
