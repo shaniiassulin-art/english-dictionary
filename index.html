@@ -5092,17 +5092,21 @@ function wBind(w,x){
   const sy=$('wSelfY');if(sy)sy.onclick=()=>{WS.res={ok:true,typed:WS.res.typed};wAfter(w,true);wSave();draw()};
   const sn=$('wSelfN');if(sn)sn.onclick=()=>{WS.res={ok:false,typed:WS.res.typed};wAfter(w,false);wSave();draw()};
   const cp=$('wCopy');if(cp){setTimeout(()=>{try{cp.focus({preventScroll:true})}catch(e){}},50);cp.oninput=()=>{if(cp.value.trim().toLowerCase()===w.e.toLowerCase()){WS.res.copied=true;wSave();draw()}}}
-  const on=$('wOn');if(on)on.onclick=wNextWord;const bs=$('wBadS');if(bs)bs.onclick=wBadSent}
+  const on=$('wOn');if(on)on.onclick=wNextWord;wBadBind()}
 /* "the sentence is wrong" (Nov 25, her request): the sentence never comes back (it goes to w.used and a list of rejected sentences that Gemini is told to avoid); a wrong answer is undone – the word goes back to the state before this question and comes again at the end of the round with another sentence, not graded */
 function wBadSent(){const R=WS&&WS.res,sn=R&&R.snap;if(!sn)return;const k=WS.list[WS.i];let w=AMS.w[k];if(!w)return;
   const cur=WS.cur||{},ens=[...new Set([R.en,cur.en,w.rv&&w.rv.en,w.rvh&&w.rvh.en,w.trc&&w.trc.en].filter(Boolean))],hes=R.task==='hecl'?[...new Set([R.he,w.rvh&&w.rvh.he].filter(Boolean))]:[];
   let old=null;try{old=JSON.parse(sn.w)}catch(e){}
-  if(!R.ok&&old){const o2=old;delete o2.rv;delete o2.rvh;delete o2.trc;AMS.w[k]=o2;w=o2;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.list.push(k);WS.ok=sn.ok;WS.bad=sn.bad;if(WS.opts)delete WS.opts[k]}
+  /* the answer is undone (right or wrong) and the same word is asked again right now with another sentence (her request) */
+  if(old){const o2=old;delete o2.rv;delete o2.rvh;delete o2.trc;AMS.w[k]=o2;w=o2;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad}
+  if(WS.opts)delete WS.opts[k];
   const hs=wHeSent(w);if(R.task==='hecl'&&hs)hes.push(hs);
   w.used=(w.used||[]).filter(x=>!ens.includes(x)&&!hes.some(h=>x==='he:'+h)).concat(ens,hes.map(h=>'he:'+h)).slice(-30);w.bads=(w.bads||[]).concat(ens).slice(-12);
   if(w.rv&&ens.includes(w.rv.en))delete w.rv;if(w.rvh)delete w.rvh;if(w.trc&&ens.includes(w.trc.en))delete w.trc;
-  w.t=amNow();R.badS=1;amSave();amToast(R.ok?'תודה – המשפט הזה לא יחזור':'המשפט סומן כלא תקין – התשובה לא נספרה, והמילה תחזור עם משפט אחר');wNextWord()}
-function wTrBind(w){
+  w.t=amNow();if(cur.en&&RVERR)delete RVERR[k];WS.res=null;WS.cur=null;WS.hint=0;WS.nwOpen=0;WS.draft='';wSave();amSave();amToast('✓ המשפט הוחלף – אותה שאלה עם משפט אחר (התשובה הקודמת לא נספרה)');draw();window.scrollTo(0,0)}
+/* the "not logical" link sits right under the sentence, not at the end of the page (her request) */
+function wBadBind(){const bs=$('wBadS');if(!bs)return;bs.onclick=wBadSent;const c=app.querySelector('.screen .am-card');if(c){c.appendChild(bs);bs.style.display='block';bs.style.margin='10px auto 0'}}
+function wTrBind(w){setTimeout(wBadBind,0);
   const tw=$('trW');if(tw)tw.onclick=()=>{if(!WS.res)return amToast('את הפירוש של המילה תראי אחרי שתכתבי את התרגום – אפשר ללחוץ על שאר המילים');WS.nwOpen=1;wSave();amRedrawKeep()};
   const ti=$('trIn');if(ti){ti.oninput=()=>{WS.draft=ti.value;wSave()};if(!WS.draft&&!WS.busy)setTimeout(()=>{try{ti.focus({preventScroll:true})}catch(e){}},50)}
   const sk=$('trSkip');if(sk)sk.onclick=()=>{delete TRERR[wK(w)];if(WS.mode==='rev'){delete RVERR[wK(w)];WS.res={typed:'',rec:1};wNextWord();return}delete RVERR[wK(w)];WS.res={typed:''};wTrDone(w,true);wNextWord()};

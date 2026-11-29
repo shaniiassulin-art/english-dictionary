@@ -21,8 +21,10 @@ with sync_playwright() as p:
   assert rv==B,'rejected sentence replaced'
   # answer wrong
   pg.locator('[data-wmc]').filter(has_not_text='case').first.click();pg.wait_for_timeout(800)
-  assert pg.locator('#wBadS').count()==1
+  assert pg.locator('#wBadS').count()==1 and pg.locator('.screen .am-card #wBadS').count()==1  # right under the sentence (Nov 29)
   st1=pg.evaluate("Object.values(AMS.w)[0].st");pg.click('#wBadS');pg.wait_for_timeout(800)
   w=pg.evaluate("Object.values(AMS.w)[0]");print(st1,w['st'],w.get('used'),pg.evaluate("WS&&WS.again"))
   assert st1==1 and w['st']==2 and w['used'].count(B)==1 and not any(x.startswith('he:') for x in w['used']) and (w.get('rv') or {}).get('en')!=B
+  # Nov 29: the same word is asked again at once, unanswered, with another sentence; the list didn't grow
+  r=pg.evaluate("[WS.res,WS.i,WS.list.length,(WS.cur||{}).en||'']");print('again',r);assert r[0] is None and r[1]==0 and r[2]==1 and r[3]!=B
   assert not errs,errs;print('OK');b.close()
