@@ -11,6 +11,7 @@ with sync_playwright() as p:
     d=r.request.post_data or ''
     if 'strict native-English editor' in d:j={"ok":('«'+A+'»') not in d,"why":"odd"}
     elif 'Write ONE English sentence' in d:N['gen']+=1;j={"en":A if N['gen']==1 else B,"he":"x במקרה y","w_he":"במקרה"}
+    elif 'is not logical or not correct' in d:j={"ok":False,"problem":"אין קשר בין המקרה לטיול","en":"The doctor will see you now, but in that case you must wait.","he":"הרופא יראה אותך עכשיו, אבל [[במקרה]] כזה עלייך לחכות."}
     else:j={}
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
@@ -22,9 +23,9 @@ with sync_playwright() as p:
   # answer wrong
   pg.locator('[data-wmc]').filter(has_not_text='case').first.click();pg.wait_for_timeout(800)
   assert pg.locator('#wBadS').count()==1 and pg.locator('.screen .am-card #wBadS').count()==1  # right under the sentence (Nov 29)
-  st1=pg.evaluate("Object.values(AMS.w)[0].st");pg.click('#wBadS');pg.wait_for_timeout(800)
+  st1=pg.evaluate("Object.values(AMS.w)[0].st");pg.click('#wBadS');pg.wait_for_timeout(2500)
   w=pg.evaluate("Object.values(AMS.w)[0]");print(st1,w['st'],w.get('used'),pg.evaluate("WS&&WS.again"))
   assert st1==1 and w['st']==2 and w['used'].count(B)==1 and not any(x.startswith('he:') for x in w['used']) and (w.get('rv') or {}).get('en')!=B
-  # Nov 29: the same word is asked again at once, unanswered, with another sentence; the list didn't grow
-  r=pg.evaluate("[WS.res,WS.i,WS.list.length,(WS.cur||{}).en||'']");print('again',r);assert r[0] is None and r[1]==0 and r[2]==1 and r[3]!=B
+  # Nov 29: Gemini checks and FIXES the sentence; the same question is asked again at once with the fixed sentence; the list didn't grow
+  r=pg.evaluate("[WS.res,WS.i,WS.list.length,(WS.cur||{}).en||'']");print('again',r);assert r[0] is None and r[1]==0 and r[2]==1 and r[3].startswith('The doctor will see you')
   assert not errs,errs;print('OK');b.close()

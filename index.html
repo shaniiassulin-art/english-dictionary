@@ -4797,7 +4797,7 @@ function wTrPage(w,h){if(WS.res&&WS.res.pend&&!TRLIVE[wK(w)]&&!WS.res.ai&&!WS.re
   h+=`<div class="am-card"><div class="w"><button class="spk" data-amsay="${esc(w.e)}">${SPK}</button><span>${esc(w.e)}</span></div><div class="am-mean"><b>${esc(w.h)}</b></div>
     ${w.as?`<p class="am-as1">💡 ${bdiEsc(w.as)}</p>`:WSGEN[k]?'<p class="hint" style="margin:0">⏳ ממציאה אסוציאציה…</p>':''}${WSGERR[k]?`<p class="hint" style="margin:0">${esc(WSGERR[k])}</p>`:''}
     <div class="am-row2">${GKEY()?`<button class="am-pill" id="wGen1" ${WSGEN[k]?'disabled':''}>✨ אסוציאציה ${w.as?'אחרת':'למילה'}</button>`:''}${(w.asSeen||[]).length>1?'<button class="am-pill" id="wPrevAs">↩ הקודמת</button>':''}</div></div>`;
-  if(res.rec)h+=`${WS.res&&WS.res.snap&&!WS.res.badS?`<button class="link small-link am-badsent" id="wBadS" style="align-self:center">⚠️ המשפט לא הגיוני או לא נכון${WS.res.ok?'':' – לא לספור את התשובה'}</button>`:''}<div class="am-cta"><button class="btn" id="wOn">${WS.i+1<WS.list.length?'המילה הבאה ←':WS.mode==='new'?'לסבב 2 – הפירוש בעברית ←':'המשך ←'}</button></div>`;
+  if(res.rec)h+=`${WS.res&&WS.res.snap&&!WS.res.badS&&!WS.res.badChk?`<button class="link small-link am-badsent" id="wBadS" style="align-self:center">⚠️ המשפט לא הגיוני או לא נכון – לבדוק ולתקן</button>`:''}<div class="am-cta"><button class="btn" id="wOn">${WS.i+1<WS.list.length?'המילה הבאה ←':WS.mode==='new'?'לסבב 2 – הפירוש בעברית ←':'המשך ←'}</button></div>`;
   return h+'</div>'}
 /* round 2: the dictionary quiz on the round's cards */
 const wDqKey=()=>'JW'+String(WS.t2||WS.t0||'').slice(-9);
@@ -4989,7 +4989,7 @@ function amWordLearn(){wRoundMigrate();setTimeout(wAutoTick,60);if(!WS||!WS.list
       if(res.pend){}else if(res.self)h+=`<p class="center" style="margin:0">הפירוש שכתבת נכון?</p><div class="am-nav"><button class="btn" id="wSelfY">✓ כן, התכוונתי לזה</button><button class="btn secondary" id="wSelfN">✗ לא</button></div>`;
       else if(false)h+=`<div class="am-step-box"><h4>כתבי את המילה פעם אחת כדי לחזק</h4><input class="am-in en" id="wCopy" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(w.e)}"></div>`;
       else{if(step==='first')h+=`<div class="am-box good"><h4>מה יקרה עכשיו עם המילה?</h4><p>✓ היא נכנסה ללמידה. המסלול שלה:</p><div class="am-next"><span>בסוף הסבב · בחירה במשפט</span><span>20 דק׳ · משפט בעברית</span><span>מחר · תרגום משפט</span><span>3 ימים · משפט חדש</span><span>שבוע · הפירוש בעברית</span><span>שבועיים · תרגום משפט</span><span>חודש · משפט חדש</span><span>🏆 נלמדה</span></div><p class="hint" style="margin:0">טעות מחזירה אותה קצת אחורה, כדי שתחזור מוקדם יותר.</p></div>`;
-        if(['hecl','mc','cloze','cloze2'].includes(task))h+=`${WS.res&&WS.res.snap&&!WS.res.badS?`<button class="link small-link am-badsent" id="wBadS" style="align-self:center">⚠️ המשפט לא הגיוני או לא נכון${WS.res.ok?'':' – לא לספור את התשובה'}</button>`:''}`;h+=`<div class="am-cta"><button class="btn" id="wOn">${WS.i+1<WS.list.length||WS.again||WS.mode==='new'?'המילה הבאה ←':'סיום'}</button></div>`}}
+        if(['hecl','mc','cloze','cloze2'].includes(task))h+=`${WS.res&&WS.res.snap&&!WS.res.badS&&!WS.res.badChk?`<button class="link small-link am-badsent" id="wBadS" style="align-self:center">⚠️ המשפט לא הגיוני או לא נכון – לבדוק ולתקן</button>`:''}`;h+=`<div class="am-cta"><button class="btn" id="wOn">${WS.i+1<WS.list.length||WS.again||WS.mode==='new'?'המילה הבאה ←':'סיום'}</button></div>`}}
     /* the next words' Hebrew sentences are made ahead */
     setTimeout(()=>{for(let j=1;j<=3;j++){const nx=WS&&WS.list&&AMS.w[WS.list[WS.i+j]];if(nx)try{if(wTaskNow(nx)==='hecl')wHeRev(nx)}catch(e){}}},400);
   }
@@ -5094,16 +5094,40 @@ function wBind(w,x){
   const cp=$('wCopy');if(cp){setTimeout(()=>{try{cp.focus({preventScroll:true})}catch(e){}},50);cp.oninput=()=>{if(cp.value.trim().toLowerCase()===w.e.toLowerCase()){WS.res.copied=true;wSave();draw()}}}
   const on=$('wOn');if(on)on.onclick=wNextWord;wBadBind()}
 /* "the sentence is wrong" (Nov 25, her request): the sentence never comes back (it goes to w.used and a list of rejected sentences that Gemini is told to avoid); a wrong answer is undone – the word goes back to the state before this question and comes again at the end of the round with another sentence, not graded */
-function wBadSent(){const R=WS&&WS.res,sn=R&&R.snap;if(!sn)return;const k=WS.list[WS.i];let w=AMS.w[k];if(!w)return;
-  const cur=WS.cur||{},ens=[...new Set([R.en,cur.en,w.rv&&w.rv.en,w.rvh&&w.rvh.en,w.trc&&w.trc.en].filter(Boolean))],hes=R.task==='hecl'?[...new Set([R.he,w.rvh&&w.rvh.he].filter(Boolean))]:[];
-  let old=null;try{old=JSON.parse(sn.w)}catch(e){}
-  /* the answer is undone (right or wrong) and the same word is asked again right now with another sentence (her request) */
-  if(old){const o2=old;delete o2.rv;delete o2.rvh;delete o2.trc;AMS.w[k]=o2;w=o2;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad}
-  if(WS.opts)delete WS.opts[k];
-  const hs=wHeSent(w);if(R.task==='hecl'&&hs)hes.push(hs);
-  w.used=(w.used||[]).filter(x=>!ens.includes(x)&&!hes.some(h=>x==='he:'+h)).concat(ens,hes.map(h=>'he:'+h)).slice(-30);w.bads=(w.bads||[]).concat(ens).slice(-12);
-  if(w.rv&&ens.includes(w.rv.en))delete w.rv;if(w.rvh)delete w.rvh;if(w.trc&&ens.includes(w.trc.en))delete w.trc;
-  w.t=amNow();if(cur.en&&RVERR)delete RVERR[k];WS.res=null;WS.cur=null;WS.hint=0;WS.nwOpen=0;WS.draft='';wSave();amSave();amToast('✓ המשפט הוחלף – אותה שאלה עם משפט אחר (התשובה הקודמת לא נספרה)');draw();window.scrollTo(0,0)}
+/* "⚠️ המשפט לא הגיוני": Gemini checks the sentence on screen and fixes it (her request – fix, not replace); a fixed sentence undoes the answer and asks the same question again with it */
+const BADP={};
+function wBadSent(){const R=WS&&WS.res,sn=R&&R.snap;if(!sn)return;const k=WS.list[WS.i];let w=AMS.w[k];if(!w||BADP[k])return;
+  const task=R.task||'mc',cur=WS.cur||{},en=R.en||cur.en||(w.trc&&w.trc.en)||'',heGap=task==='hecl'?(R.he||''):'';
+  if(!en&&!heGap)return amToast('לא מצאתי את המשפט לבדיקה');
+  if(!GKEY())return amToast('בדיקת המשפט צריכה את הבדיקה החכמה (Gemini)');
+  BADP[k]=1;const bs=$('wBadS');if(bs){bs.disabled=true;bs.textContent='⏳ בודקת ומתקנת את המשפט…'}
+  const isHe=task==='hecl';
+  const prompt=`A Hebrew-speaking student practises the English word "${w.e}" in this meaning: "${w.h}" (Hebrew). She says this ${isHe?'Hebrew sentence (the gap ___ stands for the word)':'English sentence'} is not logical or not correct:
+${isHe?`Hebrew: «${heGap}»\nIts English original: «${en}»`:`«${en}»`}
+Check it strictly: natural and realistic, logical, grammatically correct, and the word used in exactly this meaning (not another meaning, not inside a fixed expression with another meaning)${isHe?', and the Hebrew is correct, natural Hebrew whose gap is exactly the Hebrew for this meaning':''}.
+If it is fine, say so. If not, FIX it with as few changes as possible – keep the same situation and keep the word "${w.e}" (a form of it is fine) in exactly this meaning.
+JSON: {"ok":true or false,"problem":"what was wrong, one short Hebrew sentence (empty when ok)","en":"the fixed English sentence","he":"its natural Hebrew translation; wrap the Hebrew word(s) for \\"${w.e}\\" in [[...]] exactly once"}
+${AIHE}`;
+  const fail=m=>{delete BADP[k];amToast(m);if(S.screen==='amwl')amRedrawKeep()};
+  Promise.race([aiRun('','',null,{prompt,temp:.2}),new Promise(r=>setTimeout(()=>r(null),25000))]).then(r=>{
+    const j=r&&r.j;if(!j)return fail('הבדיקה לא ענתה עכשיו – נסי שוב');
+    if(j.ok===true||j.ok==='true'){delete BADP[k];R.badChk='ok';wSave();amToast('המשפט נבדק – הוא תקין ✓');if(S.screen==='amwl')amRedrawKeep();return}
+    const fen=String(j.en||'').trim(),fhe=String(j.he||'').trim(),m=/\[\[([^\]]+)\]\]/.exec(fhe);
+    if(!fen||!wHas(fen,w)||!fhe||!m)return fail('לא הצלחתי לתקן את המשפט – נסי שוב');
+    if(!(WS&&WS.list[WS.i]===k&&WS.res===R))return delete BADP[k];
+    let old=null;try{old=JSON.parse(sn.w)}catch(e){}
+    if(old){AMS.w[k]=old;w=old;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad}
+    if(WS.opts)delete WS.opts[k];
+    const olds=[...new Set([en,cur.en].filter(Boolean))];w.used=(w.used||[]).filter(x=>!olds.includes(x)).concat(olds).slice(-30);w.bads=(w.bads||[]).concat(olds).slice(-12);
+    if(isHe){const hs=wHeSent(w);if(hs)w.used=w.used.concat('he:'+hs).slice(-30);if(heGap)w.used=w.used.concat('he:'+heGap).slice(-30);
+      w.rvh={he:fhe.replace(m[0],'_____').trim(),en:fen,src:'ai',lab:'',g:1}}
+    const plain=fhe.replace(/\[\[|\]\]/g,'');
+    WS.res=null;WS.cur=null;WS.hint=0;WS.nwOpen=0;WS.draft='';
+    if(!isHe){const sm=wSM(w);if(task==='tr'&&!(WS.mode==='rev'))w.trc={en:fen,he:plain,src:'ai'};
+      if(sm){WS.cur={k,st:sm.tag,en:fen,he:plain,src:'ai',lab:''};w.rv={st:sm.tag,en:fen,he:plain,src:'ai',lab:''}}
+      else w.trc={en:fen,he:plain,src:'ai'}}
+    TRC['m|'+fen]={h:plain,src:'תוקן'};
+    w.t=amNow();delete BADP[k];wSave();amSave();amToast('✓ המשפט תוקן'+(j.problem?': '+String(j.problem).slice(0,90):'')+' – ענו שוב על אותה שאלה');draw();window.scrollTo(0,0)},()=>fail('הבדיקה לא ענתה עכשיו – נסי שוב'))}
 /* the "not logical" link sits right under the sentence, not at the end of the page (her request) */
 function wBadBind(){const bs=$('wBadS');if(!bs)return;bs.onclick=wBadSent;const c=app.querySelector('.screen .am-card');if(c){c.appendChild(bs);bs.style.display='block';bs.style.margin='10px auto 0'}}
 function wTrBind(w){setTimeout(wBadBind,0);
