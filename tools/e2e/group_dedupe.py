@@ -11,7 +11,7 @@ with sync_playwright() as p:
   # dedupe
   print(pg.evaluate("""(()=>{const c=DW.find(c=>c.e==='however');AMS.w={};AMS.w['however']={k:'however',e:'however',h:c.h[0],st:4,due:1,log:[[1,'mc',1,0]],t:5};AMS.w['c:'+c.id]={k:'c:'+c.id,e:'however',h:c.h[0],st:2,due:2,log:[],t:9,src:'dict:'+c.id};amFixW();return JSON.stringify(Object.values(AMS.w).map(w=>[w.k,w.st,w.log.length]))})()"""))
   # mc after answer: same sentence filled
-  pg.evaluate("""(()=>{const c=DW.find(c=>c.e==='important');const k='c:'+c.id;AMS.w={};AMS.w[k]={k,e:c.e,h:c.h[0],st:5,due:Date.now()-1000,log:[],t:Date.now()};go({screen:'amw'});wStart('rev')})()""")
+  pg.evaluate("""(()=>{const c=DW.find(c=>c.e==='important');const k='c:'+c.id;AMS.w={};AMS.w[k]={k,e:c.e,h:c.h[0],st:4,pv:2,due:Date.now()-1000,log:[],t:Date.now()};go({screen:'amw'});wStart('rev')})()""")
   pg.wait_for_timeout(1200)
   o=pg.locator('[data-wmc]').first;o.click();pg.wait_for_timeout(500)
   print(re.sub(r'\s+',' ',pg.locator('#app').inner_text())[100:700])

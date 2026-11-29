@@ -17,9 +17,10 @@ with sync_playwright() as p:
   pg.wait_for_timeout(2500)
   t=pg.locator('.am-wordsbox').inner_text();print(t[:400])
   assert 'במילון' in t and 'לא במילון' in t and 'frown' in t
-  pg.locator('[data-uwsoon="frown"]').click();pg.wait_for_timeout(800)
+  assert pg.locator('[data-uwsoon]').count()==0  # no "למילון + למידה בקרוב" any more (Nov 29): added words are chosen by the usual conditions
+  pg.locator('[data-uwadd="frown"]').click();pg.wait_for_timeout(800)
   r=pg.evaluate("[!!W['u|frown'],byLv(UL).length,!!dictFind('frown'),wQueue(3).map(w=>w.e)]");print(r)
-  assert r[0] and r[1]==1 and r[2] and r[3][0]=='frown'
+  assert r[0] and r[1]==1 and r[2] and pg.evaluate("!(AMS.w['c:u|frown']&&AMS.w['c:u|frown'].r===0)")
   pg.reload();pg.wait_for_timeout(2000)
   assert pg.evaluate("!!W['u|frown']"),'kept after reload'
   pg.evaluate("go({screen:'home'})");pg.wait_for_timeout(800);assert pg.locator('#uwGo').count()==1

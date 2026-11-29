@@ -6,7 +6,7 @@ with sync_playwright() as p:
   errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.goto('http://localhost:8765/');pg.wait_for_timeout(1500)
   pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
-  pg.evaluate("""(()=>{AMS.w={};['important','however'].forEach(e=>{const c=DW.find(c=>c.e===e);const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:5,due:Date.now()-1000,log:[],t:Date.now()}});go({screen:'amw'});wStart('rev')})()""")
+  pg.evaluate("""(()=>{AMS.w={};['important','however'].forEach(e=>{const c=DW.find(c=>c.e===e);const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:4,pv:2,due:Date.now()-1000,log:[],t:Date.now()}});go({screen:'amw'});wStart('rev')})()""")
   pg.wait_for_timeout(1200)
   pg.locator('[data-wmc]').first.click();pg.wait_for_timeout(400)
   pg.click('#wOn');pg.wait_for_timeout(800)

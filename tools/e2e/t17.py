@@ -80,8 +80,8 @@ async def main():
         await pg.screenshot(path=OUT+'stuck.png',full_page=True);log.append('STUCK amwl');break
       return n
     n=await ws_drive();log.append(f'new words steps {n}, now {await E("S.screen")}; block new: '+await E("JSON.stringify(jrPlan().b[1])"))
-    # questions block
-    await pg.click('#jrGo');await pg.wait_for_timeout(300);await (pg.click('#jbGo') if await pg.locator('#jbGo').count() else pg.wait_for_timeout(10));await pg.wait_for_timeout(500);log.append('q start:'+await E("S.screen+' '+AQ.jr"))
+    # questions block (bonus since Nov 29 – the half hour is words + reviews): tap the first question step's tile
+    await E("go({screen:'am'})");await pg.wait_for_timeout(500);await pg.locator('[data-jstep*="|q_"]').first.click();await pg.wait_for_timeout(300);await (pg.click('#jbGo') if await pg.locator('#jbGo').count() else pg.wait_for_timeout(10));await pg.wait_for_timeout(500);log.append('q start:'+await E("S.screen+' '+AQ.jr"))
     async def q_drive(limit=400):
       n=0;ans=0
       while n<limit and await E("S.screen")=='amq':
