@@ -1633,7 +1633,8 @@ function sndPick(after){const O=[['auto','🔊','מצב רץ','כל שמע מו�
 function sndInject(){if(S.screen==='car'||$('autoBtn'))return;const r=document.querySelector('#app [data-reload]');if(!r||!r.parentNode)return;
   const t=document.createElement('span');t.innerHTML=AUTOBTN().replace('class="autob','class="autob sm');const b=t.firstElementChild;r.parentNode.insertBefore(b,r);b.onclick=()=>sndPick(()=>draw())}
 function bindAuto(cur){const b=$('autoBtn');if(b)b.onclick=()=>sndPick(()=>{draw();if(AUTO&&cur)speak(cur)})}
-function autoSay(){if(Q&&(Q.mode==='listen'||AUTO)&&!V.on&&Q.list[Q.i])speak(Q.list[Q.i].e)}
+/* Nov 30 (her request): in the sorting quiz before learning (key JS…) the word plays by itself in מצב רץ and in רגיל – only שקט stays silent */
+function autoSay(){if(Q&&(Q.mode==='listen'||AUTO||(SNDM!=='mute'&&String(Q.key||'').startsWith('JS')))&&!V.on&&Q.list[Q.i])speak(Q.list[Q.i].e)}
 function startQuiz(list,name,from,key){if(!list.length)return;Q={key,list,i:0,score:0,pts:0,max:0,mist:[],marks:{},st:{},base:0,name,from,l:S.l,g:S.g,mode:S.mode,...blankQ()};saveQ();S.active=key;go({screen:'quiz'});autoSay()}
 function saveQ(){if(!Q)return;SESS[Q.key]={v:2,kind:'quiz',t:Date.now(),ids:ids(Q.list),i:Q.i,score:Q.score,pts:Q.pts,max:Q.max,mist:ids(Q.mist),marks:Q.marks||{},st:Q.st||{},base:Q.base||0,name:Q.name,from:Q.from,l:Q.l,g:Q.g,mode:Q.mode,stage:Q.stage,mine:Q.mine,opts:Q.opts,sel:Q.sel,checked:Q.checked,shown:Q.shown,sent:Q.sent,skip:Q.skip};saveSess()}
 function loadQ(key){const s=SESS[key];if(!s||s.kind!=='quiz'||s.v!==2)return false;
