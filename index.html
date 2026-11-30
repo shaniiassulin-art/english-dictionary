@@ -2470,6 +2470,12 @@ const AIP={};
 async function aiCached(key,prompt,temp,max){if(AMAI[key]&&!AMAI[key].err)return AMAI[key];if(AIP[key])return AIP[key];
   AIP[key]=(async()=>{const r=await aiRun('','',null,{prompt,temp:temp??.3,max});delete AIP[key];
     if(r&&r.j){AMAI[key]={...r.j,mdl:r.mdl,t:amNow()};amAiSave();return AMAI[key]}return {err:aiWhyText(r&&r.why)}})();return AIP[key]}
+/* 🌐 translate the answer options after answering (her request, Nov 30): Gemini translates them in the question's context, else Google per option */
+const OTRO={},OTRP={};
+async function amOtrGet(q,id){const k='otr|'+id;if(AMAI[k]&&!AMAI[k].err||OTRP[id])return;OTRP[id]=1;delete AMAI[k];let o=null;
+  if(GKEY()){try{const r=await aiCached(k,`Translate each answer option of this English exam question into Hebrew, with the meaning it has in this question (short, natural Hebrew; a word → its Hebrew word, a sentence → its full translation). Keep the order.\n${qText(q)}\nReply as JSON: {"o":["...", ...]} with exactly ${q.o.length} items.`,.2,1500);if(r&&Array.isArray(r.o)&&r.o.length===q.o.length&&r.o.every(x=>/[\u05d0-\u05ea]/.test(String(x))))o=r.o.map(String)}catch(x){}}
+  if(!o){const g=[];for(const t of q.o){let v='';try{const r=await trGoogle(t,'en','he');if(r&&/[\u05d0-\u05ea]/.test(r.main||''))v=r.main}catch(x){}g.push(v)}if(g.some(Boolean))o=g}
+  AMAI[k]=o?{o,t:amNow()}:{err:'לא הצלחתי לתרגם את התשובות – נסי שוב'};if(o)amAiSave();delete OTRP[id];amLateRedraw(id)}
 function qText(q){const T=q.x&&AMD.x[q.x];
   return (T?'PASSAGE:\n'+[].concat(T.l||T.say||[]).join('\n')+'\n\n':'')+(q.ctx?'SITUATION: '+q.ctx+'\n':'')+(q.say?'TEXT HEARD: '+q.say+'\n':'')+(q.base?'BASE WORD (bold): '+q.base+'\n':'')+'QUESTION ('+AMTN[q.t]+'): '+q.q+'\n'+(q.o||[]).map((o,i)=>'('+(i+1)+') '+o).join('\n')+'\nCORRECT ANSWER: '+(typeof q.a==='string'?q.a:'('+q.a+')')+
     (q.he?'\nHebrew translation (from the course book): '+q.he:'')+(q.oh&&q.oh.length?'\nBook notes per option: '+q.oh.map((o,i)=>'('+(i+1)+') '+o).join(' | '):'')+(q.ex?'\nBook explanation: '+q.ex:'')}
@@ -2559,6 +2565,7 @@ ${AIHE}`}
 textarea.am-in{resize:vertical;min-height:70px}
 .am-opts{display:flex;flex-direction:column;gap:10px}
 .am-popcx{margin:0 0 2px;padding:6px 10px;border-radius:10px;background:var(--fill)}
+.am-opt small.am-otr{display:block;font-family:var(--he);font-size:.85rem;font-weight:400;color:var(--muted);direction:rtl;margin-top:2px}
 .am-osay{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--accent);font-style:normal;cursor:pointer}.am-osay svg{width:16px;height:16px}.am-fill{color:var(--ok);text-decoration:underline;text-underline-offset:3px}.am-qnav{display:flex;flex-direction:column;gap:6px}.am-qnums{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;direction:ltr}.am-qnums button{min-width:30px;height:30px;padding:0 6px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:.78rem;color:var(--muted)}.am-qnums button.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}.am-qnums button.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}.am-qnums button.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}.am-ohint{margin:0;font-size:.8rem;text-align:center}.am-srcl{margin:6px 0 0;font-size:.78rem;color:var(--muted);text-align:center}.am-popss{display:block;margin:4px 0 2px;font-size:.85rem}.am-pophs{margin:2px 0;padding-inline-start:20px}.am-pophs li{margin:1px 0}.am-popsent{font-family:var(--en);text-align:left;font-size:.92rem;line-height:1.5;margin:4px 0 6px;color:var(--ink)}.am-popsent .spk{vertical-align:middle;margin-right:6px}.am-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;direction:ltr;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font-family:var(--en);font-size:1.06rem;line-height:1.45;cursor:pointer;color:var(--ink)}
 .am-opt .k{flex:none;font-weight:700;color:var(--muted)}
 .am-opt.sel{border-color:var(--accent);background:var(--accent-soft)}
@@ -3854,10 +3861,11 @@ function amQuiz(){TAPDB=false;if(!AMD)return amLoading();if(!AQ||!AQ.ids||!AQ.id
     if(!st.done&&!exam&&q.t!=='yb')h+=amMethodNow(q,cs);
     if(!q.o.length){h+=st.done?`<div class="am-box ${st.ok?'good':'why'}"><p>כתבת: <bdi dir="ltr">${esc(st.sel||'')}</bdi></p><p>התשובה: <b><bdi dir="ltr">${esc([q.a,...(q.alt||[])].join(' / '))}</bdi></b> ${SAYB(q.a,'sm inl')}</p></div>`:`<input class="am-in en ax-in" id="amTyped" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${q.t==='wf'?'Type one word':'התשובה באנגלית'}" value="${esc(typeof st.sel==='string'?st.sel:'')}">`}
     else h+=`${!exam&&!st.done?'<p class="hint am-ohint xhelp">💡 לא מכירה מילה? לחיצה עליה – לסמן שלא ידעת אותה (את הפירוש תראי אחרי שתעני). לבחירת תשובה – לחיצה על העיגול.</p>':''}<div class="ax-opts">${q.o.map((o,j)=>{const k=j+1,cl=st.done?(k===q.a?' right':k===st.sel?' wrong':''):(k===st.sel?' sel':'')+(st.elim[k]?' elim':'');
-      const he=st.done&&!exam&&q.oh&&q.oh[j]?`<span class="he">${esc(q.oh[j])}</span>`:'';
+      const otr=st.done&&!exam&&OTRO[id]?AMAI['otr|'+id]:null,oj=otr&&otr.o&&otr.o[j]?String(otr.o[j]):'';
+      const he=st.done&&!exam&&q.oh&&q.oh[j]?`<span class="he">${esc(q.oh[j])}</span>`:st.done&&!exam&&OTRO[id]?`<span class="he am-otr">${oj?esc(oj):OTRP[id]?'⏳ מתרגמת…':''}</span>`:'';
       const elim=!st.done&&!exam&&['rs','rc','lq'].includes(q.t)?`<div class="am-elim">${(q.t==='rs'?[['add','מידע נוסף'],['rel','קשר אחר'],['ext','הקצנה'],['contra','סותר'],['miss','חסר']]:[['out',q.t==='lq'?'לא נאמר':'לא מהקטע'],['wrong',q.t==='lq'?'סותר את ההקלטה':'סותר את הקטע'],['nq','לא עונה לשאלה']]).map(([c,l])=>`<button data-el="${k}" data-r="${c}" aria-pressed="${st.elim[k]===c}">✗ ${l}</button>`).join('')}</div>`:'';
       TAPDB=!exam;const oh=tapEn(o).replace(/data-tw=/g,'data-ow=');TAPDB=false;
-      return `<div class="ax-orow"><button class="am-opt ax-opt${cl}" data-k="${k}" ${st.done?'aria-disabled="true"':''} dir="ltr"><span class="ax-rad"><i></i></span><span class="ax-ot"><span>${oh}</span>${he}</span></button><span class="ax-osp">${SAYB(o,'sm')}</span>${elim}${st.done&&!exam?elimNote(st,k,q):''}</div>`}).join('')}</div>`;
+      return `<div class="ax-orow"><button class="am-opt ax-opt${cl}" data-k="${k}" ${st.done?'aria-disabled="true"':''} dir="ltr"><span class="ax-rad"><i></i></span><span class="ax-ot"><span>${oh}</span>${he}</span></button><span class="ax-osp">${SAYB(o,'sm')}</span>${elim}${st.done&&!exam?elimNote(st,k,q):''}</div>`}).join('')}</div>${st.done&&!exam&&q.o.some((o,j)=>!(q.oh&&q.oh[j]))?`<button class="small-link" id="amOtr" style="align-self:center">${OTRO[id]?'הסתרת תרגום התשובות':'🌐 תרגום התשובות'}</button>${OTRO[id]&&AMAI['otr|'+id]&&AMAI['otr|'+id].err?`<p class="hint center">${esc(AMAI['otr|'+id].err)}</p>`:''}`:''}`;
     if(!st.done)h+=`<div class="am-cta"><button class="btn" id="amChk" ${st.sel?'':'disabled'}>${exam?(AQ.i+1<AQ.ids.length?'לשאלה הבאה':'סיום הסימולציה'):'בדיקה'}</button></div>${exam?`<div class="am-nav">${AQ.i?'<button class="btn secondary" id="amPrev">→ הקודמת</button>':''}<button class="btn secondary" id="amSkip">דילוג ←</button></div>`:''}`;
     else h+=amFeedback(id,st);}
   }
@@ -3872,6 +3880,7 @@ function amQuiz(){TAPDB=false;if(!AMD)return amLoading();if(!AQ||!AQ.ids||!AQ.id
   const pd=$('amPassD');if(pd)pd.ontoggle=()=>{st.pass=pd.open;amSaveQ()};
   amQNavBind();try{amAutoQ(id,q,st)}catch(e){}try{amUnkMark()}catch(e){}
   app.querySelectorAll('.am-opt[data-k]').forEach(b=>b.onclick=ev=>{if(!exam&&ev.target.closest('.ax-ot')){const hit=wordAt(ev.clientX,ev.clientY);if(hit){amPop(hit.w,'','',enSentOf(hit.n,hit.w),st.done?'':'lock');return}}if(st.done)return;const k=+b.dataset.k;st.sel=k;if(st.elim[k])delete st.elim[k];amSaveQ();amRedrawKeep()});
+  {const ob=$('amOtr');if(ob)ob.onclick=()=>{OTRO[id]=!OTRO[id];if(OTRO[id])amOtrGet(q,id);amRedrawKeep()}}
   app.querySelectorAll('[data-el]').forEach(b=>b.onclick=()=>{const k=+b.dataset.el,r=b.dataset.r;st.elim[k]=st.elim[k]===r?undefined:r;if(!st.elim[k])delete st.elim[k];else if(st.sel===k)st.sel=0;amSaveQ();amRedrawKeep()});
   const ty=$('amTyped');if(ty){ty.oninput=()=>{st.sel=ty.value.trim();amSaveQ();const c=$('amChk');if(c)c.disabled=!st.sel};ty.onkeydown=e=>{if(e.key==='Enter')$('amChk')&&$('amChk').click()}}
   const ck=$('amChk');if(ck)ck.onclick=()=>{if(!st.sel)return;const ms=amNow()-st.seen;
@@ -4766,6 +4775,9 @@ function wOther(w){const k=wK(w);if(k in WOC)return WOC[k];const P=sPool();if(!P
   return WOC[k]=c.length?c[Math.floor(Math.random()*c.length)]:''}
 /* 4 options: the word + 3 others, first from the same round, then her other words, then the dictionary */
 let WE2H=null;const wE2H=()=>WE2H||(WE2H=DW.reduce((o,c)=>{const k=c.e.toLowerCase();(o[k]=o[k]||[]).push(c.h[0]);return o},{}));
+/* the meaning of each answer option after answering (her request, Nov 30) – the word's card meaning, other options by the dictionary; open state kept on this device */
+let WOTR=false;try{WOTR=localStorage.getItem('dictWOtr')==='1'}catch(x){}
+function wOptMean(o,w){if(String(o).toLowerCase()===String(w.e).toLowerCase())return w.h||'';const d=dictFind(o);return d?d.h.slice(0,3).join(' · '):''}
 function wOpts(w){WS.opts=WS.opts||{};const k=wK(w);if(WS.opts[k])return WS.opts[k];const me=w.e.toLowerCase(),pick=[],seen=new Set([me]);
   /* every option is the same part of speech as the answer, like in the exam (her request); other parts of speech only when there aren't enough */
   const ps=wPos(w.e,w.h),E2H=wE2H(),all=e=>(E2H[String(e).toLowerCase()]||[]),
@@ -4997,7 +5009,8 @@ function amWordLearn(){wRoundMigrate();setTimeout(wAutoTick,60);if(!WS||!WS.list
       h+=`<div class="am-card"><p class="hint center" style="margin:0">${task==='hecl'?'איזו מילה באנגלית חסרה במשפט?':'איזו מילה משלימה את המשפט?'}</p>
         <div class="${task==='hecl'?'m':'ctx'}" data-task="${task}" ${task==='hecl'?'':'dir="ltr"'} style="font-size:1.15rem;color:var(--ink);line-height:1.6;${task==='hecl'?'font-weight:600':''}">${task==='hecl'?heGapHtml(heS,w.e,!!res):res?SAYB(mcF,'sm inl')+mcFilled(mcF,mcS):SAYB(mcS,'sm inl')+tapEn(mcS).replace(/_{4,}/,'<span class="am-gap">&nbsp;?&nbsp;</span>')}</div>${task==='mc'?srcLab(rvS):task==='hecl'?srcLab(heR):''}${task==='mc'&&res?wTrHtml(mcF,x,ex,w):''}</div>`;
       const O=res&&res.opts&&res.opts.length?res.opts:wOpts(w);
-      h+=`<div class="am-opts">${O.map(o=>`<button class="am-opt${res?(o===w.e?' right':o===res.typed?' wrong':''):''}" data-wmc="${esc(o)}" ${res?'aria-disabled="true"':''}><span>${esc(o)}</span><i class="am-osay" data-amsay="${esc(o)}" role="button" aria-label="השמעה">${SPK}</i></button>`).join('')}</div>`;
+      h+=`<div class="am-opts">${O.map(o=>`<button class="am-opt${res?(o===w.e?' right':o===res.typed?' wrong':''):''}" data-wmc="${esc(o)}" ${res?'aria-disabled="true"':''}><span>${esc(o)}${res&&WOTR?`<small class="am-otr">${esc(wOptMean(o,w))}</small>`:''}</span><i class="am-osay" data-amsay="${esc(o)}" role="button" aria-label="השמעה">${SPK}</i></button>`).join('')}</div>`;
+      if(res)h+=`<button class="small-link" id="wOtr" style="align-self:center">${WOTR?'הסתרת תרגום התשובות':'🌐 תרגום התשובות'}</button>`;
       if(!res)h+=`<button class="link" id="wGive" style="align-self:center">לא יודעת – הראי לי</button>${EXB('לחצי על המילה שמתאימה למשפט. האפשרויות הן מילים אחרות שאת לומדת – כדי שתלמדי להבחין ביניהן.')}`}
     else if(task==='cloze2'){const s2=blankOut(wOther(w),w.e);h+=`<div class="am-card"><p class="hint center" style="margin:0">משפט חדש – איזו מילה חסרה? (${esc(w.h)})</p><div class="ctx" dir="ltr" style="font-size:1.15rem;color:var(--ink)">${SAYB(s2,'sm inl')}${tapEn(s2)}</div>${res?wTrHtml(wOther(w),x,ex,w):''}</div>`}
     else if(task==='en2he'){/* laid out like the dictionary quiz (her request): the word + speaker, the example sentence opens on tap
@@ -5123,6 +5136,7 @@ function wBind(w,x){
         if(GKEY()){WS.res={pend:true,typed:v};wSave();draw();e2hCheck(w,v);return}WS.res={self:true,typed:v}}}
     else{const a=v.toLowerCase().replace(/[^a-z' \-]/g,''),e=w.e.toLowerCase(),dd=lev(a,e);const ok=a===e||dd<=(e.length>=6?1:0);WS.res={ok,near:ok&&a!==e,typed:v}}
     if(!WS.res.self)wAfter(w,WS.res.ok);wSave();draw()};
+  {const ob=$('wOtr');if(ob)ob.onclick=()=>{WOTR=!WOTR;try{localStorage.setItem('dictWOtr',WOTR?'1':'')}catch(x){}amRedrawKeep()}}
   const gv=$('wGive');if(gv)gv.onclick=()=>{WS.res={ok:false};wAfter(w,false);wSave();draw()};
   app.querySelectorAll('[data-wmc]').forEach(b=>b.onclick=ev=>{if(ev.target.closest('[data-amsay]'))return;if(WS.res)return;const v=b.dataset.wmc,ok=v===w.e,isHe=!!app.querySelector('[data-task="hecl"]'),hr=isHe?wHeRev(w):null,rv=!isHe&&wRevNow(w)&&(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv);WS.res={ok,typed:v,opts:[...app.querySelectorAll('[data-wmc]')].map(x=>x.dataset.wmc)};if(isHe){WS.res.task='hecl';if(hr){WS.res.he=hr.he;WS.res.en=hr.en||'';WS.res.src=hr.src;WS.res.lab=hr.lab}}else if(rv)Object.assign(WS.res,{en:rv.en,src:rv.src,lab:rv.lab});wAfter(w,ok);wSave();draw()});
   const sy=$('wSelfY');if(sy)sy.onclick=()=>{WS.res={ok:true,typed:WS.res.typed};wAfter(w,true);wSave();draw()};
