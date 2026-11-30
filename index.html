@@ -1430,6 +1430,7 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
     const m=txt.match(/\{[\s\S]*\}/);if(!m)throw {status:0,em:'empty answer'};
     /* small models sometimes mix Arabic / Yiddish letters into the Hebrew: such an answer is dropped and another model answers */
     if(/[\u0600-\u06FF\u0750-\u077F\u05F0-\u05F2\uFB1D-\uFB4F]/.test(m[0]))throw {status:0,em:'mixed letters'};
+    /* Hebrew sent as broken bytes ("×d×e×9…", Nov 30 her screenshot) – drop it so another model answers */if(MOJI.test(m[0]))throw {status:0,em:'mixed letters'};
     return {mdl,j:JSON.parse(m[0])}};
   const steps={};const step=(m,st)=>{steps[m]=st;onStep&&onStep(steps)};
   const res=await new Promise(done=>{let fin=false,next=0,running=0;const acs=[];
@@ -1635,6 +1636,7 @@ function sndInject(){if(S.screen==='car'||$('autoBtn'))return;const r=document.q
 function bindAuto(cur){const b=$('autoBtn');if(b)b.onclick=()=>sndPick(()=>{draw();if(AUTO&&cur)speak(cur)})}
 /* Nov 30 (her request): in the sorting quiz before learning (key JS…) the word plays by itself in מצב רץ and in רגיל – only שקט stays silent */
 /* the word is played whenever its meaning is shown – in every sound mode except שקט (Nov 30, her request) */
+const MOJI=/(×[0-9a-f\u0080-\u00bf]){2}/i;
 function meanSay(e){if(!e||SNDM==='mute'||(typeof V!=='undefined'&&V.on))return;try{speak(e)}catch(x){}}
 function autoSay(){if(Q&&(Q.mode==='listen'||AUTO||(SNDM!=='mute'&&String(Q.key||'').startsWith('JS')))&&!V.on&&Q.list[Q.i])speak(Q.list[Q.i].e)}
 function startQuiz(list,name,from,key){if(!list.length)return;Q={key,list,i:0,score:0,pts:0,max:0,mist:[],marks:{},st:{},base:0,name,from,l:S.l,g:S.g,mode:S.mode,...blankQ()};saveQ();S.active=key;go({screen:'quiz'});autoSay()}
@@ -3254,7 +3256,7 @@ function jrNorm(k,P){let ch=false;if(!Array.isArray(P.b)){P.b=[];ch=true}{let se
       if(x.bo||x.done)return;if(x.k==='rev')x.m=10;if(x.k==='new'&&!x.more)x.m=16;if(x.k==='rev2')x.m=4});amSave()}
   /* Nov 30 (her request): an hour of words – rev 20 · new 32 (12 words) · rev2 8, from J60 on */
   if(!P.w60&&k>=J60){P.w60=1;P.b.forEach(x=>{if(x.bo||x.done||x.x)return;const fresh=!x.d&&!x.go&&!x.used;if(x.k==='rev')x.m=20;if(x.k==='rev2')x.m=8;if(x.k==='new'&&!x.more){x.m=32;if(fresh&&!(Array.isArray(x.ws)&&x.ws.length)&&AMS.na!==0)x.n=JNEW}});amSave()}
-  {const rk=x=>x.bo?2:x.x?1:0,o=P.b.map((x,i)=>[x,i]).sort((a,b)=>rk(a[0])-rk(b[0])||(a[0].k==='rev2'&&!a[0].bo)-(b[0].k==='rev2'&&!b[0].bo)||a[1]-b[1]).map(a=>a[0]);
+  {/* extra groups of new words sit with the day's words, before the day's check (rev2) – the journey never goes back (Nov 30, her request) */const rk=x=>x.bo?2:x.x&&x.k!=='new'?1:0,o=P.b.map((x,i)=>[x,i]).sort((a,b)=>rk(a[0])-rk(b[0])||(a[0].k==='rev2'&&!a[0].bo)-(b[0].k==='rev2'&&!b[0].bo)||a[1]-b[1]).map(a=>a[0]);
    if(o.some((x,i)=>x!==P.b[i])){P.b=o;amSave()}}
   if(ch){P.t=amNow();amSave()}return P}
 /* a review step with no words due is skipped (shown greyed, not "done"), so the day starts with what there is */
@@ -3288,7 +3290,9 @@ function jrCurKey(){try{wR1Release()}catch(e){}const T=dayKey();if(!AMS.js){cons
   let k=S.jday&&AMS.jp&&AMS.jp[S.jday]&&S.jday>=AMS.js?S.jday:T;const P=jrPlan(k);jrNorm(k,P);
   if(k===T&&wDue(18e5).length)P.b.forEach(x=>{if(x.k==='rev2'&&x.done&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=0;x.skip=0;x.go=0;P.t=amNow();amSave()}});
   /* learning that didn't finish lights today's new-words step up again, so those words are finished first */
-  if(k===T&&wCarry().length)P.b.forEach(x=>{if(x.k==='new'&&x.done){x.done=0;x.skip=0;P.t=amNow();amSave()}});
+  /* only words that no open new-words step holds (left from an earlier day) – an extra group's own words never relight the first tile (Nov 30, her request) */
+  if(k===T){const open=P.b.filter(x=>x.k==='new'&&!x.done),loose=wCarry().filter(c=>!open.some(x=>(x.ws||[]).includes(c)));
+    if(loose.length&&!open.length){const x=P.b.filter(x=>x.k==='new'&&x.done).pop();if(x){x.done=0;x.skip=0;P.t=amNow();amSave()}}}
   jrSkip(P);return k}
 const jrCur=P=>P.b.find(x=>!x.done&&!x.bo),jrBonus=P=>P.b.find(x=>!x.done&&x.bo);
 /* what is left behind: plans of days before today that are not finished */
@@ -3364,7 +3368,7 @@ function amHub(){if(!AMD)return amLoading();
       ${nb?`<button class="btn jh-go" id="jrGo">▶ ${jrOpen(nb)||nb.d||nb.used?'להמשיך':'להתחיל'}</button>`:bn?`<button class="btn jh-go" id="jrBo">▶ בונוס</button>${ck===T||ck>T?'<button class="link jh-l" id="jrNext">לתוכנית של מחר</button>':''}`:ck===T||ck>T?`<button class="btn jh-go" id="jrNext">▶ לתוכנית של מחר</button>`:''}
       ${nb&&nb.x?'<button class="link jh-l" id="jrNext">לעבור לתוכנית של מחר בכל זאת</button>':''}${ck!==T?`<button class="link jh-l" id="jrToday">← חזרה למסע של היום</button>`:''}
     </section>
-    <div class="jh-steps">${P.b.filter(x=>!x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" ${!x.done?`data-jstep="${esc(x.id)}"`:'disabled'}><span class="i">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}${(()=>{const R=revOver(x);return R&&R.over?`<span class="ov">+${R.over} דק׳</span>`:''})()}</button>`).join('')}${P.b.some(x=>x.bo)?`<p class="jh-bo">⭐ בונוס · לא חובה</p>`+P.b.filter(x=>x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" ${!x.done?`data-jstep="${esc(x.id)}"`:'disabled'}><span class="i">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}</button>`).join(''):''}</div>
+    <div class="jh-steps">${P.b.filter(x=>!x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" ${!x.done?`data-jstep="${esc(x.id)}"`:'disabled'}><span class="i">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}${(()=>{const R=revOver(x);return R&&R.over?`<span class="ov">+${R.over} דק׳</span>`:''})()}</button>`).join('')}${P.b.some(x=>x.bo)?`<p class="jh-bo">⭐ בונוס · לא חובה</p>`+P.b.filter(x=>x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" ${!x.done?`data-jstep="${esc(x.id)}"`:'disabled'}><span class="i">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}</button>`).join(''):''}</div>
     <div class="jh-foot">
       <button data-go="amp"><span class="i">📊</span>התקדמות</button>
       <button data-go="amgap" class="${gp?'warn':''}"><span class="i">${gp?'⏳':'✓'}</span>${gp?'פערים':'אין פערים'}</button>
@@ -3519,7 +3523,7 @@ function amNewWords(){if(!AMD)return amLoading();const x=jrBlock(S.jb);if(!x||x.
   /* another group of new words, as many times as she likes (her request): a new 'new' step is added to the day's plan right after this one (synced with the plan) */
   const mo=$('nwMore');if(mo)mo.onclick=()=>{jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wMaster(w);jrCount(x.id)}});jrFinish(x.id,1);
     const day=String(x.id).split('|')[0],P=AMS.jp[day];if(!P)return go({screen:'am'});let i=P.b.length,id;do{id=day+'|new'+(i++)}while(P.b.some(b=>b.id===id));
-    const nx={id,k:'new',m:12,n:wNPer(),d:0,done:0,used:0,more:1,bo:1};P.b.splice(P.b.indexOf(x)+1,0,nx);P.t=amNow();amSave();jrRun(nx)};
+    const nx={id,k:'new',m:12,n:wNPer(),d:0,done:0,used:0,more:1,x:1};P.b.splice(P.b.indexOf(x)+1,0,nx);P.t=amNow();amSave();jrRun(nx)};
   const dn=$('nwDone');if(dn)dn.onclick=()=>{jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wMaster(w);jrCount(x.id)}});jrFinish(x.id,1);go({screen:'am'})}}
 
 
@@ -4715,13 +4719,13 @@ function heOrdered(s,en,w,key){if(!s||!en||(s.match(/_{4,}/g)||[]).length!==1)re
 /* the card's own Hebrew sentence is its example sentence in Hebrew – once that English sentence was shown (the translation round, an earlier Hebrew task) it is a repeat, so Gemini makes a new one; the card's sentence stays only as the fallback when Gemini can't (Nov 25, her report) */
 const wCardSeen=w=>{const c=wCard(w),e=c&&c.s;if(!e)return false;return (w.trs||[]).some(t=>t&&t.en===e)||(w.used||[]).includes(e)||(w.trc&&w.trc.en===e)||(w.log||[]).some(l=>l&&l[1]==='hecl')};
 function wHeRev(w){const s=wHeSent(w),c=wCard(w);if(s&&!(w.used||[]).includes('he:'+s)&&((heGapOk(w,s)&&!wCardSeen(w))||HEERR[wK(w)]||!GKEY())){const o=heOrdered(s,c&&c.s||'',w,'c:'+(c&&c.id));if(o===null)return null;return {he:o,en:c&&c.s||'',src:'dict'}}
-  w=wLive(w);if(w.rvh&&w.rvh.he&&!heGapOk(w,w.rvh.he))delete w.rvh;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
+  w=wLive(w);if(w.rvh&&w.rvh.he&&(!heGapOk(w,w.rvh.he)||MOJI.test(w.rvh.he)))delete w.rvh;if(WS&&WS.cur&&WS.cur.k===wK(w)&&WS.cur.he&&MOJI.test(WS.cur.he))WS.cur=null;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
   if(HEERR[k]||!GKEY())return false;if(HEP[k])return null;HEP[k]=1;
   const P=wHePick(w),mark=`In the Hebrew translation wrap the Hebrew word(s) that translate "${w.e}" in double square brackets, e.g. [[מילה]] – exactly once, and nothing else in brackets. The brackets must hold the words that mean "${w.h}" (the whole expression, e.g. a verb with its noun), and that meaning must not appear anywhere outside the brackets. Put them in the same place in the sentence as "${w.e}" stands in the English, whenever that is correct, natural Hebrew. The sentence with the bracketed words hidden must still say everything the English says – when a Hebrew verb carries its subject (e.g. הסקנו = we inferred), write the subject as its own word (אנחנו [[הסקנו]]), so nothing is lost when the word is hidden.`;
   const mkIn=P=>`Here is an English sentence: "${P.t}"\nDoes the word "${w.e}" in it have exactly this meaning: "${w.h}" (Hebrew)? Then translate the sentence into natural Hebrew. ${mark}\nJSON: {"fits":true or false,"he":"the Hebrew translation with [[...]]"}\n${AIHE}`;
   const seen=wSeenEn(w).slice(-8),pNew=`Write ONE short, easy English sentence (CEFR A2–B1, 6–14 words, everyday situation) that uses the English word "${w.e}" in exactly this meaning: "${w.h}" (Hebrew), and its natural Hebrew translation. The sentence must sound natural and realistic – something a native speaker would really say about a real situation (e.g. NOT "put our travel bags in this case" – bags don't go inside a case). Never use a fixed expression in which the word has another meaning (e.g. "in this case" = במקרה הזה, when the meaning is a box). ${mark}${seen.length?`\nIt must be COMPLETELY different from these sentences – another situation, other people, another place, other words (not a variation of them): ${JSON.stringify(seen)}`:''}\nJSON: {"en":"the English sentence","he":"the Hebrew translation with [[...]]"}\n${AIHE}`;
   const ask=pr=>Promise.race([aiRun('','',null,{prompt:pr,temp:.6}),new Promise(r=>setTimeout(()=>r(null),25000))]);
-  const take=(he,en,src,lab)=>{const m=/\[\[([^\]]+)\]\]/.exec(he||'');if(!m||!en||!wHas(en,w)||wTooSim(w,en)||!senseOk(w,he,m[1])||!heGapOk(w,he.replace(m[0],'_____'))||/\[\[/.test(he.replace(m[0],'')))return false;const L=wLive(w);L.rvh={he:he.replace(m[0],'_____').trim(),en,src,lab:lab||'',g:1};L.t=amNow();amSave();return true};
+  const take=(he,en,src,lab)=>{const m=/\[\[([^\]]+)\]\]/.exec(he||'');if(!m||MOJI.test(he)||!en||!wHas(en,w)||wTooSim(w,en)||!senseOk(w,he,m[1])||!heGapOk(w,he.replace(m[0],'_____'))||/\[\[/.test(he.replace(m[0],'')))return false;const L=wLive(w);L.rvh={he:he.replace(m[0],'_____').trim(),en,src,lab:lab||'',g:1};L.t=amNow();amSave();return true};
   const done=()=>{delete HEP[k];if(S.screen==='amwl')amRedrawKeep()};
   (async()=>{try{
     const ver=async(he,en)=>sentVerify(w,en,String(he||'').replace(/\[\[|\]\]/g,''));
@@ -5177,7 +5181,7 @@ ${AIHE}`;
     if(!j)return fail('הבדיקה לא ענתה עכשיו – נסי שוב');if(j.fail)return fail('לא הצלחתי לתקן את המשפט כמו שצריך – נסי שוב');
     if(j.ok===true||j.ok==='true'){delete BADP[k];if(R0)R0.badChk='ok';else WS.badOk=k+'|'+(sh.he||sh.en);wSave();amToast('המשפט נבדק – הוא תקין ✓');if(S.screen==='amwl')amRedrawKeep();return}
     const fen=String(j.en||'').trim(),fhe=String(j.he||'').trim(),m=/\[\[([^\]]+)\]\]/.exec(fhe);
-    if(!fen||!wHas(fen,w)||!fhe||!m)return fail('לא הצלחתי לתקן את המשפט – נסי שוב');
+    if(!fen||!wHas(fen,w)||!fhe||!m||MOJI.test(fhe)||MOJI.test(fen))return fail('לא הצלחתי לתקן את המשפט – נסי שוב');
     if(!(WS&&WS.list[WS.i]===k&&WS.res===R0))return delete BADP[k];
     let old=null;try{old=sn&&JSON.parse(sn.w)}catch(e){}
     if(old){AMS.w[k]=old;w=old;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad}

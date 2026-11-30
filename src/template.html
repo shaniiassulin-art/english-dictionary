@@ -1204,6 +1204,7 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
     const m=txt.match(/\{[\s\S]*\}/);if(!m)throw {status:0,em:'empty answer'};
     /* small models sometimes mix Arabic / Yiddish letters into the Hebrew: such an answer is dropped and another model answers */
     if(/[\u0600-\u06FF\u0750-\u077F\u05F0-\u05F2\uFB1D-\uFB4F]/.test(m[0]))throw {status:0,em:'mixed letters'};
+    /* Hebrew sent as broken bytes ("×d×e×9…", Nov 30 her screenshot) – drop it so another model answers */if(MOJI.test(m[0]))throw {status:0,em:'mixed letters'};
     return {mdl,j:JSON.parse(m[0])}};
   const steps={};const step=(m,st)=>{steps[m]=st;onStep&&onStep(steps)};
   const res=await new Promise(done=>{let fin=false,next=0,running=0;const acs=[];
@@ -1409,6 +1410,7 @@ function sndInject(){if(S.screen==='car'||$('autoBtn'))return;const r=document.q
 function bindAuto(cur){const b=$('autoBtn');if(b)b.onclick=()=>sndPick(()=>{draw();if(AUTO&&cur)speak(cur)})}
 /* Nov 30 (her request): in the sorting quiz before learning (key JS…) the word plays by itself in מצב רץ and in רגיל – only שקט stays silent */
 /* the word is played whenever its meaning is shown – in every sound mode except שקט (Nov 30, her request) */
+const MOJI=/(×[0-9a-f\u0080-\u00bf]){2}/i;
 function meanSay(e){if(!e||SNDM==='mute'||(typeof V!=='undefined'&&V.on))return;try{speak(e)}catch(x){}}
 function autoSay(){if(Q&&(Q.mode==='listen'||AUTO||(SNDM!=='mute'&&String(Q.key||'').startsWith('JS')))&&!V.on&&Q.list[Q.i])speak(Q.list[Q.i].e)}
 function startQuiz(list,name,from,key){if(!list.length)return;Q={key,list,i:0,score:0,pts:0,max:0,mist:[],marks:{},st:{},base:0,name,from,l:S.l,g:S.g,mode:S.mode,...blankQ()};saveQ();S.active=key;go({screen:'quiz'});autoSay()}

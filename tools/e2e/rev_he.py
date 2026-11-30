@@ -16,7 +16,7 @@ with sync_playwright() as p:
       pg.wait_for_timeout(1000)
     t=T(pg);print('Q%d:'%n,'hebrew' if pg.locator('[data-task=hecl]').count() else ('RETRY PAGE' if pg.locator('#heRetry').count() else 'english'),t[:160])
     if pg.locator('#heRetry').count():pg.click('#heSkip');pg.wait_for_timeout(900);continue
-    pg.locator('[data-wmc]').first.click();pg.wait_for_timeout(400)
+    pg.locator('[data-wmc]').first.click();pg.wait_for_timeout(700)
     pg.click('#wOn');pg.wait_for_timeout(900)
   pg.evaluate("WS.view=0;go({screen:'amwl'})");pg.wait_for_timeout(500)
   print('snap',pg.locator('.am-histsnap').count(),'opts',pg.locator('.am-histsnap .am-opt').count())
