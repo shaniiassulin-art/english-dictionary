@@ -3036,6 +3036,19 @@ html.noscroll .dhome,html.noscroll .dpage{min-height:0!important}
 .am-histsnap{display:flex;flex-direction:column;gap:12px}.am-histsnap .am-badsent{display:none}
 .am-histsnap button:not([data-amsay]),.am-histsnap [role=button]:not([data-amsay]),.am-histsnap a,.am-histsnap summary{pointer-events:none}
 .am-histsnap .am-opt{cursor:default}.am-histsnap [data-amsay],.am-histsnap button[data-path]{pointer-events:auto;cursor:pointer}
+/* even spacing inside a question card (Nov 30, her request): one gap between every line – no margins, no padding around text links (a bigger tap area without moving anything) */
+.am-card{gap:14px}
+.am-card>*{margin-top:0!important;margin-bottom:0!important}
+.am-card>div.center{display:flex;flex-direction:column;align-items:center;gap:14px}
+.am-card>div.center>*{margin:0!important}
+.am-card>div.center>[hidden],.am-card [hidden]{display:none!important}
+.am-card .trbtn,.am-card .small-link,.am-card .am-badsent,.am-card .am-srcl{padding:0!important;line-height:1.35;min-height:0;position:relative}
+.am-card .trbtn::after,.am-card button.small-link::after{content:'';position:absolute;inset:-10px -6px}
+.am-card>div.center>.trans{width:100%;box-sizing:border-box}
+.am-card .am-trfix,.am-card .am-badsent{font-size:.84rem}
+.screen>button.link,.screen>button.small-link{padding:0!important;line-height:1.35;min-height:0;position:relative}
+.screen>button.link::after,.screen>button.small-link::after{content:'';position:absolute;inset:-10px -6px}
+.screen>.am-fb{margin-top:0!important;margin-bottom:0!important}
 `;document.head.appendChild(st)})();
 
 /* ---------- shared UI pieces ---------- */
@@ -5126,6 +5139,7 @@ ${AIHE}`;
     let old=null;try{old=sn&&JSON.parse(sn.w)}catch(e){}
     if(old){AMS.w[k]=old;w=old;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad}
     /* Nov 30 (her report): the same question again – the options stay as they were */
+    if(R0&&R0.opts&&R0.opts.length){WS.opts=WS.opts||{};WS.opts[k]=R0.opts.slice()}
     const olds=[...new Set([en,cur.en].filter(Boolean))];w.used=(w.used||[]).filter(x=>!olds.includes(x)).concat(olds).slice(-30);w.bads=(w.bads||[]).concat(olds).slice(-12);
     if(isHe){const hs=wHeSent(w);if(hs)w.used=w.used.concat('he:'+hs).slice(-30);if(heGap)w.used=w.used.concat('he:'+heGap).slice(-30);
       w.rvh={he:fhe.replace(m[0],'_____').trim(),en:fen,src:'ai',lab:'',g:1}}
