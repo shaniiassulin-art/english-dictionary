@@ -5132,8 +5132,15 @@ If it is fine, say so. If not, FIX it with as few changes as possible – keep t
 JSON: {"ok":true or false,"problem":"what was wrong, one short Hebrew sentence (empty when ok)","en":"the fixed English sentence","he":"its natural Hebrew translation; wrap the Hebrew word(s) for \\"${w.e}\\" in [[...]] exactly once"}
 ${AIHE}`;
   const fail=m=>{delete BADP[k];amToast(m);if(S.screen==='amwl')amRedrawKeep()};
-  Promise.race([aiRun('','',null,{prompt,temp:.2}),new Promise(r=>setTimeout(()=>r(null),25000))]).then(r=>{
-    const j=r&&r.j;if(!j)return fail('הבדיקה לא ענתה עכשיו – נסי שוב');
+  /* Nov 30 (her screenshot: the "fix" said a word didn't fit and kept it): a fix is accepted only after the same strict check as new sentences (meaning, the gap, sentVerify); otherwise Gemini is asked again with the rejected fixes (3 tries) */
+  const getFix=async()=>{const rej=[];for(let a=0;a<3;a++){
+      const r=await Promise.race([aiRun('','',null,{prompt:prompt+(rej.length?`\nThese fixes were REJECTED (still unnatural, wrong, or not this meaning) – write a clearly different, fully natural fix: ${rej.map(x=>'«'+x+'»').join(' ')}`:''),temp:a?.6:.2}),new Promise(r=>setTimeout(()=>r(null),25000))]);
+      const j=r&&r.j;if(!j)return a?{fail:1}:null;if(j.ok===true||j.ok==='true')return a?{fail:1}:j;
+      const fen=String(j.en||'').trim(),fhe=String(j.he||'').trim(),m=/\[\[([^\]]+)\]\]/.exec(fhe),plain=fhe.replace(/\[\[|\]\]/g,'');
+      if(fen&&fhe&&m&&wHas(fen,w)&&(!isHe||heGapOk(w,fhe.replace(m[0],'_____')))&&senseOk(w,plain,m[1])&&await sentVerify(w,fen,plain))return j;
+      rej.push(isHe?fhe:fen)}return {fail:1}};
+  getFix().then(j=>{
+    if(!j)return fail('הבדיקה לא ענתה עכשיו – נסי שוב');if(j.fail)return fail('לא הצלחתי לתקן את המשפט כמו שצריך – נסי שוב');
     if(j.ok===true||j.ok==='true'){delete BADP[k];if(R0)R0.badChk='ok';else WS.badOk=k+'|'+(sh.he||sh.en);wSave();amToast('המשפט נבדק – הוא תקין ✓');if(S.screen==='amwl')amRedrawKeep();return}
     const fen=String(j.en||'').trim(),fhe=String(j.he||'').trim(),m=/\[\[([^\]]+)\]\]/.exec(fhe);
     if(!fen||!wHas(fen,w)||!fhe||!m)return fail('לא הצלחתי לתקן את המשפט – נסי שוב');
@@ -5151,7 +5158,7 @@ ${AIHE}`;
       if(sm){WS.cur={k,st:sm.tag,en:fen,he:plain,src:'ai',lab:''};w.rv={st:sm.tag,en:fen,he:plain,src:'ai',lab:''}}
       else w.trc={en:fen,he:plain,src:'ai'}}
     TRC['m|'+fen]={h:plain,src:'תוקן'};
-    w.t=amNow();delete BADP[k];wSave();amSave();amToast('✓ המשפט תוקן'+(j.problem?': '+String(j.problem).slice(0,90):'')+(R0?' – עני שוב על אותה שאלה':''));draw();window.scrollTo(0,0)},()=>fail('הבדיקה לא ענתה עכשיו – נסי שוב'))}
+    w.t=amNow();delete BADP[k];wSave();amSave();amToast('✓ המשפט תוקן'+(R0?' – עני שוב על אותה שאלה':''));draw();window.scrollTo(0,0)},()=>fail('הבדיקה לא ענתה עכשיו – נסי שוב'))}
 /* the "not logical" link sits right under the sentence, not at the end of the page (her request) */
 function wBadBind(){let bs=$('wBadS');const k=WS&&WS.list&&WS.list[WS.i],sh=WS&&WS.shown;
   if(!bs&&WS&&!WS.res&&sh&&sh.k===k&&!(WS.badOk&&WS.badOk===k+'|'+(sh.he||sh.en))&&S.screen==='amwl'&&WS.view==null){bs=document.createElement('button');bs.className='link small-link am-badsent';bs.id='wBadS';bs.textContent=BADP[k]?'⏳ בודקת ומתקנת את המשפט…':'⚠️ המשפט לא הגיוני או לא נכון – לבדוק ולתקן';if(BADP[k])bs.disabled=true;app.appendChild(bs)}
