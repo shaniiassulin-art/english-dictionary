@@ -2231,19 +2231,19 @@ function dictFind(e){let k=String(e||'').toLowerCase().replace(/[^a-z' \-]/g,'')
   if(k.endsWith('ly'))cand.push(k.slice(0,-2),k.slice(0,-2)+'e',k.slice(0,-3)+'y',k.slice(0,-3)+'le');
   for(const c of cand)if(DIX[c])return {e:DIX[c][0].e,cards:DIX[c],h:[...new Set(DIX[c].map(w=>w.h[0]))]};return null}
 const TRC={};
-/* a word's meaning: every meaning in her dictionary; a word that isn't there – its meaning in this sentence (Gemini), else Google */
+/* a word's meaning: every meaning in her dictionary; a word that isn't there – its meaning in this sentence (Gemini), else Google, else Gemini without the sentence (MyMemory is not used for single words – it gave "fed" = פדרל ריזרב) */
 const TRX={};
 async function amTrans(e,sent){const k=e.toLowerCase();const d=dictFind(e);if(d)return TRC[k]={h:d.h.join(' · '),hs:d.h,src:'המילון שלך'};
   const c=await amCtxTrans(e,sent);if(c)return c;
   if(TRC[k])return TRC[k];
-  for(const f of [trGoogle,trMemory,trGemini]){try{const r=await f(e,'en','he');const alt=(r.alts||[]).map(p=>p.w.slice(0,3).join(', ')).join(' · ');return TRC[k]={h:r.main+(alt?' ('+alt+')':''),src:r.src}}catch(x){}}
+  for(const f of [trGoogle,trGemini]){try{const r=await f(e,'en','he');if(!r||!/[\u05d0-\u05ea]/.test(r.main||''))continue;const alt=(r.alts||[]).map(p=>p.w.slice(0,3).join(', ')).join(' · ');return TRC[k]={h:r.main+(alt?' ('+alt+')':''),src:r.src}}catch(x){}}
   return {h:'',src:''}}
 /* the word's meaning in the sentence it was tapped in (also for dictionary words – shown beside the dictionary's meanings, her request) */
 async function amCtxTrans(e,sent,hs){const k=String(e).toLowerCase();sent=String(sent||'').trim();
   if(sent&&sent.split(/\s+/).length>=3&&!/\s/.test(e.trim())){const ck=k+'|'+sent;if(TRX[ck])return TRX[ck];
     if(GKEY()){try{const r=await aiRun('','',null,{prompt:`An English word appears in a sentence. Give its Hebrew meaning IN THIS SENTENCE only – the one meaning that fits this context (1-4 Hebrew words, plain Hebrew letters, no explanations).${hs&&hs.length?`\nMeanings in the student's dictionary (use the fitting one's wording when one fits; otherwise give the right one): ${hs.join(' | ')}`:''}\nWord: "${e}"\nSentence: «${sent}»\nReply as JSON: {"he":"..."}`,temp:.1});
       const h=r&&r.j&&String(r.j.he||'').trim();if(h&&/[\u05d0-\u05ea]/.test(h)&&!/[\u0600-\u06ff\u0590-\u05cf\ufb1d-\ufb4f]/.test(h))return TRX[ck]={h,src:'לפי ההקשר במשפט'}}catch(x){}}
-    for(const f of [trGoogle,trMemory]){try{const r=await f(e,'en','he');if(r.main)return TRX[ck]={h:r.main,src:r.src}}catch(x){}}}
+    try{const r=await trGoogle(e,'en','he');if(r&&/[\u05d0-\u05ea]/.test(r.main||''))return TRX[ck]={h:r.main,src:r.src}}catch(x){}}
   return null}
 const amPopCx=()=>{const c=AMPOP&&AMPOP.cx;if(!c||c.none)return '';return `<p class="am-popcx">${c.pend?'⏳ בודקת מה הפירוש במשפט…':`<b>בהקשר של המשפט:</b> ${esc(c.h)}`}</p><p class="hint" style="margin:6px 0 2px">${AMPOP.h&&AMPOP.h.hs&&AMPOP.h.hs.length>1?'כל הפירושים במילון:':'במילון:'}</p>`};
 const STOP=new Set('a an the of to in on at by for and or but is are was were be been being it its this that these those he she they we you i his her their our your with as from not no so if than then there here have has had do does did can could will would shall should may might must also very more most much many such only just into about over under after before while when which who whom whose what where why how all any some each both other one two three'.split(' '));
