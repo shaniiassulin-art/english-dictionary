@@ -210,7 +210,7 @@ const WREV_ALL=[null,['סיום הסבבים של היום','משפט בעברי
   ['יום','משפט קל באנגלית','משפט קצר וקל באנגלית (מהשאלות כשיש, אחרת משפט שנכתב בשבילך) – בוחרים את המילה החסרה מתוך 4.'],
   ['3 ימים','הפירוש בעברית','רואים רק את המילה באנגלית, בלי אפשרויות, וכותבים מה הפירוש בעברית.'],
   ['שבוע','תרגום משפט','משפט באורך בינוני (מהשאלות כשיש) – מתרגמים את כל המשפט לעברית.'],
-  ['שבועיים','משפט קשה באנגלית','משפט ארוך וקשה מהשאלות (או ברמת המבחן) – בוחרים את המילה החסרה מתוך 4.'],
+  ['שבועיים','משפט קשה באנגלית','משפט ארוך וקשה מהשאלות – בוחרים את המילה החסרה מתוך 4. אם אין משפט כזה בשאלות – משפט קל שנכתב בשבילך, כמו בחזרה 2.'],
   ['חודש','תרגום משפט קשה','משפט ארוך וקשה מהשאלות (או ברמת המבחן) – מתרגמים את כל המשפט לעברית.']];
 const WLV_ALL=[0,0,1,0,2,3,3];
 const WREV=WKEEP.map(i=>WREV_ALL[i]),WLV=WKEEP.map(i=>WLV_ALL[i]);/* sentence level per review: 1 easy · 2 medium · 3 hard */
@@ -2568,12 +2568,14 @@ function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||2},tg=s
   const c=wCard(w),used=new Set([...(w.used||[]),...(w.trs||[]).map(t=>t.en),c&&c.s].filter(Boolean)),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h),P=(sPoolX()||[]).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&(!multi||(p.he&&[...heToks(p.he)].some(t=>mt.has(t)))));
   const ex=P.filter(p=>QSRC[p.src]),at=l=>ex.filter(p=>p.lvl===l),rnd=a=>a[Math.floor(Math.random()*Math.min(a.length,6))];
   const order=lv===1?[at(1)]:lv===2?[at(2),at(1)]:[at(3),at(2)];
+  /* Nov 30 (her request): a hard review with no exam sentence gets an easy sentence like review 2 – never a made-up hard one */
+  const gl=lv>=3?1:lv;
   const set=p=>{const L=wLive(w);L.rv={st:tg,en:p.t,he:p.he||'',src:p.src,lab:p.lab||''};L.t=amNow();if(WS&&WS.list&&WS.list[WS.i]===k){WS.cur=Object.assign({k},L.rv);wSave()}if(p.he)TRC[p.t.toLowerCase()]={h:p.he,src:'הספר'};amSave();
     if(!p.he){amTrans(p.t).then(r=>{const L2=wLive(w);if(L2.rv&&L2.rv.en===p.t&&!L2.rv.he){L2.rv.he=r&&r.h||'';amSave();if(S.screen==='amwl')amRedrawKeep()}})}return L.rv};
   for(const a of order)if(a.length)return set(lv===1?rnd(a.slice().sort((x,y)=>x.t.length-y.t.length)):rnd(shuffle(a.slice())));
-  const any=()=>{const a=P.filter(p=>Math.abs(p.lvl-lv)<=1);if(a.length)return set(rnd(shuffle(a.slice())));if(P.length)return set(P[0]);if(c&&c.s&&wHas(c.s,w))return set({t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''});RVERR[k]='לא נמצא משפט למילה הזו.';return null};
+  const any=()=>{const a=P.filter(p=>Math.abs(p.lvl-gl)<=1);if(a.length)return set(rnd(shuffle(a.slice())));if(P.length)return set(P[0]);if(c&&c.s&&wHas(c.s,w))return set({t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''});RVERR[k]='לא נמצא משפט למילה הזו.';return null};
   if(!GKEY())return any();
-  RVP[k]=1;(async()=>{const bad=[];for(let a=0;a<3;a++){const r=await aiRun('','',null,{prompt:promptTrSent(w,[...new Set([...used,...wSeenEn(w),...bad])].slice(-10),lv),temp:.9}),j=r&&r.j,en=j&&String(j.en||'').trim();
+  RVP[k]=1;(async()=>{const bad=[];for(let a=0;a<3;a++){const r=await aiRun('','',null,{prompt:promptTrSent(w,[...new Set([...used,...wSeenEn(w),...bad])].slice(-10),gl),temp:.9}),j=r&&r.j,en=j&&String(j.en||'').trim();
     if(!(en&&j.he&&wHas(en,w)&&!used.has(en)&&!wTooSim(w,en)&&senseOk(w,String(j.he),j.w_he)))continue;
     if(!await sentVerify(w,en,String(j.he))){bad.push(en);continue}return set({t:en,he:String(j.he).trim(),src:'ai'})}any()})().catch(()=>any()).then(()=>{delete RVP[k];if(S.screen==='amwl')amRedrawKeep()});return null}
 /* the sentence with the missing word put back and marked */
