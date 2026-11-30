@@ -2888,12 +2888,12 @@ function wTrHtml(s,x,ex,w){if(!s)return '';const fx=TRC[s.toLowerCase()],mx=TRC[
   return `<div class="center"><button class="trbtn" data-wtr="${esc(s)}"${w?` data-wtrk="${esc(wK(w))}"`:''}>${op?'הסתרת התרגום':'תרגום לעברית'}</button><span class="trans" ${op?'':'hidden'}>${op?(t?esc(t):'⏳ מתרגמת…'):esc(t)}</span>${op&&t&&GKEY()?`<button class="link small-link am-trfix" data-trfix="${esc(s)}">${TRFIXP[s]?'⏳ מתקנת את התרגום…':'⚠️ יש טעות בתרגום? לתקן'}</button>`:''}</div>`}
 /* "⚠️ יש טעות בתרגום" (her report: a Gemini translation with a wrong verb form): Gemini checks and corrects the translation; the fix replaces it everywhere (TRC, the word's sentence, the answered page) */
 const TRFIXP={};
-function trFix(en){const c=TRC[en.toLowerCase()]&&TRC[en.toLowerCase()].src==='תוקן'?TRC[en.toLowerCase()]:(TRC['m|'+en.toLowerCase()]||TRC[en.toLowerCase()]),cd=DW.find(d=>d.s===en),old=(c&&c.h)||(WS&&WS.res&&WS.res.en===en&&WS.res.he)||(cd&&(EXTRA[cd.xid||cd.id]||{}).tr)||'';if(!old||TRFIXP[en])return;TRFIXP[en]=1;if(S.screen.startsWith('am'))amRedrawKeep();
+function trFix(en,shown){const c=TRC[en.toLowerCase()]&&TRC[en.toLowerCase()].src==='תוקן'?TRC[en.toLowerCase()]:(TRC['m|'+en.toLowerCase()]||TRC[en.toLowerCase()]),cd=DW.find(d=>d.s===en),old=(c&&c.h)||(WS&&WS.res&&WS.res.en===en&&WS.res.he)||(cd&&(EXTRA[cd.xid||cd.id]||{}).tr)||(WS&&WS.list&&sentHe(AMS.w[WS.list[WS.i]],en))||String(shown||'').trim();/* Nov 30 (her report: the button did nothing): the translation shown on the page is enough */if(TRFIXP[en])return;if(!old||old.startsWith('⏳'))return amToast('אין עדיין תרגום לבדוק – נסי שוב בעוד רגע');TRFIXP[en]=1;if(S.screen.startsWith('am'))amRedrawKeep();
   const pr=`English sentence: "${en}"\nA Hebrew translation of it: "${old}"\nCheck the Hebrew translation very carefully: verb forms and conjugation, gender, prepositions, word choice, natural Israeli Hebrew. Return the correct, natural Hebrew translation (fix every mistake; if it is already fully correct, return it unchanged).\nJSON: {"he":"...","changed":true or false,"why":"if changed – a very short Hebrew note on what was wrong"}\n${AIHE}`;
   Promise.race([aiRun('','',null,{prompt:pr,temp:.1}),new Promise(r=>setTimeout(()=>r(null),20000))]).then(r=>{delete TRFIXP[en];const j=r&&r.j,h=j&&String(j.he||'').trim();
     if(h){TRC[en.toLowerCase()]={h,src:'תוקן'};if(WS&&WS.res&&WS.res.en===en)WS.res.he=h;Object.values(AMS.w).forEach(w=>{for(const f of ['rv','trc'])if(w[f]&&w[f].en===en)w[f].he=h});amSave();if(WS)wSave();amToast(j.changed===false?'התרגום נבדק – הוא נכון':'✓ התרגום תוקן')}
     else amToast('לא הצלחתי לבדוק את התרגום עכשיו');if(S.screen.startsWith('am'))amRedrawKeep()}).catch(()=>{delete TRFIXP[en];amToast('לא הצלחתי לבדוק את התרגום עכשיו')})}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-trfix]');if(b)trFix(b.dataset.trfix)});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-trfix]');if(b){const t=b.parentElement&&b.parentElement.querySelector('.trans');trFix(b.dataset.trfix,t&&t.textContent)}});
 function wStageDots(w){return RVI.map(i=>w.st>i?'●':w.st===i?'◉':'○').join('')}
 /* is there anything to choose from (the dictionary tip or Gemini ideas, or Gemini still working on them) */
 /* one association at a time: ✨ asks Gemini for a new one (not like the earlier ones), ↩ goes back to the previous one */
@@ -2955,7 +2955,8 @@ function wBind(w,x){
   const sy=$('wSelfY');if(sy)sy.onclick=()=>{WS.res={ok:true,typed:WS.res.typed};wAfter(w,true);wSave();draw()};
   const sn=$('wSelfN');if(sn)sn.onclick=()=>{WS.res={ok:false,typed:WS.res.typed};wAfter(w,false);wSave();draw()};
   const cp=$('wCopy');if(cp){setTimeout(()=>{try{cp.focus({preventScroll:true})}catch(e){}},50);cp.oninput=()=>{if(cp.value.trim().toLowerCase()===w.e.toLowerCase()){WS.res.copied=true;wSave();draw()}}}
-  const on=$('wOn');if(on)on.onclick=wNextWord;wBadBind()}
+  /* Nov 30 (her report: after answering it jumped to the next word): a second tap on the same spot right after answering (the bar appears under her finger) is ignored */
+  const on=$('wOn');if(on){if(!WS.res||!WS.res.at)WS.res&&(WS.res.at=Date.now());on.onclick=()=>{if(WS.res&&WS.res.at&&Date.now()-WS.res.at<600)return;wNextWord()}}wBadBind()}
 /* "the sentence is wrong" (Nov 25, her request): the sentence never comes back (it goes to w.used and a list of rejected sentences that Gemini is told to avoid); a wrong answer is undone – the word goes back to the state before this question and comes again at the end of the round with another sentence, not graded */
 /* "⚠️ המשפט לא הגיוני": Gemini checks the sentence on screen and fixes it (her request – fix, not replace); a fixed sentence undoes the answer and asks the same question again with it */
 const BADP={};
@@ -2980,7 +2981,7 @@ ${AIHE}`;
     if(!(WS&&WS.list[WS.i]===k&&WS.res===R0))return delete BADP[k];
     let old=null;try{old=sn&&JSON.parse(sn.w)}catch(e){}
     if(old){AMS.w[k]=old;w=old;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad}
-    if(WS.opts)delete WS.opts[k];
+    /* Nov 30 (her report): the same question again – the options stay as they were */
     const olds=[...new Set([en,cur.en].filter(Boolean))];w.used=(w.used||[]).filter(x=>!olds.includes(x)).concat(olds).slice(-30);w.bads=(w.bads||[]).concat(olds).slice(-12);
     if(isHe){const hs=wHeSent(w);if(hs)w.used=w.used.concat('he:'+hs).slice(-30);if(heGap)w.used=w.used.concat('he:'+heGap).slice(-30);
       w.rvh={he:fhe.replace(m[0],'_____').trim(),en:fen,src:'ai',lab:'',g:1}}
