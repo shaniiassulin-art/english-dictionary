@@ -2329,7 +2329,7 @@ function amFreeRun(){if(!AMD)return amLoading();if(!FP||!FP.ids||!FP.ids.length|
   $('bk').onclick=()=>{fpSave();go({screen:'amfp'})};
   const pv=$('fpPrev');if(pv)pv.onclick=()=>go2(FP.i-1);const nx=$('fpNext');if(nx)nx.onclick=()=>go2(FP.i+1);
   const on=$('fpOn');if(on)on.onclick=()=>{if(FP.i+1<n)go2(FP.i+1);else{FP=null;fpSave();go({screen:'amfp'})}};
-  const tw=$('trW');if(tw)tw.onclick=()=>{if(!s.done)return amToast('את הפירוש של המילה תראי אחרי שתכתבי את התרגום – אפשר ללחוץ על שאר המילים');s.open=1;fpSave();amRedrawKeep()};
+  const tw=$('trW');if(tw)tw.onclick=()=>{if(!s.done)return amToast('את הפירוש של המילה תראי אחרי שתכתבי את התרגום – אפשר ללחוץ על שאר המילים');s.open=1;fpSave();amRedrawKeep();meanSay(c.e)};
   const inp=$('fpIn')||$('fpAns');if(inp){inp.oninput=()=>{s.typed=inp.value;fpSave()};if(!s.typed)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},50);if(inp.id==='fpAns')inp.onkeydown=e=>{if(e.key==='Enter')$('fpChk').click()}}
   const al=$('fpAlt');if(al)al.onclick=()=>{if(s.altP)return;s.altP=1;amRedrawKeep();const used=[c.s].concat(s.alt?[s.alt.en]:[]);
     aiRun('','',null,{prompt:promptTrSent(w,used),temp:.9}).then(r=>{s.altP=0;const j=r&&r.j;if(j&&j.en&&j.he&&blankOut(String(j.en),c.e)&&senseOk(w,String(j.he),j.w_he)){s.alt={en:String(j.en).trim(),he:String(j.he).trim()}}else amToast('לא הצלחתי ליצור משפט אחר עכשיו');fpSave();if(S.screen==='amfpl')amRedrawKeep()})};
@@ -2908,11 +2908,12 @@ const WTRO={};
    after answering it reads the word and its English sentence. Each state is read once (WAUTOK), not again on redraws. */
 let WAUTOK='';
 function wAutoTick(){const b=$('autoBtn');if(b&&!b._w){b._w=1;b.onclick=()=>sndPick(()=>{WAUTOK='';draw()})}
-  if(!AUTO||S.screen!=='amwl'||!WS||!WS.list)return;const k=WS.list[WS.i],w=AMS.w[k];if(!w)return;const R=WS.res,ans=!!(R&&!R.pend&&(R.rec||R.ok!=null||R.self));
+  if(SNDM==='mute'||S.screen!=='amwl'||!WS||!WS.list)return;const k=WS.list[WS.i],w=AMS.w[k];if(!w)return;const R=WS.res,ans=!!(R&&!R.pend&&(R.rec||R.ok!=null||R.self));
+  if(!AUTO&&!ans)return;/* in רגיל the word still plays once its meaning shows (after answering) */
   const key=k+'|'+WS.step+'|'+(WS.round||WS.phase||'')+'|'+(ans?'a':'q');if(key===WAUTOK)return;
   let t='';const trs=app.querySelector('.am-trs [data-amsay]'),wd=app.querySelector('.am-card .w [data-amsay]');
   if(!ans){if(trs)t=trs.dataset.amsay;else if(wd)t=wd.dataset.amsay}
-  else{const en=R.en||(WS.cur&&WS.cur.en)||'';t=trs?'':(w.e+(en?'. '+en:''))}
+  else{const en=R.en||(WS.cur&&WS.cur.en)||'';t=AUTO&&!trs?(w.e+(en?'. '+en:'')):w.e}
   if(!t&&!ans&&app.querySelector('[data-wmc],#wAns,#trIn')){WAUTOK=key;return}
   if(!t)return;WAUTOK=key;try{amSay(t)}catch(e){}}
 /* the Hebrew translation that came with a sentence (Gemini's own sentence, the book's translation of an exam sentence) –
@@ -3047,7 +3048,7 @@ function wBadBind(){let bs=$('wBadS');const k=WS&&WS.list&&WS.list[WS.i],sh=WS&&
   if(!bs&&WS&&!WS.res&&sh&&sh.k===k&&!(WS.badOk&&WS.badOk===k+'|'+(sh.he||sh.en))&&S.screen==='amwl'&&WS.view==null){bs=document.createElement('button');bs.className='link small-link am-badsent';bs.id='wBadS';bs.textContent=BADP[k]?'⏳ בודקת ומתקנת את המשפט…':'⚠️ המשפט לא הגיוני או לא נכון – לבדוק ולתקן';if(BADP[k])bs.disabled=true;app.appendChild(bs)}
   if(!bs)return;bs.onclick=wBadSent;const c=app.querySelector('.screen .am-card');if(c){c.appendChild(bs);bs.style.display='block';bs.style.margin='10px auto 0'}}
 function wTrBind(w){setTimeout(wBadBind,0);
-  const tw=$('trW');if(tw)tw.onclick=()=>{if(!WS.res)return amToast('את הפירוש של המילה תראי אחרי שתכתבי את התרגום – אפשר ללחוץ על שאר המילים');WS.nwOpen=1;wSave();amRedrawKeep()};
+  const tw=$('trW');if(tw)tw.onclick=()=>{if(!WS.res)return amToast('את הפירוש של המילה תראי אחרי שתכתבי את התרגום – אפשר ללחוץ על שאר המילים');WS.nwOpen=1;wSave();amRedrawKeep();meanSay(w.e)};
   const ti=$('trIn');if(ti){ti.oninput=()=>{WS.draft=ti.value;wSave()};if(!WS.draft&&!WS.busy)setTimeout(()=>{try{ti.focus({preventScroll:true})}catch(e){}},50)}
   const sk=$('trSkip');if(sk)sk.onclick=()=>{delete TRERR[wK(w)];if(WS.mode==='rev'){delete RVERR[wK(w)];WS.res={typed:'',rec:1};wNextWord();return}delete RVERR[wK(w)];WS.res={typed:''};wTrDone(w,true);wNextWord()};
   /* the right translation shows at once; Gemini's feedback comes in when ready (she can also mark it herself meanwhile) */

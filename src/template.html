@@ -1408,6 +1408,8 @@ function sndInject(){if(S.screen==='car'||$('autoBtn'))return;const r=document.q
   const t=document.createElement('span');t.innerHTML=AUTOBTN().replace('class="autob','class="autob sm');const b=t.firstElementChild;r.parentNode.insertBefore(b,r);b.onclick=()=>sndPick(()=>draw())}
 function bindAuto(cur){const b=$('autoBtn');if(b)b.onclick=()=>sndPick(()=>{draw();if(AUTO&&cur)speak(cur)})}
 /* Nov 30 (her request): in the sorting quiz before learning (key JS…) the word plays by itself in מצב רץ and in רגיל – only שקט stays silent */
+/* the word is played whenever its meaning is shown – in every sound mode except שקט (Nov 30, her request) */
+function meanSay(e){if(!e||SNDM==='mute'||(typeof V!=='undefined'&&V.on))return;try{speak(e)}catch(x){}}
 function autoSay(){if(Q&&(Q.mode==='listen'||AUTO||(SNDM!=='mute'&&String(Q.key||'').startsWith('JS')))&&!V.on&&Q.list[Q.i])speak(Q.list[Q.i].e)}
 function startQuiz(list,name,from,key){if(!list.length)return;Q={key,list,i:0,score:0,pts:0,max:0,mist:[],marks:{},st:{},base:0,name,from,l:S.l,g:S.g,mode:S.mode,...blankQ()};saveQ();S.active=key;go({screen:'quiz'});autoSay()}
 function saveQ(){if(!Q)return;SESS[Q.key]={v:2,kind:'quiz',t:Date.now(),ids:ids(Q.list),i:Q.i,score:Q.score,pts:Q.pts,max:Q.max,mist:ids(Q.mist),marks:Q.marks||{},st:Q.st||{},base:Q.base||0,name:Q.name,from:Q.from,l:Q.l,g:Q.g,mode:Q.mode,stage:Q.stage,mine:Q.mine,opts:Q.opts,sel:Q.sel,checked:Q.checked,shown:Q.shown,sent:Q.sent,skip:Q.skip};saveSess()}
@@ -1446,7 +1448,7 @@ function buildOpts(w){const right=meanings(w),rb=right.map(bigr),eb=bigr(w.e),pa
 /* ---------- quiz actions (shared by touch and voice) ---------- */
 function qShow(){const w=Q.list[Q.i];Q.opts=buildOpts(w);Q.sel=[];Q.stage='pick';saveQ();draw()}
 function qCheck(){const nm=meanings(Q.list[Q.i]).length;Q.checked=true;const got=Q.sel.filter(k=>Q.opts[k][1]).length,bad=Q.sel.filter(k=>!Q.opts[k][1]).length;
-  Q.pts+=got;Q.max+=nm;saveQ();draw();const f=app.querySelector('.fb');f&&f.scrollIntoView({block:'nearest',behavior:'smooth'});return{got,bad,nm}}
+  Q.pts+=got;Q.max+=nm;saveQ();draw();meanSay(Q.list[Q.i]&&Q.list[Q.i].e);const f=app.querySelector('.fb');f&&f.scrollIntoView({block:'nearest',behavior:'smooth'});return{got,bad,nm}}
 /* each word keeps its own state (typed text, options, answer) while moving between words with the arrows */
 const curState=()=>({stage:Q.stage,mine:Q.mine,opts:Q.opts,sel:Q.sel,checked:Q.checked,shown:Q.shown,sent:Q.sent,old:Q.old,skip:Q.skip});
 function enterWord(j){Q.i=j;const s=(Q.st||{})[j],w=Q.list[j];Object.assign(Q,blankQ(),{old:false},s||{});
@@ -1456,7 +1458,7 @@ function goTo(j){if(j<0||j>=Q.list.length)return;Q.st=Q.st||{};Q.st[Q.i]=curStat
 function recount(){const m=Q.marks||{};Q.score=(Q.base||0)+Q.list.filter(w=>m[w.id]==='y').length;Q.mist=Q.list.filter(w=>m[w.id]==='n')}
 function qMark(v){const w=Q.list[Q.i];/* the learning rounds' quiz (JW…): the mark only moves the word in the rounds – the dictionary gets ✓ when it finishes all 4 */if(!/^JW/.test(String(Q.key||'')))setKnow(w.id,v);Q.marks=Q.marks||{};Q.marks[w.id]=v;recount();
   /* marked before answering: open the answer (options with the right ones, tip, notes) as if checked, and stay on the word */
-  if(!Q.checked&&!V.on){if(!Q.opts)Q.opts=buildOpts(w);Q.stage='pick';Q.sel=[];Q.checked=true;Q.skip=true;Q.sent=Q.sent;saveQ();draw();window.scrollTo(0,0);return false}
+  if(!Q.checked&&!V.on){if(!Q.opts)Q.opts=buildOpts(w);Q.stage='pick';Q.sel=[];Q.checked=true;Q.skip=true;Q.sent=Q.sent;saveQ();draw();window.scrollTo(0,0);meanSay(w.e);return false}
   return qNext()}
 function qNext(){const n=Q.list.length,wPrev=Q.list[Q.i];if(typeof jwWordDone==='function'&&wPrev&&/^JW/.test(String(Q.key||'')))try{const cs=curState();if(cs.checked||cs.skip)jwWordDone(wPrev)}catch(e){}
   Q.st=Q.st||{};Q.st[Q.i]=curState();
@@ -1880,7 +1882,7 @@ function cardScreen(){
     <div class="row2"><button class="btn secondary" id="prev" ${C.i?'':'disabled'}>הקודם</button><button class="btn" id="nxt">הבא</button></div></div>
   </div>`;
   $('exit').onclick=()=>{saveC();S.active=null;go({screen:C.from||'group'})};
-  $('card').onclick=()=>{C.open=!C.open;draw()};
+  $('card').onclick=()=>{C.open=!C.open;draw();if(C.open&&C.deck[C.i])meanSay(C.deck[C.i].e)};
   $('say').onclick=()=>speak(w.e);
   $('saySent').onclick=()=>speak(w.s,.9);
   const cardSay=()=>{if(AUTO&&C.deck[C.i])speak(C.deck[C.i].e)};bindAuto(w.e);
