@@ -55,7 +55,7 @@ async def main():
           continue
         if await pg.locator('#dqGo').count():await pg.click('#dqGo');await pg.wait_for_timeout(400);continue
         if await pg.locator('#trY').count():await pg.click('#trY');await pg.wait_for_timeout(200);continue
-        if await pg.locator('#trIn').count():await pg.fill('#trIn','תרגום');await pg.click('#trChk');await pg.wait_for_timeout(500);continue
+        if await pg.locator('#trIn').count():await pg.fill('#trIn','תרגום');await pg.click('#trChk');await pg.click('#trCfOk');await pg.wait_for_timeout(500);continue
         if await pg.locator('#trSkip').count():await pg.click('#trSkip');await pg.wait_for_timeout(200);continue
         if not await pg.locator('#wOn,#wNext,#wAns,[data-wmc],#wCopy,#wSelfY,#wBack,#wSaveS').count():await pg.wait_for_timeout(400)
         if await pg.locator('#wBack').count():await pg.click('#wBack');await pg.wait_for_timeout(300);break

@@ -11,7 +11,7 @@ with sync_playwright() as p:
   labs=pg.evaluate("sPoolX().filter(p=>p.src==='sc').slice(0,2).map(p=>p.lab).concat(sPoolX().filter(p=>p.src==='rs').slice(1,2).map(p=>p.lab))");print(labs)
   assert all('שאלה' in l for l in labs)
   pg.evaluate("""(()=>{AMS.w={};const ks=[];['important'].forEach(e=>{const c=DW.find(c=>c.e===e);const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:0,log:[],t:Date.now(),src:'dict:'+c.id};ks.push(k)});go({screen:'amw'});wStart('collect',ks)})()""")
-  pg.wait_for_selector('#trIn',timeout=15000);pg.fill('#trIn','משהו');pg.click('#trChk');pg.wait_for_timeout(2500)
+  pg.wait_for_selector('#trIn',timeout=15000);pg.fill('#trIn','משהו');pg.click('#trChk');pg.click('#trCfOk');pg.wait_for_timeout(2500)
   print(T(pg)[200:520])
   pg.locator('.am-askd summary').click();pg.fill('.am-askd textarea','למה זה לא נכון?');pg.click('[data-askgo]');pg.wait_for_timeout(2500)
   t=T(pg);i=t.find('למה זה לא נכון');print(t[i-5:i+80]);assert 'זו התשובה לשאלה שלך' in t

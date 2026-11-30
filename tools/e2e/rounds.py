@@ -14,8 +14,8 @@ with sync_playwright() as p:
   for n in range(2):
     pg.wait_for_selector('#trIn',timeout=8000) if True else 0
     print('it',n,pg.evaluate('[WS.i,WS.round,WS.step,!!WS.res]'),T(pg)[200:420])
-    pg.fill('#trIn','משהו');pg.evaluate("WS.draft='משהו'");pg.click('#trChk');pg.wait_for_timeout(900)
-    if pg.locator('#trLater').count():pg.click('#trLater');pg.wait_for_timeout(400)
+    pg.fill('#trIn','משהו');pg.evaluate("WS.draft='משהו'");pg.click('#trChk');pg.click('#trCfOk');pg.wait_for_timeout(900)
+    if pg.locator('#trLater').count():pg.click('#trLater');pg.wait_for_timeout(800)
     print(' after chk',T(pg)[200:500]);
     if pg.locator('#wOn').count():pg.click('#wOn');pg.wait_for_timeout(600)
   print('counts:',pg.evaluate("wRoundCounts()"),'lr:',pg.evaluate("Object.values(AMS.w).map(w=>lrOf(w))"))

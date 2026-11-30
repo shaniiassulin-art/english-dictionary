@@ -2361,6 +2361,12 @@ const WLV_ALL=[0,0,1,0,2,3,3];
 const WREV=WKEEP.map(i=>WREV_ALL[i]),WLV=WKEEP.map(i=>WLV_ALL[i]);/* sentence level per review: 1 easy · 2 medium · 3 hard */
 const WPN=WREV.map(r=>r?r[0]:'');
 const WTASKN={he2en:'עברית ← אנגלית',cloze:'השלמה במשפט',mc:'משפט באנגלית',hecl:'משפט בעברית',cloze2:'משפט חדש',en2he:'הפירוש בעברית',tr:'תרגום משפט',write:'משפט חדש',first:'שליפה ראשונה',r2:'סיבוב שני',learn:'למידה',known:'ידעתי מראש'};
+/* Nov 30 (her request): before a translation is checked, her translation opens in a window – she reads it, can fix it in the box, and confirms with "אישור" */
+function trConfirm(v,en,ok){let d=$('trCf');if(d)d.remove();d=document.createElement('div');d.id='trCf';d.className='am-cf';
+  d.innerHTML=`<div class="am-cf-box" role="dialog" aria-modal="true" aria-label="אישור התרגום"><h3>התרגום שלך</h3>${en?`<p class="am-cf-en" dir="ltr">${esc(en)}</p>`:''}<p class="hint" style="margin:0">קראי את מה שכתבת – אפשר לתקן כאן לפני הבדיקה.</p><textarea class="am-in" id="trCfIn" rows="3" dir="rtl">${esc(v)}</textarea><div class="am-cf-row"><button class="btn secondary" id="trCfNo">חזרה</button><button class="btn" id="trCfOk">אישור</button></div></div>`;
+  document.body.appendChild(d);const ta=$('trCfIn');setTimeout(()=>{try{ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}},50);
+  const close=()=>d.remove();$('trCfNo').onclick=close;d.onclick=e=>{if(e.target===d)close()};
+  $('trCfOk').onclick=()=>{const nv=ta.value.trim();if(!nv){ta.focus();return}close();ok(nv)}}
 function amSheet(title,html){let d=$('amSheet');if(d)d.remove();d=document.createElement('div');d.id='amSheet';d.className='am-sheet';
   d.innerHTML=`<div class="am-sheet-bg" data-sx></div><div class="am-sheet-in" role="dialog" aria-label="${esc(title)}"><div class="am-sheet-h"><b>${title}</b><button class="home-btn" data-sx aria-label="סגירה">✕</button></div><div class="am-sheet-b">${html}</div></div>`;
   document.body.appendChild(d);d.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>d.remove());d.querySelectorAll('[data-sgo]').forEach(b=>b.onclick=()=>{d.remove();go({screen:b.dataset.sgo,mfrom:'am'})})}
@@ -3046,6 +3052,12 @@ html.noscroll .dhome,html.noscroll .dpage{min-height:0!important}
 .am-card .trbtn,.am-card .small-link,.am-card .am-badsent,.am-card .am-srcl{padding:0!important;line-height:1.35;min-height:0;position:relative}
 .am-card .trbtn::after,.am-card button.small-link::after{content:'';position:absolute;inset:-10px -6px}
 .am-card>div.center>.trans{width:100%;box-sizing:border-box}
+/* translation confirm window (Nov 30) */
+.am-cf{position:fixed;inset:0;z-index:2000;background:rgba(15,18,28,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.am-cf-box{background:var(--surface);border-radius:var(--r-lg,18px);padding:18px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.am-cf-box h3{margin:0;font-size:1.05rem}.am-cf-en{margin:0;color:var(--muted);font-size:.92rem;text-align:left}
+.am-cf-box textarea{width:100%;box-sizing:border-box;resize:vertical;font-size:1rem}
+.am-cf-row{display:flex;gap:10px}.am-cf-row .btn{flex:1}
 /* the grey line under the path chips (Nov 30, her request – it sat too close) */
 .am-mpath{gap:12px}.am-mpath p{line-height:1.5}
 .am-card .am-trfix,.am-card .am-badsent{font-size:.84rem}
@@ -4457,7 +4469,8 @@ function amFreeRun(){if(!AMD)return amLoading();if(!FP||!FP.ids||!FP.ids.length|
   const inp=$('fpIn')||$('fpAns');if(inp){inp.oninput=()=>{s.typed=inp.value;fpSave()};if(!s.typed)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},50);if(inp.id==='fpAns')inp.onkeydown=e=>{if(e.key==='Enter')$('fpChk').click()}}
   const al=$('fpAlt');if(al)al.onclick=()=>{if(s.altP)return;s.altP=1;amRedrawKeep();const used=[c.s].concat(s.alt?[s.alt.en]:[]);
     aiRun('','',null,{prompt:promptTrSent(w,used),temp:.9}).then(r=>{s.altP=0;const j=r&&r.j;if(j&&j.en&&j.he&&blankOut(String(j.en),c.e)&&senseOk(w,String(j.he),j.w_he)){s.alt={en:String(j.en).trim(),he:String(j.he).trim()}}else amToast('לא הצלחתי ליצור משפט אחר עכשיו');fpSave();if(S.screen==='amfpl')amRedrawKeep()})};
-  const ck=$('fpChk');if(ck)ck.onclick=()=>{const v=(s.typed||'').trim();if(!v){inp&&inp.focus();return}
+  const ck=$('fpChk');if(ck)ck.onclick=ev=>{const v=(s.typed||'').trim();if(!v){inp&&inp.focus();return}
+    if($('fpIn')&&!(ev&&ev.trOk))return trConfirm(v,'',nv=>{s.typed=nv;fpSave();ck.onclick({trOk:1})});
     if(st==='he2en'){const a=v.toLowerCase().replace(/[^a-z' \-]/g,''),e=c.e.toLowerCase();s.ok=a===e||lev(a,e)<=(e.length>=6?1:0);s.done=1;fpSave();return draw()}
     const t=s.alt||{en:c.s,he:x.tr||''},idx=FP.i;s.done=1;s.pend=GKEY()?1:0;if(!GKEY())s.err='אין בדיקה חכמה – השווי לתרגום הנכון.';fpSave();draw();window.scrollTo(0,0);if(!GKEY())return;
     (async()=>{let he=t.he;if(!he){const r=await amTrans(t.en);he=r&&r.h||'';if(!s.alt&&!x.tr)s.alt={en:t.en,he}}
@@ -5169,9 +5182,10 @@ function wTrBind(w){setTimeout(wBadBind,0);
   const ti=$('trIn');if(ti){ti.oninput=()=>{WS.draft=ti.value;wSave()};if(!WS.draft&&!WS.busy)setTimeout(()=>{try{ti.focus({preventScroll:true})}catch(e){}},50)}
   const sk=$('trSkip');if(sk)sk.onclick=()=>{delete TRERR[wK(w)];if(WS.mode==='rev'){delete RVERR[wK(w)];WS.res={typed:'',rec:1};wNextWord();return}delete RVERR[wK(w)];WS.res={typed:''};wTrDone(w,true);wNextWord()};
   /* the right translation shows at once; Gemini's feedback comes in when ready (she can also mark it herself meanwhile) */
-  const ck=$('trChk');if(ck)ck.onclick=()=>{const v=(WS.draft||'').trim(),t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv):w.trc;if(!v||!t){ti&&ti.focus();return}
+  const ck=$('trChk');if(ck)ck.onclick=()=>{const v0=(WS.draft||'').trim(),t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv):w.trc;if(!v0||!t){ti&&ti.focus();return}
+    trConfirm(v0,t.en,v=>{WS.draft=v;
     const key=wK(w);WS.draft='';WS.res={typed:v,en:t.en,he:t.he,src:t.src,lab:t.lab,task:'tr',pend:GKEY()?1:0};if(GKEY())TRLIVE[key]=1;if(!GKEY())WS.res.err='אין בדיקה חכמה – השווי לתרגום הנכון וסמני בעצמך.';
-    wSave();draw();window.scrollTo(0,0);if(!GKEY())return;trCheck(w,v,t,key)};
+    wSave();draw();window.scrollTo(0,0);if(!GKEY())return;trCheck(w,v,t,key)})};
   const rt=$('trRetry');if(rt)rt.onclick=()=>{const R=WS.res;if(!R||R.rec)return;const key=wK(w);R.err='';R.pend=1;TRLIVE[key]=1;wSave();amRedrawKeep();trCheck(w,R.typed,{en:R.en,he:R.he},key)};
   const lt=$('trLater');if(lt)lt.onclick=()=>{if(WS.mode==='new'){wTrDone(w,true);wSave();amRedrawKeep();return}WS.res.rec=1;WS.res.skip=1;wNextWord()};
   const y=$('trY');if(y)y.onclick=()=>{wTrDone(w,true);wSave();amRedrawKeep()};

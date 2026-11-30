@@ -13,9 +13,9 @@ with sync_playwright() as p:
   pg.evaluate("go({screen:'am'});const k=jrCurKey(),P=AMS.jp[k];const x=P.b.find(x=>x.k==='new');for(const y of P.b){if(y===x)break;y.done=1}amSave();jrRun(x)");pg.wait_for_timeout(1500)
   print('day1 screen',pg.evaluate("S.screen"));(pg.click('#jsSkip'),pg.wait_for_timeout(500)) if pg.locator('#jsSkip').count() else None;pg.click('#nwGo');pg.wait_for_timeout(1200)
   for i in range(3):
-    pg.wait_for_selector('#trIn',timeout=10000);pg.fill('#trIn','משהו');pg.click('#trChk');pg.wait_for_timeout(1500)
-    if pg.locator('#trLater').count():pg.click('#trLater');pg.wait_for_timeout(400)
-    if pg.locator('#trY').count():pg.click('#trY');pg.wait_for_timeout(300)
+    pg.wait_for_selector('#trIn',timeout=10000);pg.fill('#trIn','משהו');pg.click('#trChk');pg.click('#trCfOk');pg.wait_for_timeout(1500)
+    if pg.locator('#trLater').count():pg.click('#trLater');pg.wait_for_timeout(800)
+    if pg.locator('#trY').count():pg.click('#trY');pg.wait_for_timeout(800)
     pg.click('#wOn');pg.wait_for_timeout(800)
   started=pg.evaluate("Object.keys(AMS.w).filter(k=>AMS.w[k].st>=1)")
   print('started',started,pg.evaluate("Object.values(AMS.w).filter(w=>w.st>=1).map(w=>[w.e,w.lr])"))
