@@ -4789,11 +4789,28 @@ let WE2H=null;const wE2H=()=>WE2H||(WE2H=DW.reduce((o,c)=>{const k=c.e.toLowerCa
 /* the meaning of each answer option after answering (her request, Nov 30) – the word's card meaning, other options by the dictionary; open state kept on this device */
 let WOTR=false;try{WOTR=localStorage.getItem('dictWOtr')==='1'}catch(x){}
 function wOptMean(o,w){if(String(o).toLowerCase()===String(w.e).toLowerCase())return w.h||'';const d=dictFind(o);return d?d.h.slice(0,3).join(' · '):''}
+/* the wrong options must not fit the sentence too (Dec 1, her screenshot: rat / rodent – both fit "keeps a white ___"): Gemini checks the options
+   against the sentence on screen; an option that also fits is banned for this word and replaced (up to 3 checks); the options show only after the check
+   (or after 12 s); checked sentences are kept on this device (OPTV) */
+let OPTV={};try{OPTV=JSON.parse(localStorage.getItem('dictOptV')||'{}')||{}}catch(e){}const OPTP={};
+const optKey=(w,sent)=>wK(w)+'|'+sent;
+function optOk(w,sent){return !GKEY()||!sent||OPTV[optKey(w,sent)]===(WS.opts&&WS.opts[wK(w)]||[]).join('|')}
+async function optCheck(w,sent,isHe,enS){const k=wK(w),key=optKey(w,sent);if(OPTP[key]||optOk(w,sent))return;OPTP[key]=1;const t0=Date.now();
+  const done=()=>{OPTV[key]=(WS.opts[k]||[]).join('|');const ks=Object.keys(OPTV);if(ks.length>600)ks.slice(0,ks.length-600).forEach(x=>delete OPTV[x]);try{localStorage.setItem('dictOptV',JSON.stringify(OPTV))}catch(e){}delete OPTP[key];wSave();if(S.screen==='amwl'&&WS.list[WS.i]===k&&!WS.res)amLateRedraw?setTimeout(()=>{if(S.screen==='amwl'&&WS.list[WS.i]===k&&!WS.res)amRedrawKeep()},50):0};
+  const tm=setTimeout(()=>{if(OPTP[key])done()},12000);
+  for(let n=0;n<3;n++){const O=wOpts(w),wrong=O.filter(o=>o!==w.e);
+    const pr=`A vocabulary question for a Hebrew-speaking student: choose the English word that fills the gap.\n${isHe?`Hebrew sentence (the gap is the hidden Hebrew word): «${sent}»${enS?`\nIts English original: «${enS}»`:''}`:`Sentence: «${sent}»`}\nCorrect answer: "${w.e}" (meaning: ${w.h}).\nOther options: ${JSON.stringify(wrong)}.\nFor each other option: could a student reasonably say it ALSO fits the gap correctly – a synonym, a more general / more specific word (e.g. rodent for rat), or any word that makes a correct, sensible sentence with the same idea? Be strict: list every such option.\nJSON: {"also_fit":["..."]}`;
+    let r=null;try{r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1}),new Promise(z=>setTimeout(()=>z(null),9000))])}catch(e){}
+    if(!OPTP[key])return clearTimeout(tm);
+    const bad=r&&r.j&&Array.isArray(r.j.also_fit)?r.j.also_fit.map(x=>String(x).toLowerCase()).filter(x=>wrong.some(o=>o.toLowerCase()===x)):null;
+    if(!bad||!bad.length||Date.now()-t0>11000)break;
+    WS.optBan=WS.optBan||{};WS.optBan[k]=[...new Set((WS.optBan[k]||[]).concat(bad))];delete WS.opts[k]}
+  clearTimeout(tm);done()}
 function wOpts(w){WS.opts=WS.opts||{};const k=wK(w);if(WS.opts[k])return WS.opts[k];const me=w.e.toLowerCase(),pick=[],seen=new Set([me]);
   /* every option is the same part of speech as the answer, like in the exam (her request); other parts of speech only when there aren't enough */
   const ps=wPos(w.e,w.h),E2H=wE2H(),all=e=>(E2H[String(e).toLowerCase()]||[]),
     ok=(e,h,m)=>m===2||(m===1?wPos(e,h)===ps:wPos(e,h)===ps&&all(e).every(hh=>wPos(e,hh)===ps));/* m 0: every meaning of the word is that part of speech · 1: this meaning · 2: any */
-  const tryAdd=(e,h,m)=>{const x=String(e||'').toLowerCase();if(pick.length<3&&x&&!seen.has(x)&&!x.includes(me)&&!me.includes(x)&&!/\d| - /.test(x)&&ok(e,h,m)){seen.add(x);pick.push(e)}};
+  const ban=(WS.optBan&&WS.optBan[k])||[];const tryAdd=(e,h,m)=>{const x=String(e||'').toLowerCase();if(pick.length<3&&x&&!seen.has(x)&&!ban.includes(x)&&!x.includes(me)&&!me.includes(x)&&!/\d| - /.test(x)&&ok(e,h,m)){seen.add(x);pick.push(e)}};
   const c=wCard(w),lv=c?c.l:3,src=[shuffle(WS.list.map(x=>AMS.w[x]).filter(Boolean).map(x=>[x.e,x.h])),shuffle(Object.values(AMS.w).map(x=>[x.e,x.h])),shuffle(DW.filter(x=>Math.abs(x.l-lv)<=1).map(x=>[x.e,x.h[0]])),shuffle(DW.map(x=>[x.e,x.h[0]]))];
   for(const m of [0,1,2])for(const L of src)L.forEach(([e,h])=>tryAdd(e,h,m));
   return WS.opts[k]=shuffle([w.e,...pick])}
@@ -5020,6 +5037,8 @@ function amWordLearn(){wRoundMigrate();setTimeout(wAutoTick,60);if(!WS||!WS.list
       h+=`<div class="am-card"><p class="hint center" style="margin:0">${task==='hecl'?'איזו מילה באנגלית חסרה במשפט?':'איזו מילה משלימה את המשפט?'}</p>
         <div class="${task==='hecl'?'m':'ctx'}" data-task="${task}" ${task==='hecl'?'':'dir="ltr"'} style="font-size:1.15rem;color:var(--ink);line-height:1.6;${task==='hecl'?'font-weight:600':''}">${task==='hecl'?heGapHtml(heS,w.e,!!res):res?SAYB(mcF,'sm inl')+mcFilled(mcF,mcS):SAYB(mcS,'sm inl')+tapEn(mcS).replace(/_{4,}/,'<span class="am-gap">&nbsp;?&nbsp;</span>')}</div>${task==='mc'?srcLab(rvS):task==='hecl'?srcLab(heR):''}${task==='mc'&&res?wTrHtml(mcF,x,ex,w):''}</div>`;
       const O=res&&res.opts&&res.opts.length?res.opts:wOpts(w);
+      const oSent=task==='hecl'?heS:mcS,oWait=!res&&oSent&&!optOk(w,oSent);if(oWait)optCheck(w,oSent,task==='hecl',task==='hecl'&&heR?heR.en:'');
+      if(oWait){h+=`<div class="am-card"><p class="hint center" style="margin:0">⏳ מכינה תשובות שרק אחת מהן מתאימה…</p></div></div>`;app.innerHTML=h;$('bk').onclick=()=>{wSave();go({screen:WS.from||'amw'})};wPrevBind();return}
       h+=`<div class="am-opts">${O.map(o=>`<button class="am-opt${res?(o===w.e?' right':o===res.typed?' wrong':''):''}" data-wmc="${esc(o)}" ${res?'aria-disabled="true"':''}><span>${esc(o)}</span><i class="am-osay" data-amsay="${esc(o)}" role="button" aria-label="השמעה">${SPK}</i></button>`).join('')}</div>`;
       if(!res)h+=`<button class="link" id="wGive" style="align-self:center">לא יודעת – הראי לי</button>${EXB('לחצי על המילה שמתאימה למשפט. האפשרויות הן מילים אחרות שאת לומדת – כדי שתלמדי להבחין ביניהן.')}`}
     else if(task==='cloze2'){const s2=blankOut(wOther(w),w.e);h+=`<div class="am-card"><p class="hint center" style="margin:0">משפט חדש – איזו מילה חסרה? (${esc(w.h)})</p><div class="ctx" dir="ltr" style="font-size:1.15rem;color:var(--ink)">${SAYB(s2,'sm inl')}${tapEn(s2)}</div>${res?wTrHtml(wOther(w),x,ex,w):''}</div>`}
