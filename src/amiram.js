@@ -2948,7 +2948,12 @@ function wAutoTick(){const b=$('autoBtn');if(b&&!b._w){b._w=1;b.onclick=()=>sndP
   if(!ans){if(e2h)t=w.e;else if(trs)t=trs.dataset.amsay;else if(wd)t=wd.dataset.amsay}
   else{const en=R.en||(WS.cur&&WS.cur.en)||'';t=AUTO&&!trs?(w.e+(en?'. '+en:'')):w.e}
   if(!t&&!ans&&app.querySelector('[data-wmc],#wAns,#trIn')){WAUTOK=key;return}
-  if(!t)return;WAUTOK=key;try{amSay(t)}catch(e){}}
+  if(!t)return;WAUTOK=key;if(!UGEST){WAUTOPEND={t,key};return}try{amSay(t)}catch(e){}}
+/* iPhone plays nothing by itself on a freshly loaded page (after a refresh) until the first tap: the sound that should have played
+   is kept and played on that first tap (Dec 2, her report – after a refresh the word in "הפירוש בעברית" was silent) */
+let UGEST=false,WAUTOPEND=null;
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(UGEST)return;UGEST=true;const p=WAUTOPEND;WAUTOPEND=null;
+  if(!p||p.key!==WAUTOK||S.screen!=='amwl'||SNDM==='mute')return;const tg=e.target&&e.target.closest&&e.target.closest('.spk,[data-amsay],.am-osay,.ax-osp,#autoBtn');if(tg)return;try{amSay(p.t)}catch(x){}},true));
 /* the Hebrew translation that came with a sentence (Gemini's own sentence, the book's translation of an exam sentence) –
    used before any machine translation (her screenshot: "an even parking space" → Google's "חניה אחיד" instead of זוגי) */
 function sentHe(w,s){if(!s)return '';const L=s.toLowerCase(),m=o=>o&&o.en&&o.en.toLowerCase()===L&&o.he?o.he:'';
