@@ -2606,12 +2606,17 @@ function sPoolX(){if(SPOOLX||!AMD)return SPOOLX;const out=[],seen=new Set(),set=
   Object.entries(AMD.x).forEach(([id,T])=>(T.l.filter(Boolean).join(' ').match(/[^.!?]+[.!?]+/g)||[]).forEach(t=>add(t,'rc','',QSRC.rc+(set[id]&&set[id].u?' · יחידה '+set[id].u:/^b(\d+)-/.test(id)?' · פרק '+id.match(/^b(\d+)-/)[1]+' בספר החזרות':'')+(/^\d+$/.test(String(id).split('-').pop())?' · קטע '+String(id).split('-').pop():''))));
   (AMD.rd||[]).forEach(T=>T.en.forEach(p=>(p.match(/[^.!?]+[.!?]+/g)||[]).forEach(t=>add(t,'rd','',''))));
   Object.values(AMD.lists||{}).forEach(L=>L.forEach(x=>add(x.s,'list','','')));return SPOOLX=out}
+/* the word only inside a name ("the Guide Horse Foundation"): capitalised in mid-sentence while the word itself is lower-case (Dec 2, her screenshot) */
+const wProper=(t,w)=>{const e=String(w.e||'');if(!/^[a-z]/.test(e))return false;const re=new RegExp('\\b'+e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','gi');let m,n=0,pr=0;
+  while((m=re.exec(t))){n++;const pre=t.slice(0,m.index).trimEnd();if(/^[A-Z]/.test(m[0])&&pre&&!/[.!?:"“”(–-]$/.test(pre))pr++}return n>0&&pr===n};
 const wHas=(t,w)=>!!blankOut(t,w.e)&&new RegExp('\\b'+w.e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','i').test(t);
 /* the sentence of a review: chosen once per review (kept in w.rv until it is graded), never one she already had */
 const RVP={},RVERR={};
-function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||2},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
+function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||2},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en&&(WS.res||!(wProper(cu.en,w)||((wSM(w)||{}).lv===1&&QSRC[cu.src]&&sLvl(cu.en,cu.src)===3)))){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
+  /* a stored sentence that doesn't fit (the word inside a name, or a hard exam sentence in an easy review) is dropped before answering */
+  if(w.rv&&w.rv.st===tg&&w.rv.en&&!(WS&&WS.res)&&(wProper(w.rv.en,w)||(sm.lv===1&&QSRC[w.rv.src]&&sLvl(w.rv.en,w.rv.src)===3))){w.used=[...(w.used||[]),w.rv.en].slice(-24);delete w.rv;if(WS&&WS.cur&&WS.cur.k===wK(w))WS.cur=null;amSave()}
   if(w.rv&&w.rv.st===tg&&w.rv.en){if(WS&&WS.list&&WS.list[WS.i]===wK(w)&&!WS.res)WS.cur=Object.assign({k:wK(w)},w.rv);return w.rv}const k=wK(w),lv=sm.lv;if(RVP[k]||RVERR[k])return null;
-  const c=wCard(w),used=new Set([...(w.used||[]),...(w.trs||[]).map(t=>t.en),c&&c.s].filter(Boolean)),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h),P=(sPoolX()||[]).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&(!multi||(p.he&&[...heToks(p.he)].some(t=>mt.has(t)))));
+  const c=wCard(w),used=new Set([...(w.used||[]),...(w.trs||[]).map(t=>t.en),c&&c.s].filter(Boolean)),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h),P=(sPoolX()||[]).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&!wProper(p.t,w)&&(!multi||(p.he&&[...heToks(p.he)].some(t=>mt.has(t)))));
   const ex=P.filter(p=>QSRC[p.src]),at=l=>ex.filter(p=>p.lvl===l),rnd=a=>a[Math.floor(Math.random()*Math.min(a.length,6))];
   const order=lv===1?[at(1)]:lv===2?[at(2),at(1)]:[at(3),at(2)];
   /* Nov 30 (her request): a hard review with no exam sentence gets an easy sentence like review 2 – never a made-up hard one */
@@ -2619,7 +2624,7 @@ function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||2},tg=s
   const set=p=>{const L=wLive(w);L.rv={st:tg,en:p.t,he:p.he||'',src:p.src,lab:p.lab||''};L.t=amNow();if(WS&&WS.list&&WS.list[WS.i]===k){WS.cur=Object.assign({k},L.rv);wSave()}if(p.he)TRC[p.t.toLowerCase()]={h:p.he,src:'הספר'};amSave();
     if(!p.he){amTrans(p.t).then(r=>{const L2=wLive(w);if(L2.rv&&L2.rv.en===p.t&&!L2.rv.he){L2.rv.he=r&&r.h||'';amSave();if(S.screen==='amwl')amRedrawKeep()}})}return L.rv};
   for(const a of order)if(a.length)return set(lv===1?rnd(a.slice().sort((x,y)=>x.t.length-y.t.length)):rnd(shuffle(a.slice())));
-  const any=()=>{const a=P.filter(p=>Math.abs(p.lvl-gl)<=1);if(a.length)return set(rnd(shuffle(a.slice())));if(P.length)return set(P[0]);if(c&&c.s&&wHas(c.s,w))return set({t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''});RVERR[k]='לא נמצא משפט למילה הזו.';return null};
+  const any=()=>{const a=P.filter(p=>Math.abs(p.lvl-gl)<=1);if(a.length)return set(rnd(shuffle(a.slice())));const cs=c&&c.s&&wHas(c.s,w)&&!used.has(c.s)&&!wProper(c.s,w)?{t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''}:null;if(gl===1&&cs)return set(cs);if(P.length)return set(P.slice().sort((x,y)=>x.t.length-y.t.length)[0]);if(cs)return set(cs);if(c&&c.s&&wHas(c.s,w))return set({t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''});RVERR[k]='לא נמצא משפט למילה הזו.';return null};
   if(!GKEY())return any();
   RVP[k]=1;(async()=>{const bad=[];for(let a=0;a<3;a++){const r=await aiRun('','',null,{prompt:promptTrSent(w,[...new Set([...used,...wSeenEn(w),...bad])].slice(-10),gl),temp:.9}),j=r&&r.j,en=j&&String(j.en||'').trim();
     if(!(en&&j.he&&wHas(en,w)&&!used.has(en)&&!wTooSim(w,en)&&senseOk(w,String(j.he),j.w_he)))continue;
