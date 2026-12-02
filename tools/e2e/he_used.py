@@ -3,7 +3,7 @@ import json
 from playwright.sync_api import sync_playwright
 def gem(route):
   b=route.request.post_data or ''
-  body=json.dumps({'he':'הילדה [[גדלה]] מהר מאוד השנה.','en':'The girl grew very fast this year.','fits':True})
+  body=json.dumps({'he':'הילדה [[גדלה]] מהר מאוד השנה.','en':'The girl grows very fast this year.','fits':True})
   route.fulfill(status=200,content_type='application/json',body=json.dumps({'candidates':[{'content':{'parts':[{'text':body}]}}]}))
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});e=[];pg.on('pageerror',lambda x:e.append(str(x)))
