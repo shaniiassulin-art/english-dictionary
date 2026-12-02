@@ -4830,7 +4830,11 @@ function wOpts(w){WS.opts=WS.opts||{};const k=wK(w);if(WS.opts[k])return WS.opts
     ok=(e,h,m)=>m===2||(m===1?wPos(e,h)===ps:wPos(e,h)===ps&&all(e).every(hh=>wPos(e,hh)===ps));/* m 0: every meaning of the word is that part of speech · 1: this meaning · 2: any */
   const ban=(WS.optBan&&WS.optBan[k])||[];const tryAdd=(e,h,m)=>{const x=String(e||'').toLowerCase();if(pick.length<3&&x&&!seen.has(x)&&!ban.includes(x)&&!x.includes(me)&&!me.includes(x)&&!/\d| - /.test(x)&&ok(e,h,m)){seen.add(x);pick.push(e)}};
   const c=wCard(w),lv=c?c.l:3,src=[shuffle(WS.list.map(x=>AMS.w[x]).filter(Boolean).map(x=>[x.e,x.h])),shuffle(Object.values(AMS.w).map(x=>[x.e,x.h])),shuffle(DW.filter(x=>Math.abs(x.l-lv)<=1).map(x=>[x.e,x.h[0]])),shuffle(DW.map(x=>[x.e,x.h[0]]))];
-  for(const m of [0,1,2])for(const L of src)L.forEach(([e,h])=>tryAdd(e,h,m));
+  /* Dec 2 (her request): options only from the current group (the round's / session's words) – a word from another group gives the answer away;
+     other words only when the group is too small to give 3 */
+  const grp=shuffle([...new Set([...(WS.all||[]),...(WS.list||[])])].map(x=>AMS.w[x]).filter(Boolean).map(x=>[x.e,x.h]));
+  for(const m of [0,1,2])grp.forEach(([e,h])=>tryAdd(e,h,m));
+  for(const m of [0,1,2])for(const L of src.slice(1))L.forEach(([e,h])=>tryAdd(e,h,m));
   return WS.opts[k]=shuffle([w.e,...pick])}
 /* ================= learning new words – 4 rounds, each one for all the words before the next =================
    1 תרגום משפט (an easy English sentence with the new word – tap it for the meaning – translate, feedback, the right translation)
