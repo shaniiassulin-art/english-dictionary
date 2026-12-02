@@ -1593,6 +1593,9 @@ async function voiceLoop(){
   }
 }
 
+/* the sorting quiz before learning (JS…) asks one meaning; when another meaning of the same word is already ✓ she should see that this is a different meaning (Dec 2, her report) */
+function sibKnown(w){if(!String(Q.key||'').startsWith('JS')||typeof dictFind!=='function')return '';const d=dictFind(w.e);if(!d)return '';
+  const k=d.cards.filter(c=>c.id!==w.id&&isY(c)).map(c=>c.h[0]);return k.length?`<p class="hint center sibk">✓ סימנת שאת יודעת את הפירוש ${k.map(h=>'„'+esc(h)+'“').join(', ')} – כאן שואלים על פירוש אחר של המילה</p>`:''}
 function quizScreen(){
   const w=Q.list[Q.i],n=Q.list.length,listen=Q.mode==='listen',M=meanings(w),nm=M.length;
   /* listening quiz: the written word stays hidden until בדיקה (or הצגת המילה כתובה) */
@@ -1605,7 +1608,7 @@ function quizScreen(){
   let body='';
   if(Q.stage==='write'){
     body=`
-      ${w.others.length?`<div class="others">פירושים אחרים של המילה:${numList(w.others)}מה הפירוש הנוסף?</div>`:''}
+      ${w.others.length?`<div class="others">פירושים אחרים של המילה:${numList(w.others)}מה הפירוש הנוסף?</div>`:''}${sibKnown(w)}
       <div class="inps">${M.map((_,k)=>`<input class="inp" id="inp${k}" data-k="${k}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${k<nm-1?'next':'go'}" aria-label="פירוש ${k+1}" placeholder="${nm>1?`פירוש ${k+1}`:'כתבי כאן את הפירוש'}" value="${esc(Q.mine[k]||'')}">`).join('')}</div>
       <div class="sticky"><button class="btn" id="show">הצגת אפשרויות</button>
         <div class="row2 quick"><button class="btn knowno" id="markN" aria-pressed="${(Q.marks||{})[w.id]==='n'}">✗ לא ידעתי</button><button class="btn knowyes" id="markY" aria-pressed="${(Q.marks||{})[w.id]==='y'}">✓ ידעתי</button></div></div>`;
