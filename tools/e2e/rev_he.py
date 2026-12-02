@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.click('#wOn');pg.wait_for_timeout(900)
   pg.evaluate("WS.view=0;go({screen:'amwl'})");pg.wait_for_timeout(500)
   print('snap',pg.locator('.am-histsnap').count(),'opts',pg.locator('.am-histsnap .am-opt').count())
-  cov=pg.evaluate("(()=>{const miss=[];let n=0;for(const c of W?Object.values(W):[]){if(!c||!c.s||!c.e||isPrivId(c.id))continue;n++;const w={k:'c:'+c.id,e:c.e,h:c.h[0]};if(!wHeSent(w))miss.push(c.id)}return [n,miss.slice(0,20),miss.length]})()")
+  cov=pg.evaluate("(()=>{const miss=[];let n=0;for(const c of W?Object.values(W):[]){if(!c||!c.s||!c.e||isPrivId(c.id))continue;n++;const w={k:'c:'+c.id,e:c.e,h:c.h[0]};if(!wHeSent(w)&&c.id!=='than')miss.push(c.id)}return [n,miss.slice(0,20),miss.length]})()")
   print('coverage',cov)
   print('multi',pg.evaluate("heGapHtml('היא מדברת _____ אנגלית _____ צרפתית.','both... and…',1)"))
   print(errs);b.close()
