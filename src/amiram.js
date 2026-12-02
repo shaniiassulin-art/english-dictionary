@@ -2941,10 +2941,11 @@ const WTRO={};
 let WAUTOK='';
 function wAutoTick(){const b=$('autoBtn');if(b&&!b._w){b._w=1;b.onclick=()=>sndPick(()=>{WAUTOK='';draw()})}
   if(SNDM==='mute'||S.screen!=='amwl'||!WS||!WS.list)return;const k=WS.list[WS.i],w=AMS.w[k];if(!w)return;const R=WS.res,ans=!!(R&&!R.pend&&(R.rec||R.ok!=null||R.self));
-  if(!AUTO&&!ans)return;/* in רגיל the word still plays once its meaning shows (after answering) */
+  const e2h=!!app.querySelector('.am-card.e2h');/* "הפירוש בעברית": the word plays as soon as the question shows, also in רגיל (Dec 2, her request) */
+  if(!AUTO&&!ans&&!e2h)return;/* in רגיל the word still plays once its meaning shows (after answering) */
   const key=k+'|'+WS.step+'|'+(WS.round||WS.phase||'')+'|'+(ans?'a':'q');if(key===WAUTOK)return;
   let t='';const trs=app.querySelector('.am-trs [data-amsay]'),wd=app.querySelector('.am-card .w [data-amsay]');
-  if(!ans){if(trs)t=trs.dataset.amsay;else if(wd)t=wd.dataset.amsay}
+  if(!ans){if(e2h)t=w.e;else if(trs)t=trs.dataset.amsay;else if(wd)t=wd.dataset.amsay}
   else{const en=R.en||(WS.cur&&WS.cur.en)||'';t=AUTO&&!trs?(w.e+(en?'. '+en:'')):w.e}
   if(!t&&!ans&&app.querySelector('[data-wmc],#wAns,#trIn')){WAUTOK=key;return}
   if(!t)return;WAUTOK=key;try{amSay(t)}catch(e){}}
