@@ -2698,7 +2698,8 @@ function trSent(w){if(wRevNow(w))return wRevSent(w);if(w.trc&&w.trc.en)return w.
 function trRefFix(j,he){const f=String(j&&j.reference_fixed||'').trim();if(!f||!he||f===he)return '';return Math.abs(f.length-he.length)<=4&&lev(f,he)<=4?f:''}
 function trMeanFix(j,w,v){if(!j||j.ok)return;const H=' '+String(v||'').replace(/[^\u05D0-\u05EA ]+/g,' ')+' ';
   const toks=String(w.h||'').replace(/\([^)]*\)/g,' ').split(/[,/;·]+|\s+/).map(t=>t.replace(/[^\u05D0-\u05EA]/g,'')).filter(t=>t.length>=3);
-  const hit=toks.find(t=>new RegExp('[ ](?:[והבלמשכ]{0,2})'+t+'[ ]').test(H));if(!hit)return;
+  /* a prefix may make another word (כ+אשר = כאשר = when, Dec 2 her screenshot): short meaning words (3 letters) take only ו/ה, longer ones any prefix letters */
+  const hit=toks.find(t=>new RegExp('[ ](?:'+(t.length<=3?'[וה]?':'[והבלמשכ]{0,2}')+')'+t+'[ ]').test(H));if(!hit)return;
   j.ok=true;j.word_ok=true;j.feedback='✓ תרגמת את המילה נכון ("'+hit+'").'+(j.feedback?'\n'+j.feedback:'')}
 /* the word in the sentence: its own forms first (even ≠ every), then a stem of 4+ letters */
 function trHtml(en,w,open){const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),lw=w.e.toLowerCase();
