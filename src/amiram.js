@@ -3064,7 +3064,7 @@ function wBadSent(){const R0=WS&&WS.res,sn=R0&&R0.snap;const k=WS.list[WS.i];let
 ${isHe?`Hebrew: «${heGap}»\nIts English original: «${en}»`:`«${en}»`}
 Check it strictly: natural and realistic, logical, grammatically correct, and the word used in exactly this meaning (not another meaning, not inside a fixed expression with another meaning)${isHe?', and the Hebrew is correct, natural Hebrew whose gap is exactly the Hebrew for this meaning':''}.
 If it is fine, say so. If not, FIX it with as few changes as possible – keep the same situation and keep the word "${w.e}" (a form of it is fine) in exactly this meaning.
-JSON: {"ok":true or false,"problem":"what was wrong, one short Hebrew sentence (empty when ok)","en":"the fixed English sentence","he":"its natural Hebrew translation; wrap the Hebrew word(s) for \\"${w.e}\\" in [[...]] exactly once"}
+JSON: {"ok":true or false,"problem":"what was wrong, one short Hebrew sentence (empty when ok)","en":"the fixed English sentence","he":"its natural Hebrew translation; wrap the Hebrew word(s) for \\"${w.e}\\" in [[...]] exactly once"}${isHe?`\nThe brackets hold ONLY the translation of the word – never a pronoun or noun joined to it (when the meaning is a prefix letter like מ- / ש-, bracket just that letter before a separate noun, e.g. הבית שלי גדול [[מ]]הבית שלך; never ממני / לך). If the gap hides more than the word (e.g. "אחי מבוגר ___." hides "than me"), the sentence is NOT fine – rewrite it.`:''}
 ${AIHE}`;
   const fail=m=>{delete BADP[k];amToast(m);if(S.screen==='amwl')amRedrawKeep()};
   /* Nov 30 (her screenshot: the "fix" said a word didn't fit and kept it): a fix is accepted only after the same strict check as new sentences (meaning, the gap, sentVerify); otherwise Gemini is asked again with the rejected fixes (3 tries) */
@@ -3072,7 +3072,7 @@ ${AIHE}`;
       const r=await Promise.race([aiRun('','',null,{prompt:prompt+(rej.length?`\nThese fixes were REJECTED (still unnatural, wrong, or not this meaning) – write a clearly different, fully natural fix: ${rej.map(x=>'«'+x+'»').join(' ')}`:''),temp:a?.6:.2}),new Promise(r=>setTimeout(()=>r(null),25000))]);
       const j=r&&r.j;if(!j)return a?{fail:1}:null;if(j.ok===true||j.ok==='true')return a?{fail:1}:j;
       const fen=String(j.en||'').trim(),fhe=String(j.he||'').trim(),m=/\[\[([^\]]+)\]\]/.exec(fhe),plain=fhe.replace(/\[\[|\]\]/g,'');
-      if(fen&&fhe&&m&&wHas(fen,w)&&(!isHe||heGapOk(w,fhe.replace(m[0],'_____')))&&senseOk(w,plain,m[1])&&await sentVerify(w,fen,plain))return j;
+      if(fen&&fhe&&m&&wHas(fen,w)&&(!isHe||(heGapOk(w,fhe.replace(m[0],'_____'))&&hePrefOk(w,m[1])&&fhe.replace(m[0],'_____').replace(/\s+/g,' ').trim()!==String(heGap).replace(/\s+/g,' ').trim()))&&senseOk(w,plain,m[1])&&await sentVerify(w,fen,plain))return j;
       rej.push(isHe?fhe:fen)}return {fail:1}};
   getFix().then(j=>{
     if(!j)return fail('הבדיקה לא ענתה עכשיו – נסי שוב');if(j.fail)return fail('לא הצלחתי לתקן את המשפט כמו שצריך – נסי שוב');
