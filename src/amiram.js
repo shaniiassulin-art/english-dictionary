@@ -2725,6 +2725,8 @@ function trHtml(en,w,open){const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 function wTrDone(w,ok){w=wLive(w);if(WS.res&&WS.res.rec)return;if(w.rv&&WS.mode==='new'){w.used=(w.used||[]).filter(x=>x!==w.rv.en).concat(w.rv.en).slice(-24);delete w.rv}WS.res.ok=ok;WS.res.rec=1;const t=w.trc;if(t&&!WS.res.en){WS.res.en=t.en;WS.res.he=WS.res.he||t.he}if(t){w.trs=(w.trs||[]).concat({en:t.en,ok:ok?1:0,t:amNow()}).slice(-12);delete w.trc}
   if(WS.mode==='new'){WS.step='first';wAfter(w,ok);WS.step='tr';if(ok)w.lr=Math.max(w.lr!=null?w.lr:1,2);else wRequeue(w);amSave()}else if(WS.step==='recall')wAfter(w,ok);else{wLog(w,'tr',ok?1:0,0);w.t=amNow();amSave()}}
 const TRLIVE={};
+/* the hint of the translation step: her association, else the card's dictionary tip – the meaning cut out (Dec 3) */
+function trHintTxt(w){const c=wCard(w),src=w.as||(c&&(EXTRA[c.xid||c.id]||{}).tip)||'';const t=hintNoMean(src,w.e,[w.h]);return t&&t.replace(/[…\s]/g,'').length>3?t:''}
 function wTrPage(w,h){if(WS.res&&WS.res.pend&&!TRLIVE[wK(w)]&&!WS.res.ai&&!WS.res.rec){if(GKEY()){TRLIVE[wK(w)]=1;trCheck(w,WS.res.typed,{en:WS.res.en,he:WS.res.he},wK(w))}else{WS.res.pend=0;WS.res.err='אין בדיקה חכמה – השווי לתרגום הנכון וסמני בעצמך.'}}
   const k=wK(w),res=WS.res,t=res&&res.en?{en:res.en,he:res.he||(w.rv&&w.rv.en===res.en&&w.rv.he)||(w.trc&&w.trc.he)||'',src:res.src,lab:res.lab}:trSent(w);
   /* the next sentences are made ahead, so there is no wait between words */
@@ -2732,10 +2734,10 @@ function wTrPage(w,h){if(WS.res&&WS.res.pend&&!TRLIVE[wK(w)]&&!WS.res.ai&&!WS.re
   else setTimeout(()=>{for(let j=1;j<=3;j++){const nx=AMS.w[WS.list[WS.i+j]];if(nx&&['tr','mc'].includes(wTask(nx)))try{wRevNow(nx)?wRevSent(nx):trSent(nx)}catch(e){}}},300);
   if(!t){h+=`<div class="am-card"><p class="hint center" style="margin:0">${TRERR[k]||RVERR[k]?esc(TRERR[k]||RVERR[k]):'⏳ מכינה משפט עם המילה…'}</p></div>${TRERR[k]||RVERR[k]?'<div class="am-cta"><button class="btn" id="trSkip">המשך ←</button></div>':''}`;return h+'</div>'}
   WS.shown={k,task:'tr',en:t.en,he:t.he||''};
-  h+=`<div class="am-card"><p class="hint center" style="margin:0">תרגמי את המשפט לעברית. ${WS.mode==='new'?'המילה החדשה':'המילה'} מודגשת – את הפירוש שלה תראי אחרי שתכתבי (לחיצה עליה נותנת רמז); את שאר המילים אפשר ללחוץ ולתרגם.</p>
+  h+=`<div class="am-card"><p class="hint center" style="margin:0">תרגמי את המשפט לעברית. ${WS.mode==='new'?'המילה החדשה':'המילה'} מודגשת – את הפירוש שלה תראי אחרי שתכתבי; את שאר המילים אפשר ללחוץ ולתרגם.</p>
     <div class="ctx am-trs" dir="ltr">${SAYB(t.en,'sm inl')}${trHtml(t.en,w,WS.nwOpen||res)}</div>${srcLab(t)}</div>`;
   if(!res){h+=`<textarea class="am-in" id="trIn" rows="2" placeholder="התרגום שלי לעברית" dir="rtl">${esc(WS.draft||'')}</textarea>
-    ${WS.busy?'<p class="hint center">⏳ בודקת את התרגום…</p>':''}<button class="link small-link" id="trHint" style="align-self:center">💡 רמז למילה (בלי הפירוש)</button><div class="am-cta"><button class="btn" id="trChk" ${WS.busy?'disabled':''}>בדיקה</button></div>
+    ${WS.busy?'<p class="hint center">⏳ בודקת את התרגום…</p>':''}${(()=>{const ht=trHintTxt(w);return (WS.hint&&ht?`<div class="am-hints"><div class="am-hint">💡 ${bdiEsc(ht)}</div></div>`:'')+`<div class="am-nav"><button class="btn secondary" id="trHint" ${WS.hint||!ht?'disabled':''}>💡 רמז</button><button class="btn" id="trChk" ${WS.busy?'disabled':''}>בדיקה</button></div>`})()}
     `;return h+'</div>'}/* no "I already know it" skip in learning (her request – the sorting quiz before learning does that) */
   const ai=res.ai;
   if(ai)h+=`<p class="am-fb ${ai.ok?'ok':'bad'}">${ai.ok?'נכון! ✓':'לא נכון – המילה לא תורגמה בפירוש הנכון'}</p>${ai.feedback?`<div class="am-box ${ai.ok?'good':'why'}"><p style="margin:0">${bdiEsc(ai.feedback)}</p></div>`:''}${askBox('tr|'+k+'|'+t.en,`Task: translate the English sentence into Hebrew. The learned word: "${w.e}" = "${w.h}".\nEnglish sentence: ${t.en}\nCorrect Hebrew translation: ${t.he||''}\nHer translation: ${res.typed||''}\nVerdict: ${ai.ok?'correct':'wrong'}\nFeedback she got: ${ai.feedback||''}`)}`;
@@ -3105,9 +3107,9 @@ function wBadBind(){let bs=$('wBadS');const k=WS&&WS.list&&WS.list[WS.i],sh=WS&&
   if(!bs&&WS&&!WS.res&&sh&&sh.k===k&&!(WS.badOk&&WS.badOk===k+'|'+(sh.he||sh.en))&&S.screen==='amwl'&&WS.view==null){bs=document.createElement('button');bs.className='link small-link am-badsent';bs.id='wBadS';bs.textContent=BADP[k]?'⏳ בודקת ומתקנת את המשפט…':'⚠️ המשפט לא הגיוני או לא נכון – לבדוק ולתקן';if(BADP[k])bs.disabled=true;app.appendChild(bs)}
   if(!bs)return;bs.onclick=wBadSent;const c=app.querySelector('.screen .am-card');if(c){c.appendChild(bs);bs.style.display='block';bs.style.margin='10px auto 0'}}
 function wTrBind(w){setTimeout(wBadBind,0);
-  /* Dec 3 (her request): a hint for the new word before translating – association / tip / word parts, never the meaning (popup in hint mode) */
-  const trHintGo=()=>{const sh=WS.shown&&WS.shown.k===wK(w)?WS.shown.en:'';amPop(w.e,sh,'',sh,'hint')};const thb=$('trHint');if(thb)thb.onclick=trHintGo;
-  const tw=$('trW');if(tw)tw.onclick=()=>{if(!WS.res)return trHintGo();WS.nwOpen=1;wSave();amRedrawKeep();meanSay(w.e)};
+  /* Dec 3 (her request): "💡 רמז" like the other steps – the association (or the dictionary tip) with the meaning cut out, shown above the buttons */
+  const thb=$('trHint');if(thb)thb.onclick=()=>{WS.hint=1;wSave();amRedrawKeep()};
+  const tw=$('trW');if(tw)tw.onclick=()=>{if(!WS.res)return amToast('את הפירוש של המילה תראי אחרי שתכתבי את התרגום – אפשר ללחוץ על "💡 רמז"');WS.nwOpen=1;wSave();amRedrawKeep();meanSay(w.e)};
   const ti=$('trIn');if(ti){ti.oninput=()=>{WS.draft=ti.value;wSave()};if(!WS.draft&&!WS.busy)setTimeout(()=>{try{ti.focus({preventScroll:true})}catch(e){}},50)}
   const sk=$('trSkip');if(sk)sk.onclick=()=>{delete TRERR[wK(w)];if(WS.mode==='rev'){delete RVERR[wK(w)];WS.res={typed:'',rec:1};wNextWord();return}delete RVERR[wK(w)];WS.res={typed:''};wTrDone(w,true);wNextWord()};
   /* the right translation shows at once; Gemini's feedback comes in when ready (she can also mark it herself meanwhile) */
