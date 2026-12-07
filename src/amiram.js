@@ -1695,7 +1695,7 @@ function amAutoQ(id,q,st){const b=$('autoBtn');if(b&&!b._q){b._q=1;b.onclick=()=
   if(!AUTO||!q||st.done||st.ans!=null||AQAUTO===id)return;AQAUTO=id;if(/^(lc|lq|wr)$/.test(q.t))return;setTimeout(()=>{if(AQ&&AQ.cur===id)amSay(q.q)},250)}
 function amQuiz(){TAPDB=false;if(!AMD)return amLoading();if(!AQ||!AQ.ids||!AQ.ids.length){go({screen:'am'});return}
   if(AQ.i>=AQ.ids.length)return amResult();
-  const id=AQ.ids[AQ.i],q=AMD.q[id],st=aqSt(),exam=AQ.mode==='exam';AQ.cur=id;if(!exam)amXplPre(AQ.ids.slice(AQ.i,AQ.i+4));
+  const id=AQ.ids[AQ.i],q=AMD.q[id],st=aqSt(),exam=AQ.mode==='exam';AQ.cur=id;if(!exam)amXplPre(AQ.ids.slice(AQ.i).concat(AQ.ids.slice(0,AQ.i)));
   if(st.fb==='meth'&&!amHasMeth(q))st.fb='words';
   const T=q.x?AMD.x[q.x]:null;
   /* exam look (like the real test): section tabs, a bar with instructions / question numbers / flag / next, "Question n" */
@@ -2004,7 +2004,9 @@ function amUnkBox(id,st){if(!GKEY())return '';const U=st&&st.unk||[],q=AMD.q[id]
   /* Dec 7 (her request – it took too long): one small request per word, started the moment she marks it (while she is still answering), so it is ready after answering; an older combined answer (xu8) is used when it exists */
   U.forEach(w0=>{const k=String(w0).toLowerCase().trim(),old=ua&&(ua.words||[]).find(d=>String(d.en||'').toLowerCase().trim()===k);if(old){add(k,hw(old,k),old.meaning,1);return}
     const r=amUnkReq(id,k),d=r&&!r.err&&(r.words||[])[0];if(d){add(k,hw(d,k),d.meaning,1);return}
-    const f=dictFind(k);add(k,r&&r.err?` <span class="hint">${esc(r.err)}</span>`:' <span class="hint">⏳ מכינה רמזים…</span>',f?f.h.slice(0,3).join(' / '):'',1)});
+    /* Dec 7 (her request – still too slow): until Gemini's hints arrive, the hints we already have show at once (her association / the dictionary tip without the meaning / the word's parts) */
+    const f=dictFind(k),loc=(typeof wordHints==='function'?wordHints(k):[]).slice(0,3),lh=loc.length?`<ul class="am-uhints">${loc.map(x=>`<li>💡 ${x.html?x.t:bdiEsc(x.t)}</li>`).join('')}</ul>`:'';
+    add(k,lh+(r&&r.err?` <span class="hint">${esc(r.err)}</span>`:loc.length?' <span class="hint">⏳ עוד רמזים בדרך…</span>':' <span class="hint">⏳ מכינה רמזים…</span>'),f?f.h.slice(0,3).join(' / '):'',1)});
   const wait=false;
   if(!L.length&&!wait)return '';
   return `<div class="am-box am-xpl am-unkbox"><h5 style="margin-top:0">🔤 איך מבינים את המילים</h5>${L.length?`<ul class="am-xopts">${L.join('')}</ul>`:''}${wait?'<p class="hint">⏳ מכינה הסבר למילים…</p>':''}${ua&&ua.err?`<p class="hint">${esc(ua.err)}</p>`:''}</div>`}
@@ -2726,6 +2728,18 @@ function wPathChips(n){return `<div class="am-path">${WPH.map((t,i)=>`<span clas
 const wPhN=()=>!WS?0:WS.mode==='new'?0:WS.mode==='r2'?({dq:1,he:2,mc:3}[WS.phase]||3):0;
 /* the sentence to translate: the card's example the first time, then a new easy sentence from Gemini each time (else another sentence + Google) */
 const TRP={},TRERR={};
+/* Dec 7 (her request – making sentences took too long): the whole round is prepared in the background from the moment it opens – each word's sentence (translation / English / Hebrew) and the check that only one option fits – one word after another, starting with the word on screen, so a word is usually ready before she gets to it */
+let WPREP=0;const WPDONE=new Set();
+const wPoll=async f=>{for(let n=0;n<70;n++){let r;try{r=f()}catch(e){return null}if(r!==null&&r!==undefined)return r;await new Promise(z=>setTimeout(z,500))}return null};
+async function wPrep1(w){let task;try{task=wTaskNow(w)}catch(e){return}const k=wK(w);
+  if(task==='tr'){await wPoll(()=>{const v=trSent(w);return v||(TRERR[k]?false:null)});return}
+  if(task==='mc'&&wRevNow(w)){const r=await wPoll(()=>{const v=wRevSent(w);return v||(RVERR[k]?false:null)});
+    if(r&&r.en&&WS&&!(WS.list[WS.i]===k&&WS.res)){try{heClashFix(w);const s=blankOut(r.en,w.e);if(s)await optCheck(w,s,false,'')}catch(e){}}return}
+  if(task==='hecl'){const r=await wPoll(()=>wHeRev(w));if(r&&r.he&&WS&&!(WS.list[WS.i]===k&&WS.res)){try{heClashFix(w);await optCheck(w,r.he,true,r.en||'')}catch(e){}}}}
+async function wPrepAll(){if(WPREP||!GKEY()||!WS||!WS.list)return;WPREP=1;const t0=WS.t0;try{
+  for(let g=0;g<200;g++){if(!WS||WS.t0!==t0||!WS.list||S.screen!=='amwl')break;const L=WS.list;let w=null,key='';
+    for(let j=WS.i;j<L.length;j++){const x=AMS.w[L[j]];if(!x||(j===WS.i&&WS.res))continue;let t='';try{t=wTaskNow(x)}catch(e){}const kk=t0+'|'+(WS.mode||'')+'|'+(WS.phase||'')+'|'+(WS.step||'')+'|'+L[j]+'|'+t+'|'+x.st;if(!WPDONE.has(kk)){w=x;key=kk;break}}
+    if(!w)break;WPDONE.add(key);await wPrep1(w);await new Promise(z=>setTimeout(z,250))}}finally{WPREP=0}}
 function trSent(w){if(wRevNow(w))return wRevSent(w);if(w.trc&&w.trc.en)return w.trc;const k=wK(w),c=wCard(w),x=c?EXTRA[c.xid||c.id]||{}:{},used=(w.trs||[]).map(t=>t.en);
   if(TRP[k]||TRERR[k])return null;
   const fillHe=en=>{TRP[k]=1;amTrans(en).then(r=>{delete TRP[k];if(w.trc&&w.trc.en===en&&!w.trc.he){w.trc.he=r&&r.h||'';amSave()}if(S.screen==='amwl')amRedrawKeep()})};
@@ -2869,7 +2883,7 @@ function wHistPage(){const H=WS.hist||[],v=Math.max(0,Math.min(WS.view,H.length-
     W.used=(W.used||[]).filter(x=>!ens.includes(x)&&!hes.includes(x)).concat(ens,hes).slice(-30);if(bsEn)W.bads=(W.bads||[]).concat(bsEn).slice(-12);
     if(W.rv&&W.rv.en===bsEn)delete W.rv;if(W.rvh&&W.rvh.he===bsHe)delete W.rvh;W.t=amNow();r.badS=1;amSave();wSave();amToast('תודה – המשפט הזה לא יחזור למילה הזו');draw()};
   app.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{wSave();go({screen:'ampath',pfrom:'amwl'})})}
-function amWordLearn(){wRoundMigrate();setTimeout(wAutoTick,60);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
+function amWordLearn(){wRoundMigrate();setTimeout(wAutoTick,60);setTimeout(()=>{try{wPrepAll()}catch(e){}},400);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
   if(WS.view!=null&&(WS.hist||[]).length)return wHistPage();
   if(WS.mode==='r2'&&WS.phase==='dq'){WS.phase='e2h';WS.i=0;wSave()}
   const w=AMS.w[WS.list[WS.i]];if(!w){WS.i++;wSave();return draw()}
