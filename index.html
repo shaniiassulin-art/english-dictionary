@@ -3949,7 +3949,7 @@ function amQuiz(){TAPDB=false;if(!AMD)return amLoading();if(!AQ||!AQ.ids||!AQ.id
       const elim=!st.done&&!exam&&['rs','rc','lq'].includes(q.t)?`<div class="am-elim">${(q.t==='rs'?[['add','מידע נוסף'],['rel','קשר אחר'],['ext','הקצנה'],['contra','סותר'],['miss','חסר']]:[['out',q.t==='lq'?'לא נאמר':'לא מהקטע'],['wrong',q.t==='lq'?'סותר את ההקלטה':'סותר את הקטע'],['nq','לא עונה לשאלה']]).map(([c,l])=>`<button data-el="${k}" data-r="${c}" aria-pressed="${st.elim[k]===c}">✗ ${l}</button>`).join('')}</div>`:'';
       TAPDB=!exam;const oh=tapEn(o).replace(/data-tw=/g,'data-ow=');TAPDB=false;
       return `<div class="ax-orow"><button class="am-opt ax-opt${cl}" data-k="${k}" ${st.done?'aria-disabled="true"':''} dir="ltr"><span class="ax-rad"><i></i></span><span class="ax-ot"><span>${oh}</span>${he}</span></button><span class="ax-osp">${SAYB(o,'sm')}</span>${elim}${st.done&&!exam?elimNote(st,k,q):''}</div>`}).join('')}</div>`;
-    if(!st.done)h+=`<div class="am-cta"><button class="btn" id="amChk" ${st.sel?'':'disabled'}>${exam?(AQ.i+1<AQ.ids.length?'לשאלה הבאה':'סיום הסימולציה'):'בדיקה'}</button></div>${exam?`<div class="am-nav">${AQ.i?'<button class="btn secondary" id="amPrev">→ הקודמת</button>':''}<button class="btn secondary" id="amSkip">דילוג ←</button></div>`:''}`;
+    if(!st.done)h+=`<div class="am-cta"><button class="btn" id="amChk" ${st.sel?'':'disabled'}>${exam?(AQ.i+1<AQ.ids.length?'לשאלה הבאה':'סיום הסימולציה'):'בדיקה'}</button></div>${exam?'':IDKB('amIdk')}${exam?`<div class="am-nav">${AQ.i?'<button class="btn secondary" id="amPrev">→ הקודמת</button>':''}<button class="btn secondary" id="amSkip">דילוג ←</button></div>`:''}`;
     else h+=amFeedback(id,st);}
   }
   if(!exam&&q.t!=='yb')h+=MLINK(q.t,'ההסבר המלא מהספר – צעד אחר צעד');
@@ -3969,6 +3969,8 @@ function amQuiz(){TAPDB=false;if(!AMD)return amLoading();if(!AQ||!AQ.ids||!AQ.id
     if(exam){st.ms=(st.ms||0)+ms;st.ans=st.sel;AQ.i++;amSaveQ();draw();window.scrollTo(0,0);return}
     st.done=true;st.ms=ms;st.ok=amRecord(id,st.sel,ms);amSaveQ();draw();
     setTimeout(()=>{const f=document.querySelector('.am-fb');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+  /* "לא יודעת" (her request – in every question): counts as a wrong answer and opens the answer page */
+  const idk=$('amIdk');if(idk)idk.onclick=()=>{const ms=amNow()-st.seen;st.sel=typeof q.a==='string'?'—':-1;st.idk=1;st.done=true;st.ms=ms;st.ok=amRecord(id,st.sel,ms);amSaveQ();draw();setTimeout(()=>{const f=document.querySelector('.am-verdict');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},60)};
   const sk=$('amSkip');if(sk)sk.onclick=()=>{st.ms=(st.ms||0)+amNow()-st.seen;AQ.i++;amSaveQ();draw();window.scrollTo(0,0)};
   const pv=$('amPrev');if(pv)pv.onclick=()=>{st.ms=(st.ms||0)+amNow()-st.seen;AQ.i--;aqSt().seen=amNow();amSaveQ();draw();window.scrollTo(0,0)};
   amBindFeedback(id,st);if(q.t==='wr')amWriteBind(id,st);
@@ -4991,6 +4993,8 @@ function trHtml(en,w,open){const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 function wTrDone(w,ok){w=wLive(w);if(WS.res&&WS.res.rec)return;if(w.rv&&WS.mode==='new'){w.used=(w.used||[]).filter(x=>x!==w.rv.en).concat(w.rv.en).slice(-24);delete w.rv}WS.res.ok=ok;WS.res.rec=1;const t=w.trc;if(t&&!WS.res.en){WS.res.en=t.en;WS.res.he=WS.res.he||t.he}if(t){w.trs=(w.trs||[]).concat({en:t.en,ok:ok?1:0,t:amNow()}).slice(-12);delete w.trc}
   if(WS.mode==='new'){WS.step='first';wAfter(w,ok);WS.step='tr';if(ok)w.lr=Math.max(w.lr!=null?w.lr:1,2);else wRequeue(w);amSave()}else if(WS.step==='recall')wAfter(w,ok);else{wLog(w,'tr',ok?1:0,0);w.t=amNow();amSave()}}
 const TRLIVE={};
+/* one look for "לא יודעת" everywhere (her request, Dec 7): a plain secondary button, only these words */
+const IDKB=id=>`<button class="btn secondary am-idk" id="${id}">לא יודעת</button>`;
 /* the hint of the translation step: her association, else the card's dictionary tip – the meaning cut out (Dec 3) */
 function trHintTxt(w){const c=wCard(w),src=w.as||(c&&(EXTRA[c.xid||c.id]||{}).tip)||'';const t=hintNoMean(src,w.e,[w.h]);return t&&t.replace(/[…\s]/g,'').length>3?t:''}
 function wTrPage(w,h){if(WS.res&&WS.res.pend&&!TRLIVE[wK(w)]&&!WS.res.ai&&!WS.res.rec){if(GKEY()){TRLIVE[wK(w)]=1;trCheck(w,WS.res.typed,{en:WS.res.en,he:WS.res.he},wK(w))}else{WS.res.pend=0;WS.res.err='אין בדיקה חכמה – השווי לתרגום הנכון וסמני בעצמך.'}}
