@@ -17,7 +17,7 @@ let AMS={a:{},w:{},n:8,nd:{},t:0};try{Object.assign(AMS,JSON.parse(LS.get('dictA
 try{setTimeout(()=>{amFixW&&amFixW();try{wLrUnmark()}catch(e){}try{wLrBack()}catch(e){}try{wR1Release()}catch(e){}try{wLearnedSync()}catch(e){}},0)}catch(e){}
 function amSave(){AMS.t=Date.now();LS.set('dictAm',JSON.stringify(AMS));dirty()}
 let AMAI={};try{AMAI=JSON.parse(LS.get('dictAmAi')||'{}')}catch(e){}
-const amAiSave=()=>LS.set('dictAmAi',JSON.stringify(AMAI));
+const AMAIS=pObj('amai',AMAI,'dictAmAi',5000),amAiSave=AMAIS.save;let AMAIOK=false;const AMAIR=AMAIS.ready.then(()=>{AMAIOK=true;/* read after the first draw (slow storage): draw again with the ready answers */Promise.all(PREADYS).then(()=>{try{if(window.BOOTED&&S&&(S.screen==='amq'||S.screen==='amwl'))amRedrawKeep()}catch(e){}})});
 /* once (Oct 30, her request): all solved questions and simulations start again from zero; mistakes are handled on the spot, no retry list */
 /* the one-time reset of question attempts (Oct 30) has a FIXED time. It used to run again on any device / browser whose storage was empty (iPhone clears a site's storage after days without a visit, the home-screen app has its own storage), set the reset time to "now" and so wiped every answer on all devices at the next sync (Nov 20, her report: answered questions came back in the journey) */
 const AR0=Date.parse('2026-10-30T14:00:00+02:00');
@@ -85,9 +85,9 @@ function dictFind(e){let k=String(e||'').toLowerCase().replace(/[^a-z' \-]/g,'')
   if(k.endsWith('ing')){cand.push(k.slice(0,-3),k.slice(0,-3)+'e');if(/(.)\1ing$/.test(k))cand.push(k.slice(0,-4))}
   if(k.endsWith('ly'))cand.push(k.slice(0,-2),k.slice(0,-2)+'e',k.slice(0,-3)+'y',k.slice(0,-3)+'le');
   for(const c of cand)if(DIX[c])return {e:DIX[c][0].e,cards:DIX[c],h:[...new Set(DIX[c].map(w=>w.h[0]))]};return null}
-const TRC={};
+const TRC={};pObj('trc',TRC,'',4000);
 /* a word's meaning: every meaning in her dictionary; a word that isn't there – its meaning in this sentence (Gemini), else Google, else Gemini without the sentence (MyMemory is not used for single words – it gave "fed" = פדרל ריזרב) */
-const TRX={};
+const TRX={};pObj('trx',TRX,'',4000);
 async function amTrans(e,sent){const k=e.toLowerCase();const d=dictFind(e);if(d)return TRC[k]={h:d.h.join(' · '),hs:d.h,src:'המילון שלך'};
   const c=await amCtxTrans(e,sent);if(c)return c;
   if(TRC[k])return TRC[k];
@@ -322,7 +322,7 @@ function blankOut(s,e){if(!s)return '';const st=e.toLowerCase().slice(0,Math.max
 function aiNeedKey(){return GKEY()?'':'<p class="hint">כדי לקבל הסבר חכם צריך להפעיל את הבדיקה החכמה (מפתח ג׳מיני) בעמוד המשפטים.</p>'}
 function aiWhyText(why){return {quota:'נגמרה המכסה החינמית של ג׳מיני להיום – אפשר לנסות שוב מחר.',busy:'ג׳מיני עמוס כרגע – נסי שוב עוד רגע.',timeout:'ג׳מיני לא ענה בזמן – נסי שוב.',key:'מפתח ג׳מיני לא תקין.',mixed:'התשובה הגיעה משובשת – נסי שוב.'}[why]||('לא הצלחתי לקבל תשובה ('+(why||'שגיאה')+').')}
 const AIP={};
-async function aiCached(key,prompt,temp,max,xo){if(AMAI[key]&&!AMAI[key].err)return AMAI[key];if(AIP[key])return AIP[key];
+async function aiCached(key,prompt,temp,max,xo){if(!AMAIOK&&!AMAI[key])await AMAIR;if(AMAI[key]&&!AMAI[key].err)return AMAI[key];if(AIP[key])return AIP[key];
   AIP[key]=(async()=>{const r=await aiRun('','',null,{prompt,temp:temp??.3,max,...(xo||{})});delete AIP[key];
     if(r&&r.j){AMAI[key]={...r.j,mdl:r.mdl,t:amNow()};amAiSave();return AMAI[key]}return {err:aiWhyText(r&&r.why)}})();return AIP[key]}
 /* 🌐 translate the answer options after answering (her request, Nov 30): Gemini translates them in the question's context, else Google per option */
@@ -369,7 +369,7 @@ ${he?'4. The Hebrew is not a correct, natural translation of the English (wrong 
 Be strict – when in doubt, reject.
 JSON: {"ok":true or false,"why":"short reason in English"}
 Answer ONLY with JSON.`}
-const VERC={};
+const VERC={};pObj('verc',VERC,'',6000);
 async function sentVerify(w,en,he){if(!GKEY()||!en)return true;const key=w.e+'|'+w.h+'|'+en+'|'+(he||'');if(key in VERC)return VERC[key];
   const r=await Promise.race([aiRun('','',null,{prompt:promptVerify(w,en,he),temp:.1}),new Promise(z=>setTimeout(()=>z(null),15000))]);const j=r&&r.j;
   const ok=!j||j.ok!==false;VERC[key]=ok;return ok}
@@ -404,10 +404,10 @@ async function genBatch(Q){if(!Q.length)return;const chunks=[];for(let i=0;i<Q.l
 `+x.mk([]).replace(/Write ONE /,'Write ').replace(/\nJSON:[\s\S]*$/,m=>'\nEach candidate is an object like this – '+m.slice(1))).join('\n\n')+`
 
 Answer ONLY with JSON: {"tasks":[{"items":[<candidate>,<candidate>,<candidate>]}, … one per task, in order]}`;
-      const r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.9,max:5000,hedge:8000,cap:40000}),new Promise(z=>setTimeout(()=>z(null),40000))]);out=r&&r.j&&Array.isArray(r.j.tasks)?r.j.tasks:null}catch(e){}
+      const r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.9,max:5000,hedge:8000,cap:40000,bg:1}),new Promise(z=>setTimeout(()=>z(null),100000))]);out=r&&r.j&&Array.isArray(r.j.tasks)?r.j.tasks:null}catch(e){}
     const L=[];C.forEach((x,i)=>{x.cs=[];const it=out&&out[i]&&(Array.isArray(out[i].items)?out[i].items:[out[i]])||[];for(const o of it){let c=null;try{c=o&&x.accept(o)}catch(e){}if(c&&!x.cs.some(y=>y.en===c.en)){x.cs.push(c);L.push({w:x.w,c,x})}}});
     if(L.length){const kk=(w,c)=>w.e+'|'+w.h+'|'+c.en+'|'+String(c.he||'').replace(/\[\[|\]\]/g,'');const todo=L.filter(y=>!(kk(y.w,y.c) in VERC));
-      if(todo.length){let R=null;try{const r=await Promise.race([aiRun('','',null,{prompt:promptVerifyAll(todo),temp:.1,max:900,hedge:5000}),new Promise(z=>setTimeout(()=>z(null),20000))]);R=r&&r.j&&Array.isArray(r.j.results)?r.j.results:null}catch(e){}
+      if(todo.length){let R=null;try{const r=await Promise.race([aiRun('','',null,{prompt:promptVerifyAll(todo),temp:.1,max:900,hedge:5000,bg:1}),new Promise(z=>setTimeout(()=>z(null),80000))]);R=r&&r.j&&Array.isArray(r.j.results)?r.j.results:null}catch(e){}
         todo.forEach((y,i)=>{VERC[kk(y.w,y.c)]=R?!(R[i]&&R[i].ok===false):true})}
       C.forEach(x=>{x.ok=x.cs.find(c=>VERC[kk(x.w,c)]===true)||null})}
     C.forEach(x=>{if(x.ok)x.res(x.ok);else genChecked0(x.w,x.mk,x.accept,x.tries).then(x.res,()=>x.res(null))})}))}
@@ -424,10 +424,10 @@ async function optBatch(){if(!GKEY()||!WS||!WS.list)return;const L=[];
   try{const pr=`Vocabulary questions for a Hebrew-speaking student: in each, she chooses the English word that fills the gap. The student tells words apart only by their Hebrew meaning, so an option whose Hebrew translation is the same as the answer's (e.g. who / which / that = אשר / ש-), a synonym, a more general / more specific word (rodent for rat), or any word that makes a correct, sensible sentence with the same idea, ALSO fits. Be strict.
 `+L.map((x,i)=>`${i+1}. ${x.isHe?`Hebrew sentence (gap = the hidden Hebrew word): «${x.sent}»${x.enS?` (English original: «${x.enS}»)`:''}`:`Sentence: «${x.sent}»`} | correct: "${x.w.e}" (${x.w.h}) | other options: ${JSON.stringify(x.wrong)}`).join('\n')+`
 JSON: {"results":[{"also_fit":["..."]}, … one per question, in order]}`;
-    const r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1,max:900,hedge:5000}),new Promise(z=>setTimeout(()=>z(null),20000))]);R=r&&r.j&&Array.isArray(r.j.results)?r.j.results:null}catch(e){}
+    const r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1,max:900,hedge:5000,bg:1}),new Promise(z=>setTimeout(()=>z(null),60000))]);R=r&&r.j&&Array.isArray(r.j.results)?r.j.results:null}catch(e){}
   if(!R)return;L.forEach((x,i)=>{const a=R[i]&&Array.isArray(R[i].also_fit)?R[i].also_fit.map(y=>String(y).toLowerCase()).filter(y=>x.wrong.some(o=>o.toLowerCase()===y)):null;if(!a)return;
     if(!a.length){OPTV[optKey(x.w,x.sent)]=(WS.opts[x.k]||[]).join('|')}else{WS.optBan=WS.optBan||{};WS.optBan[x.k]=[...new Set((WS.optBan[x.k]||[]).concat(a))];delete WS.opts[x.k]}});
-  try{localStorage.setItem('dictOptV',JSON.stringify(OPTV))}catch(e){}wSave()}
+  OPTVS.save();wSave()}
 /* Dec 7 (her request – "find another way"): everything is made in the background as soon as the app opens on the hub, long before she gets there:
    today's review sentences (one batch for all due words), the new-words step's translation sentences, and the explanation + word hints of every question of today's question steps */
 let WARMT=0;
@@ -443,7 +443,7 @@ async function amWarmRun(){const real=WS,busy=real&&S.screen==='amwl';
   /* today's question steps: the set she will get (or already has) */
   try{const P=(AMS.jp||{})[dayKey()],ids=[];(P&&P.b||[]).filter(x=>x.k==='q'&&!x.done).forEach(x=>{const t0=x.qt0||0,todo=id=>{const l=amLast(id);return !l||(l[3]||0)<=t0};
       let L=(Array.isArray(x.qs)&&x.qv===2?x.qs:[]).filter(todo);if(!L.length)L=isNT(x.qt)?amNxIds(Math.max(1,x.n-x.d),x.qt):amDayIds(Math.max(1,x.n-x.d),x.qt);ids.push(...L)});
-    if(AQ&&AQ.ids)ids.unshift(...AQ.ids.slice(AQ.i||0));amXplPre([...new Set(ids)].slice(0,30))}catch(e){}}
+    if(AQ&&AQ.ids)ids.unshift(...AQ.ids.slice(AQ.i||0));/* and the next questions after today's (kept on the device, so the next days are ready too) */['sc','rs','rc'].forEach(t=>{try{ids.push(...amDayIds(10,t))}catch(e){}});amXplPre([...new Set(ids)].slice(0,60))}catch(e){}}
 async function genChecked0(w,mk,accept,tries){const bad=[];for(let a=0;a<(tries||2);a++){
     const r=await Promise.race([aiRun('','',null,{prompt:mk(bad).replace(/Write ONE /,'Write ')+ASK3,temp:.9,max:1500}),new Promise(z=>setTimeout(()=>z(null),25000))]);const j=r&&r.j;
     const items=j?(Array.isArray(j.items)?j.items:[j]):[],cs=[];for(const it of items){let c=null;try{c=it&&accept(it)}catch(e){}if(c&&!cs.some(x=>x.en===c.en))cs.push(c)}
@@ -1755,7 +1755,7 @@ function amAutoQ(id,q,st){const b=$('autoBtn');if(b&&!b._q){b._q=1;b.onclick=()=
   if(!AUTO||!q||st.done||st.ans!=null||AQAUTO===id)return;AQAUTO=id;if(/^(lc|lq|wr)$/.test(q.t))return;setTimeout(()=>{if(AQ&&AQ.cur===id)amSay(q.q)},250)}
 function amQuiz(){TAPDB=false;if(!AMD)return amLoading();if(!AQ||!AQ.ids||!AQ.ids.length){go({screen:'am'});return}
   if(AQ.i>=AQ.ids.length)return amResult();
-  const id=AQ.ids[AQ.i],q=AMD.q[id],st=aqSt(),exam=AQ.mode==='exam';AQ.cur=id;if(!exam)amXplPre(AQ.ids.slice(AQ.i).concat(AQ.ids.slice(0,AQ.i)));
+  const id=AQ.ids[AQ.i],q=AMD.q[id],st=aqSt(),exam=AQ.mode==='exam';AQ.cur=id;if(!exam){amXplNow(id);amXplPre(AQ.ids.slice(AQ.i+1).concat(AQ.ids.slice(0,AQ.i)))}
   if(st.fb==='meth'&&!amHasMeth(q))st.fb='words';
   const T=q.x?AMD.x[q.x]:null;
   /* exam look (like the real test): section tabs, a bar with instructions / question numbers / flag / next, "Question n" */
@@ -1995,15 +1995,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const XPLO={};
 /* the explanations are made ahead (her request – no waiting): the question on screen and the next 3, one after another, in the background */
 let XPLQ=[],XPLRUN=0;
+/* the question on screen: its explanation and word hints are asked at once, in the foreground – not behind the background queue (Dec 7) */
+function amXplNow(id){if(!GKEY()||!AMD||!AMD.q[id])return;XPLQ=XPLQ.filter(x=>x!==id);
+  if(!amSolveParts(id)&&!SOLVEERR['s1|'+id])amSolveReq(id).then(r=>{if(r&&r.err)SOLVEERR['s1|'+id]=r.err;if(S.screen==='amq'&&AQ&&AQ.cur===id){const st=AQ.st[AQ.i];if(st&&st.done)amLateRedraw(id,st.fb==='meth')}},()=>{});
+  if(!AMAI['xh1|'+id])amWordsReq(id).catch(()=>null)}
 function amXplPre(ids){if(!GKEY()||!AMD)return;const need=ids.filter(id=>AMD.q[id]&&(!amSolveParts(id)||!AMAI['xh1|'+id])&&!SOLVEERR['s1|'+id]);/* the ones asked for now go first (the question on screen leads) */XPLQ=need.concat(XPLQ.filter(id=>!need.includes(id)));while(XPLRUN<2&&XPLQ.length){XPLRUN++;amXplNext(1)}}
 /* Dec 7: each question also gets, ahead, short hints for every word in it she may not know (amWordsReq) – so a word she marks "לא ידעתי" has its hints at once */
 function amWordsCand(q){const T=String(q.q||'')+' '+(q.o||[]).join(' '),seen=new Set(),o=[];(T.toLowerCase().match(/[a-z][a-z'-]{2,}/g)||[]).forEach(w=>{w=w.replace(/'s$/,'');if(w.length<4||STOP.has(w)||seen.has(w))return;seen.add(w);if(wKnownDict(w))return;o.push(w)});return o.slice(0,16)}
-const amWordsReq=id=>{const q=AMD.q[id],key='xh1|'+id;if(!q||!q.o||AMAI[key])return Promise.resolve(AMAI[key]);const C=amWordsCand(q);if(!C.length){AMAI[key]={words:[],c:[]};return Promise.resolve(AMAI[key])}
-  return aiCached(key,promptUnk(q,C).replace('marked words she did not know','may not know these words')+'\nKeep it short: exactly 2 hints per word.',.2,2400,{hedge:6000,cap:40000}).then(r=>{if(r&&!r.err)r.c=C;const st=S.screen==='amq'&&AQ&&AQ.cur===id&&AQ.st[AQ.i];if(st&&st.done&&(st.unk||[]).length)amLateRedraw(id);return r})};
+const amWordsReq=(id,bg)=>{const q=AMD.q[id],key='xh1|'+id;if(!q||!q.o||AMAI[key])return Promise.resolve(AMAI[key]);const C=amWordsCand(q);if(!C.length){AMAI[key]={words:[],c:[]};return Promise.resolve(AMAI[key])}
+  return aiCached(key,promptUnk(q,C).replace('marked words she did not know','may not know these words')+'\nKeep it short: exactly 2 hints per word.',.2,2400,{hedge:6000,cap:40000,bg:bg?1:0}).then(r=>{if(r&&!r.err)r.c=C;const st=S.screen==='amq'&&AQ&&AQ.cur===id&&AQ.st[AQ.i];if(st&&st.done&&(st.unk||[]).length)amLateRedraw(id);return r})};
 function amWordsPre(id,k){const a=AMAI['xh1|'+id];if(!a||a.err)return null;return (a.words||[]).find(d=>String(d.en||'').toLowerCase().trim()===k)||null}
 /* two questions at a time (Dec 7) */
 function amXplNext(own){if(!own){XPLRUN=Math.max(0,XPLRUN-1);return}let id;while((id=XPLQ.shift())&&amSolveParts(id)&&AMAI['xh1|'+id]);if(!id){XPLRUN=Math.max(0,XPLRUN-1);return}
-  Promise.all([amSolveReq(id),amWordsReq(id).catch(()=>null)]).then(([r])=>{if(r&&r.err)SOLVEERR['s1|'+id]=r.err;if(S.screen==='amq'&&AQ&&AQ.cur===id){const st=AQ.st[AQ.i];if(st&&st.done)amLateRedraw(id,st.fb==='meth')}
+  Promise.all([amSolveReq(id,1),amWordsReq(id,1).catch(()=>null)]).then(([r])=>{if(r&&r.err)SOLVEERR['s1|'+id]=r.err;if(S.screen==='amq'&&AQ&&AQ.cur===id){const st=AQ.st[AQ.i];if(st&&st.done)amLateRedraw(id,st.fb==='meth')}
     if(r&&r.err&&/מכסה/.test(r.err)){XPLQ=[];XPLRUN=Math.max(0,XPLRUN-1);return}setTimeout(()=>amXplNext(1),300)},()=>setTimeout(()=>amXplNext(1),300))}
 function promptXpl(q){return `You are teaching a Hebrew-speaking student who knows almost NO English words, for the Amiram English exam. Explain this question after she answered it, in detail, so she understands the sentence and every answer option.
 ${qText(q)}
@@ -2029,7 +2033,7 @@ function jsonPart(s){s=String(s||'');const i=s.indexOf('{');if(i<0)return null;s
   for(const t of T){try{const j=JSON.parse(t);if(j&&typeof j==='object')return j}catch(e){}}return null}
 const SOLVEPART={};let SOLVEPT=0;
 function amSolvePaint(id){if(Date.now()-SOLVEPT<450)return;SOLVEPT=Date.now();if(S.screen!=='amq'||!AQ||AQ.cur!==id)return;const st=AQ.st[AQ.i];if(st&&st.done&&st.fb==='meth'&&$('amMeth'))amLateRedraw(id,1)}
-const amSolveReq=id=>aiCached('s1|'+id,promptSolve(AMD.q[id]),.2,1800,{hedge:8000,cap:45000,onPart:t=>{const j=jsonPart(t);if(j){SOLVEPART[id]=j;amSolvePaint(id)}}});
+const amSolveReq=(id,bg)=>aiCached('s1|'+id,promptSolve(AMD.q[id]),.2,1800,{hedge:8000,cap:45000,bg:bg?1:0,onPart:t=>{const j=jsonPart(t);if(j){SOLVEPART[id]=j;amSolvePaint(id)}}});
 /* where a marked word sits: in the question / passage, or only in the answer options */
 function unkWhere(q,w){const re=new RegExp('\\b'+String(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');const T=AMD&&q.x&&AMD.x[q.x];return re.test(String(q.q||''))||(T&&re.test(String(T.l||T.t||'')))?'sentence':'options'}
 const UNKSTY=`Give 2-3 DIFFERENT short hints per word (each one short sentence in plain everyday Hebrew, no grammar / teaching terms), each a different way to reach the meaning without knowing the word, e.g.:
@@ -2657,14 +2661,21 @@ function sSim(a,b,w){const A=sToks(a,w),B=sToks(b,w);if(!A.size||!B.size)return 
 const wTooSim=(w,t)=>wSeenEn(w).some(o=>o!==t&&sSim(o,t,w));
 function wHePick(w){const used=new Set([...(w.used||[]),...(w.heTried||[])]),c=wCard(w),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h);
   return (sPoolX()||[]).filter(p=>QSRC[p.src]&&!used.has(p.t)&&!(c&&p.t===c.s)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&(!multi||(p.he&&[...heToks(p.he)].some(t=>mt.has(t))))).sort((a,b)=>a.lvl-b.lvl||a.t.length-b.t.length)[0]||null}
-const wHeOk=w=>{const s=wHeSent(w);return !!((s&&!(w.used||[]).includes('he:'+s))||(w.rvh&&w.rvh.he)||(GKEY()&&!HEERR[wK(w)]))};
+/* Dec 7 (her request – making sentences took too long): the dictionary's own example sentences of OTHER cards that hold this word in this meaning
+   (their Hebrew translation contains the meaning, so it can be blanked) – ready at once, no Gemini; used before asking Gemini for a new sentence */
+const DSC={};
+function dSents(w){if(window.DSOFF)return [];const k=wK(w)+'|'+w.h;if(DSC[k])return DSC[k];const own=wCard(w),out=[],seen=new Set();
+  for(const c of DW){if(!c||c===own||!c.s||seen.has(c.s))continue;const x=EXTRA[c.xid||c.id]||{};if(!x.tr)continue;
+    if(!wHas(c.s,w)||wProper(c.s,w))continue;const hb=heBlank(x.tr,w.h);if(!hb)continue;seen.add(c.s);out.push({t:c.s,he:x.tr,heb:hb,id:c.id,src:'dict',lab:'',lvl:sLvl(c.s,'dict')})}
+  return DSC[k]=out}
+const wHeOk=w=>{const s=wHeSent(w);return !!((s&&!(w.used||[]).includes('he:'+s))||(w.rvh&&w.rvh.he)||dSents(w).some(p=>!(w.used||[]).includes(p.t))||(GKEY()&&!HEERR[wK(w)]))};
 /* the Hebrew sentence of the task. Only the card's own translated example is blanked directly; any other sentence is translated by Gemini,
    which marks the exact Hebrew word(s) for this English word – an exam sentence first (Gemini also says whether the word has this meaning
    there), else a new easy sentence. Returns {he,en,src,lab} | null (being made) | false (none). */
 /* the gap of a Hebrew sentence stands where the word stands in the English one, when Hebrew allows it (her request: "I often go to the gym"
    → "אני ___ הולכת לחדר כושר", not "אני הולכת לחדר כושר ___"). Positions are compared as a share of the sentence; a far-off gap is
    rewritten once by Gemini (only the order, the same words), cached on this device in dictHeOrd; without Gemini / on failure the original stays. */
-let HEORD={};try{HEORD=JSON.parse(localStorage.getItem('dictHeOrd')||'{}')||{}}catch(e){}const HEORDP={};
+let HEORD={};try{HEORD=JSON.parse(localStorage.getItem('dictHeOrd')||'{}')||{}}catch(e){}const HEORDP={},HEORDS=pObj('heord',HEORD,'dictHeOrd',800);
 function heGapPos(he){const t=String(he).trim().split(/\s+/);const i=t.findIndex(x=>/_{4,}/.test(x));return i<0||t.length<2?-1:i/(t.length-1)}
 function enWordPos(en,w){const t=String(en).toLowerCase().split(/\s+/).map(x=>x.replace(/[^a-z'-]/g,''));const f=new Set(wForms(String(w.e).toLowerCase().split(/\s+/)[0]));const i=t.findIndex(x=>f.has(x));return i<0||t.length<2?-1:i/(t.length-1)}
 /* a Hebrew sentence with a gap is wrong when the meaning being asked is still written outside the gap (Nov 25, her screenshot: "הלקוח הצעיר יטיל ספק ___ הסופי" for question = להטיל ספק – the gap was put on another word) */
@@ -2676,7 +2687,7 @@ function heOrdered(s,en,w,key){if(!s||!en||(s.match(/_{4,}/g)||[]).length!==1)re
   const pr=`English sentence: "${en}"\nIts Hebrew translation, with a gap (_____) where the Hebrew for "${w.e}" (${w.h}) goes: "${s}"\nIn the English the word "${w.e}" stands in a different place in the sentence than the gap in the Hebrew. Rewrite the Hebrew so the gap stands in the same place as "${w.e}" in the English – ONLY if that is correct, natural Hebrew; change only the word order, keep the same words, keep exactly one _____ (with any letter that is glued to it, like ב / ל / ה). If Hebrew word order doesn't allow it, return the sentence unchanged.\nJSON: {"he":"..."}\n${AIHE}`;
   Promise.race([aiRun('','',null,{prompt:pr,temp:.2}),new Promise(r=>setTimeout(()=>r(null),12000))]).then(r=>{const h=r&&r.j&&String(r.j.he||'').trim();
     const ok=h&&(h.match(/_{4,}/g)||[]).length===1&&Math.abs(h.replace(/_+/g,'').length-s.replace(/_+/g,'').length)<=6&&heGapOk(w,h.replace(/_{4,}/,'_____'));
-    if(ok||r&&r.j){HEORD[key]=ok?h.replace(/_{4,}/,'_____'):'';try{const ks=Object.keys(HEORD);ks.slice(0,Math.max(0,ks.length-800)).forEach(x=>delete HEORD[x]);localStorage.setItem('dictHeOrd',JSON.stringify(HEORD))}catch(e){}}
+    if(ok||r&&r.j){HEORD[key]=ok?h.replace(/_{4,}/,'_____'):'';HEORDS.save();}
     else HEORD[key]='';delete HEORDP[key];if(S.screen==='amwl')amRedrawKeep()}).catch(()=>{HEORD[key]='';delete HEORDP[key];if(S.screen==='amwl')amRedrawKeep()});return null}
 /* the card's own Hebrew sentence is its example sentence in Hebrew – once that English sentence was shown (the translation round, an earlier Hebrew task) it is a repeat, so Gemini makes a new one; the card's sentence stays only as the fallback when Gemini can't (Nov 25, her report) */
 const wCardSeen=w=>{const c=wCard(w),e=c&&c.s;if(!e)return false;return (w.trs||[]).some(t=>t&&t.en===e)||(w.used||[]).includes(e)||(w.trc&&w.trc.en===e)||(w.log||[]).some(l=>l&&l[1]==='hecl')};
@@ -2685,7 +2696,10 @@ function hePrefOk(w,b){const ph=String(w.h||'').replace(/\(.*?\)/g,' ').split(/[
   if(!ph.length||!ph.every(x=>/[-־]$/.test(x)))return true;const B=String(b).trim();return ph.some(x=>x.replace(/[-־]$/,'').trim()===B)}
 function wHeRev(w){const s=wHeSent(w),c=wCard(w);if(s&&!(w.used||[]).includes('he:'+s)&&((heGapOk(w,s)&&!wCardSeen(w))||HEERR[wK(w)]||!GKEY())){const o=heOrdered(s,c&&c.s||'',w,'c:'+(c&&c.id));if(o===null)return null;return {he:o,en:c&&c.s||'',src:'dict'}}
   w=wLive(w);/* Dec 2 (her request): Hebrew-sentence tasks never use exam-question sentences (those stay for English sentences) – a stored one is dropped */
-  if(w.rvh&&w.rvh.he&&(!heGapOk(w,w.rvh.he)||MOJI.test(w.rvh.he)||(w.rvh.src&&w.rvh.src!=='ai')))delete w.rvh;if(WS&&WS.cur&&WS.cur.k===wK(w)&&WS.cur.he&&MOJI.test(WS.cur.he))WS.cur=null;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
+  if(w.rvh&&w.rvh.he&&(!heGapOk(w,w.rvh.he)||MOJI.test(w.rvh.he)||(w.rvh.src&&w.rvh.src!=='ai'&&w.rvh.src!=='dict2')))delete w.rvh;if(WS&&WS.cur&&WS.cur.k===wK(w)&&WS.cur.he&&MOJI.test(WS.cur.he))WS.cur=null;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
+  /* another card's example sentence in this meaning, blanked – at once (Dec 7) */
+  {const U=w.used||[],D=dSents(w).filter(p=>!U.includes(p.t)&&!wTooSim(w,p.t)&&heGapOk(w,p.heb)&&(p.heb.match(/_{4,}/g)||[]).length===1);
+    if(D.length){const p=D.slice().sort((a,b)=>a.t.length-b.t.length)[0],o=heOrdered(p.heb,p.t,w,'c:'+p.id);if(o===null)return null;const L=wLive(w);L.rvh={he:o,en:p.t,src:'dict2',lab:'',g:1};L.t=amNow();amSave();return L.rvh}}
   if(HEERR[k]||!GKEY())return false;if(HEP[k])return null;HEP[k]=1;
   const P=wHePick(w),mark=`In the Hebrew translation wrap the Hebrew word(s) that translate "${w.e}" in double square brackets, e.g. [[מילה]] – exactly once, and nothing else in brackets. The brackets must hold the words that mean "${w.h}" (the whole expression, e.g. a verb with its noun), and that meaning must not appear anywhere outside the brackets. Put them in the same place in the sentence as "${w.e}" stands in the English, whenever that is correct, natural Hebrew. Bracket ONLY the translation of the word – never a pronoun or noun joined to it: when the meaning is a prefix letter (like מ- / ל- / ש-), bracket just that letter before a separate noun (e.g. הבית שלי גדול [[מ]]הבית שלך), and don't use a form where it is merged with a pronoun (ממני / לך / שלו), because hiding it would hide the pronoun too. The sentence with the bracketed words hidden must still say everything the English says – when a Hebrew verb carries its subject (e.g. הסקנו = we inferred), write the subject as its own word (אנחנו [[הסקנו]]), so nothing is lost when the word is hidden.`;
   const mkIn=P=>`Here is an English sentence: "${P.t}"\nDoes the word "${w.e}" in it have exactly this meaning: "${w.h}" (Hebrew)? Then translate the sentence into natural Hebrew. ${mark}\nJSON: {"fits":true or false,"he":"the Hebrew translation with [[...]]"}\n${AIHE}`;
@@ -2739,6 +2753,8 @@ function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=s
   const set=p=>{const L=wLive(w);L.rv={st:tg,en:p.t,he:p.he||'',src:p.src,lab:p.lab||''};L.t=amNow();if(WS&&WS.list&&WS.list[WS.i]===k){WS.cur=Object.assign({k},L.rv);wSave()}if(p.he)TRC[p.t.toLowerCase()]={h:p.he,src:'הספר'};amSave();
     if(!p.he){amTrans(p.t).then(r=>{const L2=wLive(w);if(L2.rv&&L2.rv.en===p.t&&!L2.rv.he){L2.rv.he=r&&r.h||'';amSave();if(S.screen==='amwl')amRedrawKeep()}})}return L.rv};
   for(const a of order)if(a.length)return set(lv===1?rnd(a.slice().sort((x,y)=>x.t.length-y.t.length)):rnd(shuffle(a.slice())));
+  /* no exam sentence: another card's example in this meaning (easy, checked by its Hebrew translation) – at once, before asking Gemini (Dec 7) */
+  {const D=dSents(w).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)),a=D.filter(p=>p.lvl===1);if(D.length)return set(rnd((a.length?a:D).slice().sort((x,y)=>x.t.length-y.t.length)))}
   const any=()=>{/* Dec 3 (her request): an easy review gets an easy sentence even here – level 1 only, else the card's example, else the shortest */const a=P.filter(p=>gl===1?p.lvl===1:Math.abs(p.lvl-gl)<=1);if(a.length)return set(rnd(shuffle(a.slice())));const cs=c&&c.s&&wHas(c.s,w)&&!used.has(c.s)&&!wProper(c.s,w)?{t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''}:null;if(gl===1&&cs)return set(cs);if(P.length)return set(P.slice().sort((x,y)=>x.t.length-y.t.length)[0]);if(cs)return set(cs);if(c&&c.s&&wHas(c.s,w))return set({t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''});RVERR[k]='לא נמצא משפט למילה הזו.';return null};
   if(!GKEY())return any();
   RVP[k]=1;(async()=>{const c=await genChecked(w,bad=>promptTrSent(w,[...new Set([...used,...wSeenEn(w),...bad])].slice(-10),gl)+(bad.length?`\nThese were rejected as unnatural or ambiguous – write different ones: ${JSON.stringify(bad)}`:''),
@@ -2765,11 +2781,11 @@ function wOptMean(o,w){if(String(o).toLowerCase()===String(w.e).toLowerCase())re
 /* the wrong options must not fit the sentence too (Dec 1, her screenshot: rat / rodent – both fit "keeps a white ___"): Gemini checks the options
    against the sentence on screen; an option that also fits is banned for this word and replaced (up to 3 checks); the options show only after the check
    (or after 12 s); checked sentences are kept on this device (OPTV) */
-let OPTV={};try{OPTV=JSON.parse(localStorage.getItem('dictOptV')||'{}')||{}}catch(e){}const OPTP={};
+let OPTV={};try{OPTV=JSON.parse(localStorage.getItem('dictOptV')||'{}')||{}}catch(e){}const OPTP={},OPTVS=pObj('optv',OPTV,'dictOptV',600);
 const optKey=(w,sent)=>wK(w)+'|'+sent;
 function optOk(w,sent){return !GKEY()||!sent||OPTV[optKey(w,sent)]===(WS.opts&&WS.opts[wK(w)]||[]).join('|')}
 async function optCheck(w,sent,isHe,enS){const k=wK(w),key=optKey(w,sent);if(OPTP[key]||optOk(w,sent))return;OPTP[key]=1;const t0=Date.now();
-  const done=()=>{OPTV[key]=(WS.opts[k]||[]).join('|');const ks=Object.keys(OPTV);if(ks.length>600)ks.slice(0,ks.length-600).forEach(x=>delete OPTV[x]);try{localStorage.setItem('dictOptV',JSON.stringify(OPTV))}catch(e){}delete OPTP[key];wSave();if(S.screen==='amwl'&&WS.list[WS.i]===k&&!WS.res)amLateRedraw?setTimeout(()=>{if(S.screen==='amwl'&&WS.list[WS.i]===k&&!WS.res)amRedrawKeep()},50):0};
+  const done=()=>{OPTV[key]=(WS.opts[k]||[]).join('|');OPTVS.save();delete OPTP[key];wSave();if(S.screen==='amwl'&&WS.list[WS.i]===k&&!WS.res)amLateRedraw?setTimeout(()=>{if(S.screen==='amwl'&&WS.list[WS.i]===k&&!WS.res)amRedrawKeep()},50):0};
   const tm=setTimeout(()=>{if(OPTP[key])done()},12000);
   for(let n=0;n<3;n++){const O=wOpts(w),wrong=O.filter(o=>o!==w.e);
     const pr=`A vocabulary question for a Hebrew-speaking student: choose the English word that fills the gap.\n${isHe?`Hebrew sentence (the gap is the hidden Hebrew word): «${sent}»${enS?`\nIts English original: «${enS}»`:''}`:`Sentence: «${sent}»`}\nCorrect answer: "${w.e}" (meaning: ${w.h}).\nOther options: ${JSON.stringify(wrong)}.\nFor each other option: could a student reasonably say it ALSO fits the gap correctly – a synonym, a more general / more specific word (e.g. rodent for rat), or any word that makes a correct, sensible sentence with the same idea? ${isHe?'The student sees ONLY the Hebrew sentence, so an option whose Hebrew translation also fits the gap counts as fitting (e.g. who / which / that are all אשר / ש-). ':'The student tells words apart only by their Hebrew meaning (no grammar rules), so an option whose Hebrew translation is the same as the answer\'s counts as fitting (e.g. who / which / that are all אשר / ש-). '}Be strict: list every such option.\nJSON: {"also_fit":["..."]}`;
@@ -2824,6 +2840,8 @@ function trSent(w){if(wRevNow(w))return wRevSent(w);if(w.trc&&w.trc.en)return w.
   if(TRP[k]||TRERR[k])return null;
   const fillHe=en=>{TRP[k]=1;amTrans(en).then(r=>{delete TRP[k];if(w.trc&&w.trc.en===en&&!w.trc.he){w.trc.he=r&&r.h||'';amSave()}if(S.screen==='amwl')amRedrawKeep()})};
   if(c&&c.s&&!used.includes(c.s)&&blankOut(c.s,w.e)){w.trc={en:c.s,he:x.tr||'',src:'dict'};amSave();if(!x.tr)fillHe(c.s);return w.trc}
+  /* then another card's example in this meaning – at once (Dec 7) */
+  {const D=dSents(w).filter(p=>!used.includes(p.t)&&!wTooSim(w,p.t)&&blankOut(p.t,w.e));if(D.length){const p=D.slice().sort((a,b)=>a.t.length-b.t.length)[0];w.trc={en:p.t,he:p.he,src:'dict'};amSave();return w.trc}}
   const other=()=>{const P=(sPool()||[]).filter(t=>!used.includes(t)&&blankOut(t,w.e)).sort((a,b)=>a.length-b.length).slice(0,5);const en=P.length?P[Math.floor(Math.random()*P.length)]:(c&&c.s&&blankOut(c.s,w.e)?c.s:'');
     if(!en){TRERR[k]='לא נמצא משפט למילה הזו.';return}const he=en===(c&&c.s)?(x.tr||''):'';w.trc={en,he,src:'pool'};amSave();
     if(!he)fillHe(en)};
@@ -3280,14 +3298,14 @@ function trCheck(w,v,t,key){
       if(r&&r.j&&typeof r.j.ok==='boolean'){if(typeof r.j.word_ok==='boolean')r.j.ok=r.j.word_ok;trMeanFix(r.j,w,v);R.ai=r.j;const rf=trRefFix(r.j,he);if(rf)R.he=rf;if(!R.rec)wTrDone(w,!!r.j.ok)}else R.err='הבדיקה החכמה לא הצליחה ('+aiWhyText(r&&r.why)+').';
       wSave();if(S.screen==='amwl')amRedrawKeep()})()}
 /* the answered page as she saw it, for "→ למילה הקודמת" (Nov 16, her request): saved on this device only (localStorage dictWsHistH, last 40) */
-let WHH=null;const whh=()=>{if(!WHH){try{WHH=JSON.parse(localStorage.getItem('dictWsHistH')||'{}')||{}}catch(e){WHH={}}}return WHH};
+let WHH=null,WHHS=null;const whh=()=>{if(!WHH){try{WHH=JSON.parse(localStorage.getItem('dictWsHistH')||'{}')||{}}catch(e){WHH={}}WHHS=pObj('wshist',WHH,'dictWsHistH',40)}return WHH};setTimeout(whh,0);
 function wSnap(){const sc=app.querySelector('.screen');if(!sc)return '';const c=sc.cloneNode(true);
   c.querySelectorAll('.nav,.am-cta,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,#wGive,.am-hist-nav').forEach(e=>e.remove());
   c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('input,textarea,select').forEach(e=>e.setAttribute('disabled',''));return c.innerHTML}
 function wNextWord(){WS.nwOpen=0;WS.e2hOther='';WS.draft='';WS.busy=false;WS.cur=null;
   /* remember the answered word, so she can go back to it */
   {const k=WS.list[WS.i],r=WS.res;if(k&&r&&(r.rec||r.ok!=null||r.ai)){const hid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    try{const H=whh(),snap=S.screen==='amwl'?wSnap():'';if(snap){H[hid]=snap;const ks=Object.keys(H);ks.slice(0,Math.max(0,ks.length-40)).forEach(x=>delete H[x]);localStorage.setItem('dictWsHistH',JSON.stringify(H))}}catch(e){}
+    try{const H=whh(),snap=S.screen==='amwl'?wSnap():'';if(snap){H[hid]=snap;WHHS.save()}}catch(e){}
     WS.hist=(WS.hist||[]).concat({k,hid,res:JSON.parse(JSON.stringify(r)),task:r.task,st:(AMS.w[k]||{}).st}).slice(-60)}WS.view=null}
   /* a review starts with round 1 for all its words (a new sentence each), then each word's own task */
   if(WS.step==='tr'&&WS.mode!=='new'){WS.res=null;WS.hint=0;WS.i++;if(WS.i>=WS.list.length){WS.i=0;WS.step='recall'}wSave();draw();window.scrollTo(0,0);return}

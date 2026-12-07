@@ -5,7 +5,7 @@ A='We can put our travel bags in this case.';B='In that case, the trip will be p
 def body(j):return json.dumps({"candidates":[{"content":{"parts":[{"text":json.dumps(j,ensure_ascii=False)}]}}]})
 N={'gen':0}
 with sync_playwright() as p:
-  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});pg.add_init_script('window.DSOFF=1');errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.route('**/firestore.googleapis.com/**',lambda r:r.abort())
   def gem(r):
     d=r.request.post_data or ''

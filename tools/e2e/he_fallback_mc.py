@@ -1,7 +1,7 @@
 # a review whose Hebrew sentence can't be made falls back to an English sentence to choose in (mc), not "הפירוש בעברית"
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
-  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});pg.add_init_script('window.DSOFF=1');errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.route('**/firestore.googleapis.com/**',lambda r:r.abort());pg.route('**/generativelanguage.googleapis.com/**',lambda r:r.fulfill(status=500,body='x'))
   pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
   t=pg.evaluate("""(()=>{AMS.w={};const c=DW.find(c=>c.id==='case#0');const k='c:'+c.id;const s=wHeSent({k,e:c.e,h:c.h[0]});AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:5,due:Date.now()-1000,log:[],t:Date.now(),used:['he:'+s]};const c2=DW.find(c=>c.e==='however');AMS.w['c:'+c2.id]={k:'c:'+c2.id,e:c2.e,h:c2.h[0],st:2,lr:5,due:Date.now()-500,log:[],t:Date.now()};

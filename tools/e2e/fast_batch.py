@@ -6,7 +6,7 @@ N={'batch':0,'single':0,'verall':0,'optall':0,'stream':0,'xh':0}
 def body(j):return json.dumps({"candidates":[{"content":{"parts":[{"text":json.dumps(j,ensure_ascii=False)}]}}]})
 S1={"translation":"תרגום-זורם","book_wrong":"","understand":["הבנה"],"steps":["צעד-זורם"],"options":[{"he":"א","why":"ס"},{"he":"ב","why":"ס"},{"he":"ג","why":"ס"},{"he":"ד","why":"ס"}],"answer":"למה","rule":"כלל"}
 with sync_playwright() as p:
-  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});pg.add_init_script('window.DSOFF=1');errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.route('**/firestore.googleapis.com/**',lambda r:r.abort())
   def gem(r):
     d=r.request.post_data or '';q=json.loads(d)['contents'][0]['parts'][0]['text'] if d else ''
@@ -41,7 +41,8 @@ with sync_playwright() as p:
   assert N['optall']>=1,N
   ok=pg.evaluate("WS.list.slice(1).filter(k=>{const w=AMS.w[k];return optOk(w,blankOut(w.rv.en,w.e))}).length");print('opt ok',ok);assert ok>=6
   # question: word hints ahead + streamed explanation
-  pg.evaluate("go({screen:'am'});amStart(['csc5-1'],'t','learn','am','sc')");pg.wait_for_timeout(2500)
+  pg.evaluate("XPLQ=[];delete AMAI['xh1|csc5-1'];delete AMAI['s1|csc5-1']");pg.wait_for_timeout(800);N['xh']=0;N['stream']=0
+  pg.evaluate("WARMT=Date.now();go({screen:'am'});amStart(['csc5-1'],'t','learn','am','sc')");pg.wait_for_timeout(2500)
   assert N['xh']==1,N
   w=pg.evaluate("amWordsCand(AMD.q['csc5-1'])[0]");print('word',w)
   pg.evaluate(f"amPop('{w}','','q')");pg.wait_for_timeout(400);pg.click('#popUnk');pg.wait_for_timeout(500)

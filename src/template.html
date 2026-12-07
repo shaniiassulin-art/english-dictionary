@@ -434,6 +434,25 @@ input,textarea,select{font-size:max(16px,1em)}
 /* ---------- cloud sync (Firestore REST) ---------- */
 const FB={key:'AIzaSyDH9rTvdftEKsj7lgM_FkdnQAnNCTQMME4',project:'english-dictionary-452b4'};
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* Dec 7 (her request – explanations / word hints / sentences "take a long time"): Gemini's answers were kept in localStorage, which is only ~5 MB
+   for the whole site and fails silently when full – then every answer was lost on reload and made again (slow), and her own progress could stop saving too.
+   Big caches now live in IndexedDB (hundreds of MB, kept with storage.persist()); localStorage stays for progress. */
+const IDB=(()=>{let dbp=null;const db=()=>dbp||(dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('dictStore',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no('blocked')}catch(e){no(e)}}));
+  const tx=(m,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('kv',m),q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)}));
+  return {get:k=>tx('readonly',s=>s.get(k)).catch(()=>undefined),set:(k,v)=>tx('readwrite',s=>s.put(v,k)).then(()=>true).catch(()=>false)}})();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+/* an object kept in IndexedDB under `name` (cap = most entries kept, oldest by .t / insertion first); its old localStorage copy (lsKey) is moved there and removed.
+   save() is debounced; objects changed in many places without calling save() are also saved every 15 s when their size changed, and when the page is hidden. */
+const PREADYS=[];
+function pObj(name,obj,lsKey,cap){let tm=0,n=-1,ok=true;
+  const put=()=>{if(cap){const ks=Object.keys(obj);if(ks.length>cap){ks.map((k,i)=>[k,(obj[k]&&obj[k].t)||0,i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,ks.length-cap).forEach(x=>delete obj[x[0]])}}n=Object.keys(obj).length;
+    let v=obj;try{v=JSON.parse(JSON.stringify(obj))}catch(e){}
+    IDB.set(name,v).then(r=>{ok=r;if(r){if(lsKey)try{localStorage.removeItem(lsKey)}catch(e){}}else if(lsKey)LS.set(lsKey,JSON.stringify(obj))})};
+  const save=()=>{if(!tm)tm=setTimeout(()=>{tm=0;put()},700)};
+  const ready=IDB.get(name).then(v=>{if(v&&typeof v==='object')for(const k in v)if(!(k in obj))obj[k]=v[k];if(lsKey&&LS.get(lsKey)!=null)save();n=Object.keys(obj).length}).catch(()=>{});
+  setInterval(()=>{if(n>=0&&Object.keys(obj).length!==n)save()},15000);addEventListener('pagehide',()=>{if(n>=0&&Object.keys(obj).length!==n)put()});
+  try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&n>=0&&Object.keys(obj).length!==n)put()})}catch(e){}
+  PREADYS.push(ready);return {save,ready}}
 function newCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';let r='';const a=new Uint32Array(22);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<22;i++)a[i]=Math.random()*1e9}for(let i=0;i<22;i++)r+=c[a[i]%c.length];return 'd-'+r}
 /* one fixed sync code for every device; what was saved under an older code is merged into it on the first sync */
 const SYNC_ID='d-kZzMHDu3fpCjwyFCqiU9ys';LS.set('dictSyncId',SYNC_ID);
@@ -1178,7 +1197,12 @@ function setGKey(v){LS.set('dictGemKey',v);LS.set('dictGemKeyT',JSON.stringify([
 /* one-tap setup link: …/#gk=<key> saves the key and removes it from the address */
 (function(){const m=location.hash.match(/^#gk=(.+)$/);if(m){try{setGKey(decodeURIComponent(m[1]).trim())}catch(e){}history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{try{alertKey()}catch(e){}},500)}})();
 function alertKey(){const d=document.createElement('div');d.className='toast';d.textContent='✓ הבדיקה החכמה הופעלה (גם בשאר המכשירים שלך)';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
-async function aiRun(e,t,onStep,opt){const L=sentList(),row=L.w.find(x=>x[0]===e)||[e,''];
+/* foreground first (Dec 7): what she is waiting for on screen runs at once; background preparation (opt.bg) waits while anything on screen is being asked,
+   and never asks a second model just for speed – so the free quota is kept for what she is looking at */
+let AIFG=0;
+async function aiRun(e,t,onStep,opt){if(opt&&opt.bg){const t0=Date.now();while(AIFG>0&&Date.now()-t0<60000)await new Promise(r=>setTimeout(r,400));opt=Object.assign({},opt,{hedge:Math.max(opt.hedge||0,60000)})}
+  else{AIFG++;try{return await aiRun0(e,t,onStep,opt)}finally{AIFG--}}return aiRun0(e,t,onStep,opt)}
+async function aiRun0(e,t,onStep,opt){const L=sentList(),row=L.w.find(x=>x[0]===e)||[e,''];
   const prompt=opt&&opt.prompt?opt.prompt:`You are an English teacher for a Hebrew-speaking student (beginner to intermediate). The task: write one English sentence that MUST use the word "${e}" in the meaning "${row[1]}" (Hebrew). The sentence is only correct if it contains "${e}" (or a grammatical form of it, like plural / past / -ing) used in exactly that meaning. IMPORTANT: any form of the word counts as the word and is NOT a mistake – plural, -s, past, -ed, -ing, a different tense, or a close form of the same word family with the same meaning (e.g. conduct/conducted/conducting, accuse/accusation, threaten/threat). Never set word_present to false and never list a mistake only because the form differs from "${e}"; correct the form only if it is grammatically wrong in her sentence.
 Student's sentence: «${t}»
 Check: 1) spelling, grammar, punctuation; 2) is "${e}" (or a form of it) in the sentence; 3) is it used in the meaning "${row[1]}" and in a natural context; 4) does the whole sentence make sense.
@@ -1944,7 +1968,8 @@ function reopenFresh(){
   if(S.screen==='quiz'){if(!(S.active&&loadQ(S.active)))S.screen=S.active&&S.active.startsWith('L')?'level':'home'}
   if(S.screen==='cards'){const ss=S.active&&SESS[S.active];if(ss&&ss.kind==='cards'){C={key:S.active,deck:objs(ss.ids),i:ss.i,open:false,from:ss.from}}else S.screen='group'}
   if(S.screen==='car'){const cs=S.active&&SESS['C'+S.active];if(cs&&cs.kind==='car'){CAR={key:S.active,deck:objs(cs.ids),i:cs.i,cur:cs.i,name:cs.name,from:cs.from,play:false,tok:0,step:'',needTap:true}}else S.screen=S.active&&S.active.startsWith('L')?'level':'group'}
-  draw();restoreScroll();
-  syncNow(false);
+  /* the first draw waits (max 0.6 s) until the caches kept in IndexedDB are read, so ready answers show at once and nothing is asked again */
+  let booted=false;const go=()=>{if(booted)return;booted=true;window.BOOTED=Date.now();draw();restoreScroll();syncNow(false)};
+  Promise.race([Promise.all(PREADYS),new Promise(r=>setTimeout(r,600))]).then(go,go);
 })();
 </script>
