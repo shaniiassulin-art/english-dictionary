@@ -10,7 +10,7 @@ with sync_playwright() as p:
   def gem(r):
     d=r.request.post_data or ''
     if 'Translate each answer option' in d:G['n']+=1;j={"o":["אופציה א","אופציה ב","אופציה ג","אופציה ד"]}
-    elif 'Write ONE English sentence' in d:j={"en":"I usually walk to work.","he":"אני בדרך כלל הולכת לעבודה ברגל.","w_he":"בדרך כלל"}
+    elif ('Write ONE English sentence' in d or 'Write English sentence' in d):j={"en":"I usually walk to work.","he":"אני בדרך כלל הולכת לעבודה ברגל.","w_he":"בדרך כלל"}
     elif 'strict native-English editor' in d:j={"ok":True}
     else:j={"he":"משהו","sent_he":"x"}
     r.fulfill(status=200,content_type='application/json',body=body(j))

@@ -9,8 +9,10 @@ with sync_playwright() as p:
   pg.route('**/firestore.googleapis.com/**',lambda r:r.abort())
   def gem(r):
     d=r.request.post_data or ''
-    if 'strict native-English editor' in d:j={"ok":('«'+A+'»') not in d,"why":"odd"}
-    elif 'Write ONE English sentence' in d:N['gen']+=1;j={"en":A if N['gen']==1 else B,"he":"x במקרה y","w_he":"במקרה"}
+    if 'Check each candidate' in d:
+      q=json.loads(d)['contents'][0]['parts'][0]['text'];L=[x for x in q.split('\n') if x[:2] in ('1.','2.','3.')];j={"results":[{"ok":A not in x} for x in L]}
+    elif 'strict native-English editor' in d:j={"ok":('«'+A+'»') not in d,"why":"odd"}
+    elif 'THREE different candidates' in d:N['gen']+=1;j={"items":[{"en":A,"he":"x במקרה y","w_he":"במקרה"},{"en":B,"he":"x במקרה y","w_he":"במקרה"}]}
     elif 'is not logical or not correct' in d:j={"ok":False,"problem":"אין קשר בין המקרה לטיול","en":"The doctor will see you now, but in that case you must wait.","he":"הרופא יראה אותך עכשיו, אבל [[במקרה]] כזה עלייך לחכות."}
     else:j={}
     r.fulfill(status=200,content_type='application/json',body=body(j))

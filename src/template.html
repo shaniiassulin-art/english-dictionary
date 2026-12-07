@@ -1215,7 +1215,7 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
         why=x&&x.em==='mixed letters'?'mixed':s===429?'quota':(s===503||s===500)?'busy':s===404?why||'busy':x&&x.name==='AbortError'?'timeout':s?'http '+s+(x.em?' – '+x.em:''):'network ('+(x&&x.message||x)+')';
         if(s===404){gone.add(mdl);LS.set('dictGemGone',JSON.stringify([...gone]));delete steps[mdl];onStep&&onStep(steps)}else step(mdl,x&&x.em==='mixed letters'?'אותיות משובשות':s===503||s===500?'עמוס':s===429?'מכסה':'שגיאה');
         if(next<MODELS.length)launch();else if(!running)end(null)})};
-    const tick=setInterval(launch,1500),cap=setTimeout(()=>{if(!why)why='timeout';end(null)},25000);launch()});
+    /* long answers (explanations): another model joins only after opt.hedge ms – hedging every 1.5 s started up to 6 long generations at once and burned the free quota (Dec 7) */const tick=setInterval(launch,opt&&opt.hedge||1500),cap=setTimeout(()=>{if(!why)why='timeout';end(null)},opt&&opt.cap||25000);launch()});
   if(res){LS.set('dictGemModel',res.mdl);return {j:res.j,mdl:res.mdl}}
   return {why}}
 /* 💡 two ideas (not sentences) for each list word: a short everyday situation in Hebrew to build her own Hebrew sentence from,

@@ -12,7 +12,7 @@ with sync_playwright() as p:
       G['n']+=1;m=re.search(r'Other options: (\[[^\]]*\])',json.loads(d)['contents'][0]['parts'][0]['text']);opts=json.loads(m.group(1))
       if G['n']==1:G['bad']=opts[0];j={"also_fit":[opts[0]]}
       else:j={"also_fit":[]}
-    elif 'Write ONE English sentence' in d:j={"en":"I usually walk to work.","he":"אני בדרך כלל הולכת לעבודה ברגל.","w_he":"בדרך כלל"}
+    elif ('Write ONE English sentence' in d or 'Write English sentence' in d):j={"en":"I usually walk to work.","he":"אני בדרך כלל הולכת לעבודה ברגל.","w_he":"בדרך כלל"}
     elif 'strict native-English editor' in d:j={"ok":True}
     else:j={"he":"משהו"}
     r.fulfill(status=200,content_type='application/json',body=body(j))

@@ -10,7 +10,7 @@ with sync_playwright() as p:
     if 'is not logical or not correct' in d:j={"ok":False,"problem":"x","en":"I usually drink coffee in the morning.","he":"אני [[בדרך כלל]] שותה קפה בבוקר."}
     elif 'strict native-English editor' in d:j={"ok":True}
     elif 'Check the Hebrew translation' in d:j={"he":"תרגום מתוקן","changed":True}
-    elif 'Write ONE English sentence' in d:j={"en":"I usually walk to work.","he":"אני בדרך כלל הולכת לעבודה ברגל.","w_he":"בדרך כלל"}
+    elif ('Write ONE English sentence' in d or 'Write English sentence' in d):j={"en":"I usually walk to work.","he":"אני בדרך כלל הולכת לעבודה ברגל.","w_he":"בדרך כלל"}
     else:j={"he":"משהו"}
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
