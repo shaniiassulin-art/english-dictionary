@@ -6,7 +6,11 @@ extra = {}
 for f in sorted((src / "extra").glob("*.json")) if (src / "extra").exists() else []:
     [extra.setdefault(k, {}).update(v) for k, v in __import__("json").loads(f.read_text(encoding="utf-8")).items()]
 page = page.replace("/*__AMIRAM_JS__*/", (src / "amiram.js").read_text(encoding="utf-8"))
-(Path(__file__).parent / "amiram.json").write_text((src / "amiram.json").read_text(encoding="utf-8"), encoding="utf-8")
+_am = __import__("json").loads((src / "amiram.json").read_text(encoding="utf-8"))
+_am["xp"] = {}
+for f in sorted((src / "amxpl").glob("*.json")) if (src / "amxpl").exists() else []:
+    _am["xp"].update(__import__("json").loads(f.read_text(encoding="utf-8")))
+(Path(__file__).parent / "amiram.json").write_text(__import__("json").dumps(_am, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 page = page.replace("__EXTRA__", __import__("json").dumps(extra, ensure_ascii=False, separators=(",", ":")))
 i = page.index('<div class="app"')
 out = (src / "head.html").read_text(encoding="utf-8") + page[:i] + "</head>\n<body>\n" + page[i:] + "\n</body>\n</html>\n"

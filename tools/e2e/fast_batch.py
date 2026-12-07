@@ -41,7 +41,7 @@ with sync_playwright() as p:
   assert N['optall']>=1,N
   ok=pg.evaluate("WS.list.slice(1).filter(k=>{const w=AMS.w[k];return optOk(w,blankOut(w.rv.en,w.e))}).length");print('opt ok',ok);assert ok>=6
   # question: word hints ahead + streamed explanation
-  pg.evaluate("XPLQ=[];delete AMAI['xh1|csc5-1'];delete AMAI['s1|csc5-1']");pg.wait_for_timeout(800);N['xh']=0;N['stream']=0
+  pg.evaluate("if(AMD.xp)delete AMD.xp['csc5-1'];XPLQ=[];delete AMAI['xh1|csc5-1'];delete AMAI['s1|csc5-1']");pg.wait_for_timeout(800);N['xh']=0;N['stream']=0
   pg.evaluate("WARMT=Date.now();go({screen:'am'});amStart(['csc5-1'],'t','learn','am','sc')");pg.wait_for_timeout(2500)
   assert N['xh']==1,N
   w=pg.evaluate("amWordsCand(AMD.q['csc5-1'])[0]");print('word',w)

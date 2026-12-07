@@ -12,7 +12,7 @@ const AMSRC=['amiram.json','https://cdn.jsdelivr.net/gh/shaniiassulin-art/englis
 let AMD=null,AMDP=null;
 function amLoad(){if(AMD)return Promise.resolve(AMD);if(AMDP)return AMDP;
   AMDP=(async()=>{for(const u of AMSRC){try{const r=await fetch(u+(u==='amiram.json'?'?v='+AMV:''));if(r.ok){AMD=await r.json();return AMD}}catch(e){}}AMDP=null;throw 0})();return AMDP}
-const AMV='1';
+const AMV='2';
 let AMS={a:{},w:{},n:8,nd:{},t:0};try{Object.assign(AMS,JSON.parse(LS.get('dictAm')||'{}'))}catch(e){}
 try{setTimeout(()=>{amFixW&&amFixW();try{wLrUnmark()}catch(e){}try{wLrBack()}catch(e){}try{wR1Release()}catch(e){}try{wLearnedSync()}catch(e){}},0)}catch(e){}
 function amSave(){AMS.t=Date.now();LS.set('dictAm',JSON.stringify(AMS));dirty()}
@@ -380,9 +380,9 @@ ${cs.map((c,i)=>`${i+1}. English: «${c.en}»${c.he?` | Hebrew: «${String(c.he)
 A candidate is NOT ok if: the English is not natural, idiomatic English a native speaker would really say, or the situation is odd; "${w.e}" is not used in exactly the meaning "${w.h}"; a reader could understand "${w.e}" in another meaning or as part of a fixed expression with another meaning; or the Hebrew is not a correct, natural translation (meaning, verb forms, gender, prepositions). Be strict.
 JSON: {"results":[{"ok":true or false,"why":"short reason"}, … one per candidate, in order]}
 Answer ONLY with JSON.`}
-async function sentVerifyMany(w,cs){if(!GKEY()||!cs.length)return 0;const kk=c=>w.e+'|'+w.h+'|'+c.en+'|'+String(c.he||'').replace(/\[\[|\]\]/g,'');
+async function sentVerifyMany(w,cs,cap){if(!GKEY()||!cs.length)return 0;const kk=c=>w.e+'|'+w.h+'|'+c.en+'|'+String(c.he||'').replace(/\[\[|\]\]/g,'');
   const i0=cs.findIndex(c=>VERC[kk(c)]===true);if(i0>=0)return i0;const todo=cs.filter(c=>!(kk(c) in VERC));if(!todo.length)return -1;
-  const r=await Promise.race([aiRun('','',null,{prompt:promptVerifyMany(w,todo),temp:.1,max:500}),new Promise(z=>setTimeout(()=>z(null),15000))]);const R=r&&r.j&&Array.isArray(r.j.results)?r.j.results:null;
+  const r=await Promise.race([aiRun('','',null,{prompt:promptVerifyMany(w,todo),temp:.1,max:500}),new Promise(z=>setTimeout(()=>z(null),cap||15000))]);const R=r&&r.j&&Array.isArray(r.j.results)?r.j.results:null;
   if(!R)return cs.indexOf(todo[0]);todo.forEach((c,i)=>{VERC[kk(c)]=!(R[i]&&R[i].ok===false)});return cs.findIndex(c=>VERC[kk(c)]===true)}
 /* Dec 7 (her request – "find another way", making sentences still took too long): when a round opens, every word's sentence is written in ONE batch request
    (a few words per request, run together) and checked in ONE request – instead of two requests per word, one word after another.
@@ -447,7 +447,7 @@ async function amWarmRun(){const real=WS,busy=real&&S.screen==='amwl';
 async function genChecked0(w,mk,accept,tries){const bad=[];for(let a=0;a<(tries||2);a++){
     const r=await Promise.race([aiRun('','',null,{prompt:mk(bad).replace(/Write ONE /,'Write ')+ASK3,temp:.9,max:1500}),new Promise(z=>setTimeout(()=>z(null),25000))]);const j=r&&r.j;
     const items=j?(Array.isArray(j.items)?j.items:[j]):[],cs=[];for(const it of items){let c=null;try{c=it&&accept(it)}catch(e){}if(c&&!cs.some(x=>x.en===c.en))cs.push(c)}
-    if(!cs.length)continue;const i=await sentVerifyMany(w,cs);if(i>=0)return cs[i];cs.forEach(c=>bad.push(c.en))}return null}
+    if(!cs.length)continue;/* Dec 7 (her request – still slow): the word she is waiting for doesn't wait more than 5 s for the check */const i=await sentVerifyMany(w,cs,5000);if(i>=0)return cs[i];cs.forEach(c=>bad.push(c.en))}return null}
 function promptTr(w,en,he,mine){return `A Hebrew-speaking learner translated an English sentence into Hebrew, to practise the word "${w.e}" (meaning here: ${w.h}).
 English: «${en}»
 Reference translation: «${he}»
@@ -2022,7 +2022,9 @@ JSON: {"translation":"Hebrew translation${q.x?' of the question':''}","book_wron
 ${AIHE}`}
 /* the explanation and method of a question: the combined answer (s1), or the two older ones */
 function s1Parts(q,S1,part){const O=(q.o||[]).slice(0,part?(S1.options||[]).length:99);const x={translation:S1.translation,book_wrong:S1.book_wrong,understand:S1.understand,passage:S1.passage,answer:S1.answer,tip:'',options:O.map((t,i)=>{const o=(S1.options||[])[i]||{};return {en:t,he:o.he||'',ok:i+1===q.a,why:o.why||''}})};return {x,m:{steps:S1.steps,rule:S1.rule},part}}
-function amSolveParts(id){const q=AMD.q[id],S1=AMAI['s1|'+id];if(S1&&!S1.err)return s1Parts(q,S1)
+/* Dec 7 (her request – "find another way"): explanations written ahead and shipped with the questions (src/amxpl/*.json → amiram.json "xp") – shown at once, no Gemini */
+function xpS1(q,P){const op=(q.o||[]).map((t,i)=>({he:(q.oh||[])[i]||'',why:String((P.w||[])[i]||'').replace(/^✓\s*/,'')}));return {translation:P.t||q.he||'',book_wrong:'',understand:P.u||[],passage:P.p,steps:P.s||[],options:op,answer:P.a||'',rule:P.r||''}}
+function amSolveParts(id){const q=AMD.q[id],P=AMD.xp&&AMD.xp[id];if(q&&P)return s1Parts(q,xpS1(q,P));const S1=AMAI['s1|'+id];if(S1&&!S1.err)return s1Parts(q,S1)
   const X=AMAI['x5|'+id],M=AMAI['m|'+id];if(X&&!X.err&&M&&!M.err)return {x:X,m:M};return null}
 function amXOf(id){const p=amSolveParts(id);return p&&p.x||(AMAI['x5|'+id]&&!AMAI['x5|'+id].err?AMAI['x5|'+id]:null)}
 /* Dec 7 (her request – "find another way", it still took too long): the answer is streamed – what Gemini has written so far is parsed (jsonPart) and shown on the page as it grows */
@@ -2033,7 +2035,7 @@ function jsonPart(s){s=String(s||'');const i=s.indexOf('{');if(i<0)return null;s
   for(const t of T){try{const j=JSON.parse(t);if(j&&typeof j==='object')return j}catch(e){}}return null}
 const SOLVEPART={};let SOLVEPT=0;
 function amSolvePaint(id){if(Date.now()-SOLVEPT<450)return;SOLVEPT=Date.now();if(S.screen!=='amq'||!AQ||AQ.cur!==id)return;const st=AQ.st[AQ.i];if(st&&st.done&&st.fb==='meth'&&$('amMeth'))amLateRedraw(id,1)}
-const amSolveReq=(id,bg)=>aiCached('s1|'+id,promptSolve(AMD.q[id]),.2,1800,{hedge:8000,cap:45000,bg:bg?1:0,onPart:t=>{const j=jsonPart(t);if(j){SOLVEPART[id]=j;amSolvePaint(id)}}});
+const amSolveReq=(id,bg)=>AMD.xp&&AMD.xp[id]?Promise.resolve(null):aiCached('s1|'+id,promptSolve(AMD.q[id]),.2,1800,{hedge:8000,cap:45000,bg:bg?1:0,onPart:t=>{const j=jsonPart(t);if(j){SOLVEPART[id]=j;amSolvePaint(id)}}});
 /* where a marked word sits: in the question / passage, or only in the answer options */
 function unkWhere(q,w){const re=new RegExp('\\b'+String(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');const T=AMD&&q.x&&AMD.x[q.x];return re.test(String(q.q||''))||(T&&re.test(String(T.l||T.t||'')))?'sentence':'options'}
 const UNKSTY=`Give 2-3 DIFFERENT short hints per word (each one short sentence in plain everyday Hebrew, no grammar / teaching terms), each a different way to reach the meaning without knowing the word, e.g.:
@@ -2089,7 +2091,7 @@ function amUnkBox(id,st){if(!GKEY())return '';const U=st&&st.unk||[],q=AMD.q[id]
     const r=waitPre?null:amUnkReq(id,k),d=r&&!r.err&&(r.words||[])[0];if(d){add(k,hw(d,k),d.meaning,1);return}
     /* Dec 7 (her request – still too slow): until Gemini's hints arrive, the hints we already have show at once (her association / the dictionary tip without the meaning / the word's parts) */
     const f=dictFind(k),loc=(typeof wordHints==='function'?wordHints(k):[]).slice(0,3),lh=loc.length?`<ul class="am-uhints">${loc.map(x=>`<li>💡 ${x.html?x.t:bdiEsc(x.t)}</li>`).join('')}</ul>`:'';
-    add(k,lh+(r&&r.err?` <span class="hint">${esc(r.err)}</span>`:loc.length?' <span class="hint">⏳ עוד רמזים בדרך…</span>':' <span class="hint">⏳ מכינה רמזים…</span>'),f?f.h.slice(0,3).join(' / '):'',1)});
+    add(k,lh+(r&&r.err?` <span class="hint">${esc(r.err)}</span>`:loc.length?'':' <span class="hint">⏳ מכינה רמזים…</span>'),f?f.h.slice(0,3).join(' / '):'',1)});
   const wait=false;
   if(!L.length&&!wait)return '';
   return `<div class="am-box am-xpl am-unkbox"><h5 style="margin-top:0">🔤 איך מבינים את המילים</h5>${L.length?`<ul class="am-xopts">${L.join('')}</ul>`:''}${wait?'<p class="hint">⏳ מכינה הסבר למילים…</p>':''}${ua&&ua.err?`<p class="hint">${esc(ua.err)}</p>`:''}</div>`}
