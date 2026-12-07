@@ -10,7 +10,7 @@ with sync_playwright() as p:
     j=FIX if 'The student says' in (r.request.post_data or '') else GEM
     r.fulfill(status=200,content_type='application/json',body=json.dumps({"candidates":[{"content":{"parts":[{"text":json.dumps(j,ensure_ascii=False)}]}}]}))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
-  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
+  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500);pg.evaluate("AMD.xp={}")
   pg.evaluate("amStart(['csc5-1'],'t','learn','am','sc')");pg.wait_for_timeout(800)
   pg.wait_for_timeout(1500);assert pg.evaluate("!!AMAI['s1|csc5-1']"),'made ahead'
   pg.locator('.ax-rad').first.click();pg.wait_for_timeout(300)

@@ -20,7 +20,7 @@ with sync_playwright() as p:
     else:j={}
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
-  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
+  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500);pg.evaluate("AMD.xp={}")
   pg.evaluate("amStart(['crs5-1'],'t','learn','am','rs')");pg.wait_for_timeout(1500)
   # mark a word through the popup, before answering
   w=pg.evaluate("(()=>{const q=AMD.q['crs5-1'];return (q.q.match(/[a-z]{6,}/g)||[])[0]})()")
