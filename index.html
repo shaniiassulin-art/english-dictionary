@@ -2589,6 +2589,22 @@ JSON: {"results":[{"also_fit":["..."]}, … one per question, in order]}`;
   if(!R)return;L.forEach((x,i)=>{const a=R[i]&&Array.isArray(R[i].also_fit)?R[i].also_fit.map(y=>String(y).toLowerCase()).filter(y=>x.wrong.some(o=>o.toLowerCase()===y)):null;if(!a)return;
     if(!a.length){OPTV[optKey(x.w,x.sent)]=(WS.opts[x.k]||[]).join('|')}else{WS.optBan=WS.optBan||{};WS.optBan[x.k]=[...new Set((WS.optBan[x.k]||[]).concat(a))];delete WS.opts[x.k]}});
   try{localStorage.setItem('dictOptV',JSON.stringify(OPTV))}catch(e){}wSave()}
+/* Dec 7 (her request – "find another way"): everything is made in the background as soon as the app opens on the hub, long before she gets there:
+   today's review sentences (one batch for all due words), the new-words step's translation sentences, and the explanation + word hints of every question of today's question steps */
+let WARMT=0;
+function amWarmUp(){if(!GKEY()||!AMD||Date.now()-WARMT<8*60e3)return;WARMT=Date.now();setTimeout(()=>{try{amWarmRun()}catch(e){}},1200)}
+async function amWarmRun(){const real=WS,busy=real&&S.screen==='amwl';
+  const fake=(o,keys,fn)=>{if(busy)return;const Q=[];WS=Object.assign({t0:-1,i:-1,list:keys,res:null,re:[],opts:{},hint:0},o);BQ=Q;try{keys.forEach(k=>{const w=AMS.w[k];if(w)try{fn(w)}catch(e){}})}finally{BQ=null;WS=real}return Q};
+  const Qs=[];
+  /* reviews due today */
+  try{const due=wDue().map(w=>wK(w));if(due.length)Qs.push(...(fake({mode:'rev',step:'recall'},due,w=>{const t=wTaskNow(w);if(t==='mc'&&wRevNow(w))wRevSent(w);else if(t==='hecl')wHeRev(w)})||[]))}catch(e){}
+  /* today's new words, round 1 (the translation sentence) */
+  try{const P=(AMS.jp||{})[dayKey()];(P&&P.b||[]).filter(x=>x.k==='new'&&!x.done&&Array.isArray(x.ws)).forEach(x=>{const ks=x.ws.filter(k=>AMS.w[k]&&lrOf(AMS.w[k])===1&&!(AMS.w[k].trc&&AMS.w[k].trc.en));if(ks.length)Qs.push(...(fake({mode:'new',perWord:1,step:'tr'},ks,w=>trSent(w))||[]))})}catch(e){}
+  if(Qs.length)genBatch(Qs).catch(()=>{});
+  /* today's question steps: the set she will get (or already has) */
+  try{const P=(AMS.jp||{})[dayKey()],ids=[];(P&&P.b||[]).filter(x=>x.k==='q'&&!x.done).forEach(x=>{const t0=x.qt0||0,todo=id=>{const l=amLast(id);return !l||(l[3]||0)<=t0};
+      let L=(Array.isArray(x.qs)&&x.qv===2?x.qs:[]).filter(todo);if(!L.length)L=isNT(x.qt)?amNxIds(Math.max(1,x.n-x.d),x.qt):amDayIds(Math.max(1,x.n-x.d),x.qt);ids.push(...L)});
+    if(AQ&&AQ.ids)ids.unshift(...AQ.ids.slice(AQ.i||0));amXplPre([...new Set(ids)].slice(0,30))}catch(e){}}
 async function genChecked0(w,mk,accept,tries){const bad=[];for(let a=0;a<(tries||2);a++){
     const r=await Promise.race([aiRun('','',null,{prompt:mk(bad).replace(/Write ONE /,'Write ')+ASK3,temp:.9,max:1500}),new Promise(z=>setTimeout(()=>z(null),25000))]);const j=r&&r.j;
     const items=j?(Array.isArray(j.items)?j.items:[j]):[],cs=[];for(const it of items){let c=null;try{c=it&&accept(it)}catch(e){}if(c&&!cs.some(x=>x.en===c.en))cs.push(c)}
@@ -3414,7 +3430,7 @@ function jrRun(x){
   else go({screen:'amjb',jb:x.id})}
 const jrOpen=x=>(x.k==='new'&&Array.isArray(x.ws))||(WS&&WS.jr===x.id&&WS.i<WS.list.length)||(AQ&&AQ.jr===x.id&&AQ.i<AQ.ids.length&&!AQ.fin);
 /* the journey: today's minutes, the plan she is on, the next step */
-function amHub(){if(!AMD)return amLoading();
+function amHub(){if(!AMD)return amLoading();amWarmUp();
   const T=dayKey(),ck=jrCurKey(),goal=jrGoal(T),mins=jrMin(T),gap=jrGap();
   const r=34,c=2*Math.PI*r,f=Math.min(1,mins/goal);
   let P=ck?AMS.jp[ck]:jrPlan(T),nb=ck?jrCur(P):null;
@@ -4139,16 +4155,17 @@ function qTrFix(id){const q=AMD.q[id];if(!q||QTRP[id])return;const xai=amXOf(id)
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-qtrfix]');if(b)qTrFix(b.dataset.qtrfix)});
 const XPLO={};
 /* the explanations are made ahead (her request – no waiting): the question on screen and the next 3, one after another, in the background */
-let XPLQ=[],XPLRUN=false;
-function amXplPre(ids){if(!GKEY()||!AMD)return;ids.forEach(id=>{if(AMD.q[id]&&(!amSolveParts(id)||!AMAI['xh1|'+id])&&!SOLVEERR['s1|'+id]&&!XPLQ.includes(id))XPLQ.push(id)});if(!XPLRUN)amXplNext()}
+let XPLQ=[],XPLRUN=0;
+function amXplPre(ids){if(!GKEY()||!AMD)return;const need=ids.filter(id=>AMD.q[id]&&(!amSolveParts(id)||!AMAI['xh1|'+id])&&!SOLVEERR['s1|'+id]);/* the ones asked for now go first (the question on screen leads) */XPLQ=need.concat(XPLQ.filter(id=>!need.includes(id)));while(XPLRUN<2&&XPLQ.length){XPLRUN++;amXplNext(1)}}
 /* Dec 7: each question also gets, ahead, short hints for every word in it she may not know (amWordsReq) – so a word she marks "לא ידעתי" has its hints at once */
 function amWordsCand(q){const T=String(q.q||'')+' '+(q.o||[]).join(' '),seen=new Set(),o=[];(T.toLowerCase().match(/[a-z][a-z'-]{2,}/g)||[]).forEach(w=>{w=w.replace(/'s$/,'');if(w.length<4||STOP.has(w)||seen.has(w))return;seen.add(w);if(wKnownDict(w))return;o.push(w)});return o.slice(0,16)}
 const amWordsReq=id=>{const q=AMD.q[id],key='xh1|'+id;if(!q||!q.o||AMAI[key])return Promise.resolve(AMAI[key]);const C=amWordsCand(q);if(!C.length){AMAI[key]={words:[],c:[]};return Promise.resolve(AMAI[key])}
   return aiCached(key,promptUnk(q,C).replace('marked words she did not know','may not know these words')+'\nKeep it short: exactly 2 hints per word.',.2,2400,{hedge:6000,cap:40000}).then(r=>{if(r&&!r.err)r.c=C;const st=S.screen==='amq'&&AQ&&AQ.cur===id&&AQ.st[AQ.i];if(st&&st.done&&(st.unk||[]).length)amLateRedraw(id);return r})};
 function amWordsPre(id,k){const a=AMAI['xh1|'+id];if(!a||a.err)return null;return (a.words||[]).find(d=>String(d.en||'').toLowerCase().trim()===k)||null}
-function amXplNext(){const id=XPLQ.shift();if(!id){XPLRUN=false;return}if(amSolveParts(id)&&AMAI['xh1|'+id]){amXplNext();return}XPLRUN=true;
+/* two questions at a time (Dec 7) */
+function amXplNext(own){if(!own){XPLRUN=Math.max(0,XPLRUN-1);return}let id;while((id=XPLQ.shift())&&amSolveParts(id)&&AMAI['xh1|'+id]);if(!id){XPLRUN=Math.max(0,XPLRUN-1);return}
   Promise.all([amSolveReq(id),amWordsReq(id).catch(()=>null)]).then(([r])=>{if(r&&r.err)SOLVEERR['s1|'+id]=r.err;if(S.screen==='amq'&&AQ&&AQ.cur===id){const st=AQ.st[AQ.i];if(st&&st.done)amLateRedraw(id,st.fb==='meth')}
-    if(r&&r.err&&/מכסה/.test(r.err)){XPLQ=[];XPLRUN=false;return}setTimeout(amXplNext,400)})}
+    if(r&&r.err&&/מכסה/.test(r.err)){XPLQ=[];XPLRUN=Math.max(0,XPLRUN-1);return}setTimeout(()=>amXplNext(1),300)},()=>setTimeout(()=>amXplNext(1),300))}
 function promptXpl(q){return `You are teaching a Hebrew-speaking student who knows almost NO English words, for the Amiram English exam. Explain this question after she answered it, in detail, so she understands the sentence and every answer option.
 ${qText(q)}
 Rules: assume she does not know any word. Do NOT give a word-by-word glossary. Keep every field short and clear (1–2 sentences). Sound-alikes: say that an English word sounds like a Hebrew word ONLY when it truly sounds like it when read aloud (a real loanword or near-identical sound, e.g. computer ≈ קומפיוטר, fabric ≈ פבריקה). NEVER say an English word sounds like or resembles its own Hebrew translation (e.g. tents does NOT sound like אוהלים). When there is no real sound-alike, don't invent one – use the other clues. The book's Hebrew translation may contain mistakes – write your own correct, natural Hebrew translation of the full sentence (with the correct answer filled in) and if the book's translation is wrong or inaccurate, say what is wrong in one short line (book_wrong), else empty string. ${q.x?'For a reading question: explain the question sentence, quote the passage sentence(s) where the answer is, and translate them.':''}
@@ -5658,7 +5675,7 @@ function amHelp(){const k=S.hk,H=AMHELP[k];
   $('bk').onclick=back;$('hAll').onclick=()=>{S.hk='';persist();draw();window.scrollTo(0,0)}}
 
 /* opening screen: choose the dictionary or the אמירנט app */
-function startScreen(){const k=DW.filter(known).length,td=dayCount(dayKey()),due=wDue().length,nl=Math.max(0,wNPer()-wNewToday()),mi=AMD?Object.keys(AMD.q).filter(amMistDue).length:0;
+function startScreen(){try{if(GKEY())amLoad().then(()=>amWarmUp()).catch(()=>{})}catch(e){}const k=DW.filter(known).length,td=dayCount(dayKey()),due=wDue().length,nl=Math.max(0,wNPer()-wNewToday()),mi=AMD?Object.keys(AMD.q).filter(amMistDue).length:0;
   app.innerHTML=`<div class="screen st-screen">
     <div class="home-head"><div><h1>מה לומדים היום? 👋</h1><p id="syncState" class="sync-state ${SYNC.state}">${syncLabel()}</p></div>${RELOADBTN}</div>
     ${favCard()}
