@@ -1195,17 +1195,29 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
   const MODELS=(good&&all.includes(good)?[good,...all.filter(x=>x!==good)]:all).filter(m=>!gone.has(m));let why='';const noThink=new Set(JSON.parse(LS.get('dictGemNoThink')||'[]'));
   const call=async(mdl,signal)=>{const gc={responseMimeType:'application/json',temperature:opt&&opt.temp!=null?opt.temp:.2,maxOutputTokens:opt&&opt.max||1400};
     if(!noThink.has(mdl)){if(/2\.5/.test(mdl))gc.thinkingConfig={thinkingBudget:0};else if(/latest/.test(mdl))gc.thinkingConfig={thinkingLevel:'minimal'}}
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':GKEY()},
+    /* Dec 7 (her request – explanations took too long): opt.onPart streams the answer (streamGenerateContent, SSE), so the page shows it while it is being written;
+       once one model starts writing, no other model is started */
+    const SM=!!(opt&&opt.onPart&&typeof ReadableStream!=='undefined');
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+(SM?':streamGenerateContent?alt=sse':':generateContent'),{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':GKEY()},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:gc})});
-    const d=await r.json().catch(()=>({}));const em=(d.error&&d.error.message)||'';
+    let txt='';
+    if(SM&&r.ok&&r.body){const rd=r.body.getReader(),dec=new TextDecoder();let buf='',raw='';
+      for(;;){const {value,done}=await rd.read();if(done)break;const ch=dec.decode(value,{stream:true});buf+=ch;raw+=ch;let i;
+        while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;let d;try{d=JSON.parse(ln.slice(5))}catch(e){continue}
+          const add=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(!add)continue;txt+=add;
+          if(!HL.lead){HL.lead=mdl;HL.stop()}if(HL.lead===mdl)try{opt.onPart(txt)}catch(e){}}}
+      if(buf.trim().startsWith('data:')){try{const d=JSON.parse(buf.trim().slice(5));txt+=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}
+      /* a plain (not streamed) answer */if(!txt){try{const d=JSON.parse(raw);txt=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}}
+    else{const d=await r.json().catch(()=>({}));const em=(d.error&&d.error.message)||'';
     if(r.status===400&&gc.thinkingConfig&&/think/i.test(em)){noThink.add(mdl);LS.set('dictGemNoThink',JSON.stringify([...noThink]));return call(mdl,signal)}
     if(!r.ok)throw {status:r.status,em};
-    const txt=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+    txt=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}
     const m=txt.match(/\{[\s\S]*\}/);if(!m)throw {status:0,em:'empty answer'};
     /* small models sometimes mix Arabic / Yiddish letters into the Hebrew: such an answer is dropped and another model answers */
     if(/[\u0600-\u06FF\u0750-\u077F\u05F0-\u05F2\uFB1D-\uFB4F]/.test(m[0]))throw {status:0,em:'mixed letters'};
     /* Hebrew sent as broken bytes ("×d×e×9…", Nov 30 her screenshot) – drop it so another model answers */if(MOJI.test(m[0]))throw {status:0,em:'mixed letters'};
     return {mdl,j:JSON.parse(m[0])}};
+  const HL={lead:null,stop:()=>{}};
   const steps={};const step=(m,st)=>{steps[m]=st;onStep&&onStep(steps)};
   const res=await new Promise(done=>{let fin=false,next=0,running=0;const acs=[];
     const end=r=>{if(fin)return;fin=true;clearTimeout(cap);clearInterval(tick);acs.forEach(a=>a.abort());done(r)};
@@ -1215,7 +1227,7 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
         why=x&&x.em==='mixed letters'?'mixed':s===429?'quota':(s===503||s===500)?'busy':s===404?why||'busy':x&&x.name==='AbortError'?'timeout':s?'http '+s+(x.em?' – '+x.em:''):'network ('+(x&&x.message||x)+')';
         if(s===404){gone.add(mdl);LS.set('dictGemGone',JSON.stringify([...gone]));delete steps[mdl];onStep&&onStep(steps)}else step(mdl,x&&x.em==='mixed letters'?'אותיות משובשות':s===503||s===500?'עמוס':s===429?'מכסה':'שגיאה');
         if(next<MODELS.length)launch();else if(!running)end(null)})};
-    /* long answers (explanations): another model joins only after opt.hedge ms – hedging every 1.5 s started up to 6 long generations at once and burned the free quota (Dec 7) */const tick=setInterval(launch,opt&&opt.hedge||1500),cap=setTimeout(()=>{if(!why)why='timeout';end(null)},opt&&opt.cap||25000);launch()});
+    /* long answers (explanations): another model joins only after opt.hedge ms – hedging every 1.5 s started up to 6 long generations at once and burned the free quota (Dec 7) */const tick=setInterval(launch,opt&&opt.hedge||1500);HL.stop=()=>clearInterval(tick);const cap=setTimeout(()=>{if(!why)why='timeout';end(null)},opt&&opt.cap||25000);launch()});
   if(res){LS.set('dictGemModel',res.mdl);return {j:res.j,mdl:res.mdl}}
   return {why}}
 /* 💡 two ideas (not sentences) for each list word: a short everyday situation in Hebrew to build her own Hebrew sentence from,
