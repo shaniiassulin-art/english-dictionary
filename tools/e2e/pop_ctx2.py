@@ -3,7 +3,8 @@ import json
 from playwright.sync_api import sync_playwright
 P={}
 def gem(route):
-  P['b']=route.request.post_data or ''
+  bd=route.request.post_data or ''
+  if 'sent_he' in bd: P['b']=bd
   route.fulfill(status=200,content_type='application/json',body=json.dumps({'candidates':[{'content':{'parts':[{'text':json.dumps({'sent_he':'גזרי את הנייר לחתיכות דקיקות עם מספריים.','he':'ל־ (לחתיכות)'},ensure_ascii=False)}]},'finishReason':'STOP'}]}))
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
