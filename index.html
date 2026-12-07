@@ -4208,7 +4208,7 @@ ${AIHE}`}
 /* the explanation and method of a question: the combined answer (s1), or the two older ones */
 function s1Parts(q,S1,part){const O=(q.o||[]).slice(0,part?(S1.options||[]).length:99);const x={translation:S1.translation,book_wrong:S1.book_wrong,understand:S1.understand,passage:S1.passage,answer:S1.answer,tip:'',options:O.map((t,i)=>{const o=(S1.options||[])[i]||{};return {en:t,he:o.he||'',ok:i+1===q.a,why:o.why||''}})};return {x,m:{steps:S1.steps,rule:S1.rule},part}}
 /* Dec 7 (her request – "find another way"): explanations written ahead and shipped with the questions (src/amxpl/*.json → amiram.json "xp") – shown at once, no Gemini */
-function xpS1(q,P){const op=(q.o||[]).map((t,i)=>({he:(q.oh||[])[i]||'',why:String((P.w||[])[i]||'').replace(/^✓\s*/,'')}));return {translation:P.t||q.he||'',book_wrong:'',understand:P.u||[],passage:P.p,steps:P.s||[],options:op,answer:P.a||'',rule:P.r||''}}
+function xpS1(q,P){const op=(q.o||[]).map((t,i)=>({he:(P.o||[])[i]||(q.oh||[])[i]||'',why:String((P.w||[])[i]||'').replace(/^✓\s*/,'')}));return {translation:P.t||q.he||'',book_wrong:'',understand:P.u||[],passage:P.p,steps:P.s||[],options:op,answer:P.a||'',rule:P.r||''}}
 function amSolveParts(id){const q=AMD.q[id],P=AMD.xp&&AMD.xp[id];if(q&&P)return s1Parts(q,xpS1(q,P));const S1=AMAI['s1|'+id];if(S1&&!S1.err)return s1Parts(q,S1)
   const X=AMAI['x5|'+id],M=AMAI['m|'+id];if(X&&!X.err&&M&&!M.err)return {x:X,m:M};return null}
 function amXOf(id){const p=amSolveParts(id);return p&&p.x||(AMAI['x5|'+id]&&!AMAI['x5|'+id].err?AMAI['x5|'+id]:null)}
