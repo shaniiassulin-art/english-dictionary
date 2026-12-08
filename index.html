@@ -4909,7 +4909,7 @@ function dSents(w){if(window.DSOFF)return [];const k=wK(w)+'|'+w.h;if(DSC[k])ret
   for(const c of DW){if(!c||c===own||!c.s||seen.has(c.s))continue;const x=EXTRA[c.xid||c.id]||{};if(!x.tr)continue;
     if(!wHas(c.s,w)||wProper(c.s,w))continue;const hb=heBlank(x.tr,w.h);if(!hb)continue;seen.add(c.s);out.push({t:c.s,he:x.tr,heb:hb,id:c.id,src:'dict',lab:'',lvl:sLvl(c.s,'dict')})}
   return DSC[k]=out}
-const wHeOk=w=>{const s=wHeSent(w);return !!((s&&!(w.used||[]).includes('he:'+s))||(w.rvh&&w.rvh.he)||dSents(w).some(p=>!(w.used||[]).includes(p.t))||(GKEY()&&!HEERR[wK(w)]))};
+const wHeOk=w=>{const s=wHeSent(w),c=wCard(w);return !!((s&&!(w.used||[]).includes('he:'+s)&&!wCardSeen(w)&&!heSeenEn(w,c&&c.s))||(w.rvh&&w.rvh.he&&!heSeenEn(w,w.rvh.en))||dSents(w).some(p=>!(w.used||[]).includes(p.t)&&!heSeenEn(w,p.t))||(GKEY()&&!HEERR[wK(w)]))};
 /* the Hebrew sentence of the task. Only the card's own translated example is blanked directly; any other sentence is translated by Gemini,
    which marks the exact Hebrew word(s) for this English word – an exam sentence first (Gemini also says whether the word has this meaning
    there), else a new easy sentence. Returns {he,en,src,lab} | null (being made) | false (none). */
@@ -4935,18 +4935,21 @@ const wCardSeen=w=>{const c=wCard(w),e=c&&c.s;if(!e)return false;return (w.trs||
 /* a meaning that is only prefix phrases (than = מ-, that = ש-): the brackets must hold exactly that phrase – "[[ממני]]" hid "me" too (Dec 2, her screenshot "אחי מבוגר ___.") */
 function hePrefOk(w,b){const ph=String(w.h||'').replace(/\(.*?\)/g,' ').split(/[,/;·]+/).map(x=>x.trim()).filter(Boolean);
   if(!ph.length||!ph.every(x=>/[-־]$/.test(x)))return true;const B=String(b).trim();return ph.some(x=>x.replace(/[-־]$/,'').trim()===B)}
-function wHeRev(w){const s=wHeSent(w),c=wCard(w);if(s&&!(w.used||[]).includes('he:'+s)&&((heGapOk(w,s)&&!wCardSeen(w))||HEERR[wK(w)]||!GKEY())){const o=heOrdered(s,c&&c.s||'',w,'c:'+(c&&c.id));if(o===null)return null;return {he:o,en:c&&c.s||'',src:'dict'}}
+/* the English sentences she already saw for this word (Dec 8, her request: a Hebrew sentence is never the translation of one of them) */
+function wEnShown(w){return [...(w.used||[]).map(String).filter(x=>!x.startsWith('he:')),...(w.trs||[]).map(t=>t&&t.en),w.rv&&w.rv.en,w.trc&&w.trc.en].filter(Boolean)}
+const heSeenEn=(w,en)=>!!en&&wEnShown(w).some(o=>o===en||sSim(o,en,w));
+function wHeRev(w){const s=wHeSent(w),c=wCard(w);if(s&&!(w.used||[]).includes('he:'+s)&&!wCardSeen(w)&&!heSeenEn(w,c&&c.s)&&(heGapOk(w,s)||HEERR[wK(w)]||!GKEY())){const o=heOrdered(s,c&&c.s||'',w,'c:'+(c&&c.id));if(o===null)return null;return {he:o,en:c&&c.s||'',src:'dict'}}
   w=wLive(w);/* Dec 2 (her request): Hebrew-sentence tasks never use exam-question sentences (those stay for English sentences) – a stored one is dropped */
-  if(w.rvh&&w.rvh.he&&(!heGapOk(w,w.rvh.he)||MOJI.test(w.rvh.he)||(w.rvh.src&&w.rvh.src!=='ai'&&w.rvh.src!=='dict2')))delete w.rvh;if(WS&&WS.cur&&WS.cur.k===wK(w)&&WS.cur.he&&MOJI.test(WS.cur.he))WS.cur=null;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
+  if(w.rvh&&w.rvh.he&&(!heGapOk(w,w.rvh.he)||MOJI.test(w.rvh.he)||(!(WS&&WS.res)&&heSeenEn(w,w.rvh.en))||(w.rvh.src&&w.rvh.src!=='ai'&&w.rvh.src!=='dict2')))delete w.rvh;if(WS&&WS.cur&&WS.cur.k===wK(w)&&WS.cur.he&&MOJI.test(WS.cur.he))WS.cur=null;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
   /* another card's example sentence in this meaning, blanked – at once (Dec 7) */
-  {const U=w.used||[],D=dSents(w).filter(p=>!U.includes(p.t)&&!wTooSim(w,p.t)&&heGapOk(w,p.heb)&&(p.heb.match(/_{4,}/g)||[]).length===1);
+  {const U=w.used||[],D=dSents(w).filter(p=>!U.includes(p.t)&&!wTooSim(w,p.t)&&!heSeenEn(w,p.t)&&heGapOk(w,p.heb)&&(p.heb.match(/_{4,}/g)||[]).length===1);
     if(D.length){const p=D.slice().sort((a,b)=>a.t.length-b.t.length)[0],o=heOrdered(p.heb,p.t,w,'c:'+p.id);if(o===null)return null;const L=wLive(w);L.rvh={he:o,en:p.t,src:'dict2',lab:'',g:1};L.t=amNow();amSave();return L.rvh}}
   if(HEERR[k]||!GKEY())return false;if(HEP[k])return null;HEP[k]=1;
   const P=wHePick(w),mark=`In the Hebrew translation wrap the Hebrew word(s) that translate "${w.e}" in double square brackets, e.g. [[מילה]] – exactly once, and nothing else in brackets. The brackets must hold the words that mean "${w.h}" (the whole expression, e.g. a verb with its noun), and that meaning must not appear anywhere outside the brackets. Put them in the same place in the sentence as "${w.e}" stands in the English, whenever that is correct, natural Hebrew. Bracket ONLY the translation of the word – never a pronoun or noun joined to it: when the meaning is a prefix letter (like מ- / ל- / ש-), bracket just that letter before a separate noun (e.g. הבית שלי גדול [[מ]]הבית שלך), and don't use a form where it is merged with a pronoun (ממני / לך / שלו), because hiding it would hide the pronoun too. The sentence with the bracketed words hidden must still say everything the English says – when a Hebrew verb carries its subject (e.g. הסקנו = we inferred), write the subject as its own word (אנחנו [[הסקנו]]), so nothing is lost when the word is hidden.`;
   const mkIn=P=>`Here is an English sentence: "${P.t}"\nDoes the word "${w.e}" in it have exactly this meaning: "${w.h}" (Hebrew)? Then translate the sentence into natural Hebrew. ${mark}\nJSON: {"fits":true or false,"he":"the Hebrew translation with [[...]]"}\n${AIHE}`;
   const seen=wSeenEn(w).slice(-8),pNew=`Write ONE short, easy English sentence (CEFR A2–B1, 6–14 words, everyday situation) that uses the English word "${w.e}" in exactly this meaning: "${w.h}" (Hebrew), and its natural Hebrew translation. The sentence must sound natural and realistic – something a native speaker would really say about a real situation (e.g. NOT "put our travel bags in this case" – bags don't go inside a case). Never use a fixed expression in which the word has another meaning (e.g. "in this case" = במקרה הזה, when the meaning is a box). ${mark}${seen.length?`\nIt must be COMPLETELY different from these sentences – another situation, other people, another place, other words (not a variation of them): ${JSON.stringify(seen)}`:''}\nJSON: {"en":"the English sentence","he":"the Hebrew translation with [[...]]"}\n${AIHE}`;
   const ask=pr=>Promise.race([aiRun('','',null,{prompt:pr,temp:.6}),new Promise(r=>setTimeout(()=>r(null),25000))]);
-  const takeOk=(he,en)=>{const m=/\[\[([^\]]+)\]\]/.exec(he||'');return !(!m||!hePrefOk(w,m[1])||MOJI.test(he)||!en||!wHas(en,w)||wTooSim(w,en)||!senseOk(w,he,m[1])||!heGapOk(w,he.replace(m[0],'_____'))||/\[\[/.test(he.replace(m[0],'')))};
+  const takeOk=(he,en)=>{const m=/\[\[([^\]]+)\]\]/.exec(he||'');return !(!m||!hePrefOk(w,m[1])||MOJI.test(he)||!en||!wHas(en,w)||wTooSim(w,en)||heSeenEn(w,en)||!senseOk(w,he,m[1])||!heGapOk(w,he.replace(m[0],'_____'))||/\[\[/.test(he.replace(m[0],'')))};
   const take=(he,en,src,lab)=>{const m=/\[\[([^\]]+)\]\]/.exec(he||'');if(!takeOk(he,en))return false;const L=wLive(w);L.rvh={he:he.replace(m[0],'_____').trim(),en,src,lab:lab||'',g:1};L.t=amNow();amSave();return true};
   const done=()=>{delete HEP[k];if(S.screen==='amwl'&&wOnScr(k))amRedrawKeep()};
   (async()=>{try{
@@ -5497,7 +5500,15 @@ ${AIHE}`;
     TRC['m|'+fen]={h:plain,src:'תוקן'};
     w.t=amNow();delete BADP[k];wSave();amSave();amToast('✓ המשפט תוקן'+(R0?' – עני שוב על אותה שאלה':''));draw();window.scrollTo(0,0)},()=>fail('הבדיקה לא ענתה עכשיו – נסי שוב'))}
 /* the "not logical" link sits right under the sentence, not at the end of the page (her request) */
-function wBadBind(){let bs=$('wBadS');const k=WS&&WS.list&&WS.list[WS.i],sh=WS&&WS.shown;
+/* Dec 8 (her request): a sentence that already came before says so. Worked out the first time it shows (before answering moves it to w.used)
+   and kept in the session (WS.seenB), so the answered page still says it. */
+function wSeenPrev(w,sh){const U=(w.used||[]).map(String),E=new Set([...U.filter(x=>!x.startsWith('he:')),...(w.trs||[]).map(t=>t&&t.en).filter(Boolean)]);
+  if(sh.he){if(U.includes('he:'+sh.he))return 'he';if(sh.en&&E.has(sh.en))return 'en';return ''}return sh.en&&E.has(sh.en)?'en':''}
+function wSeenNote(){const k=WS&&WS.list&&WS.list[WS.i],sh=WS&&WS.shown;if(!sh||sh.k!==k||S.screen!=='amwl'||WS.view!=null)return;const w=AMS.w[k];if(!w)return;
+  const key=k+'|'+(sh.he||sh.en);WS.seenB=WS.seenB||{};if(!(key in WS.seenB)){if(WS.res)return;WS.seenB[key]=wSeenPrev(w,sh);const ks=Object.keys(WS.seenB);if(ks.length>80)delete WS.seenB[ks[0]];wSave()}
+  const v=WS.seenB[key];if(!v||app.querySelector('.am-seenb'))return;const c=app.querySelector('.screen .am-card');if(!c)return;
+  const d=document.createElement('p');d.className='hint am-seenb';d.style.margin='0';d.textContent=v==='he'?'🔁 המשפט הזה כבר היה אצלך בחזרה קודמת':(sh.he?'🔁 המשפט הזה כבר היה אצלך קודם – באנגלית':'🔁 המשפט הזה כבר היה אצלך בחזרה קודמת');c.appendChild(d)}
+function wBadBind(){try{wSeenNote()}catch(e){}let bs=$('wBadS');const k=WS&&WS.list&&WS.list[WS.i],sh=WS&&WS.shown;
   if(!bs&&WS&&!WS.res&&sh&&sh.k===k&&!(WS.badOk&&WS.badOk===k+'|'+(sh.he||sh.en))&&S.screen==='amwl'&&WS.view==null){bs=document.createElement('button');bs.className='link small-link am-badsent';bs.id='wBadS';bs.textContent=BADP[k]?'⏳ בודקת ומתקנת את המשפט…':'⚠️ המשפט לא הגיוני או לא נכון – לבדוק ולתקן';if(BADP[k])bs.disabled=true;app.appendChild(bs)}
   if(!bs)return;/* only one link, right under the sentence (Dec 7, her request – it also showed at the bottom) */app.querySelectorAll('.am-badsent').forEach(x=>{if(x!==bs&&!x.closest('.am-histsnap'))x.remove()});bs.onclick=wBadSent;const c=app.querySelector('.screen .am-card');if(c){c.appendChild(bs);bs.style.display='block';bs.style.margin='10px auto 0'}}
 function wTrBind(w){setTimeout(wBadBind,0);

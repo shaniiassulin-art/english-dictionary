@@ -19,5 +19,5 @@ with sync_playwright() as p:
   right=pg.evaluate("Object.values(AMS.w)[0].e");pg.locator(f'[data-wmc="{right}"]').first.click();pg.wait_for_timeout(800)
   t2=pg.locator('[data-task=hecl]').inner_text();print('answered:',t2);assert 'הילדה' in t2
   FAIL[0]=True;pg.evaluate("delete Object.values(AMS.w)[0].rvh");start(True);pg.wait_for_timeout(4000)
-  t3=pg.inner_text('#app');print('gemini down:',t3[:300]);assert pg.locator('[data-task=hecl]').count()==1  # falls back to the card's sentence
+  t3=pg.inner_text('#app');print('gemini down:',t3[:300]);assert pg.locator('[data-task=hecl]').count()==0 and 'משפט באנגלית' in t3  # Dec 8: never the Hebrew of the seen English sentence -> English sentence
   assert not e,e;print('OK')
