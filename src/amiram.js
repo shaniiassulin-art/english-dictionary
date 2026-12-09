@@ -242,6 +242,9 @@ function wKnownDict(e){const d=dictFind(e);return d&&d.cards.every(isY)}
 /* reviews are by day (her report: after finishing all the reviews and leaving, more showed up – their exact time had passed meanwhile): a word due any time today (until tomorrow 05:00) is due now, so the day's reviews all come in one go */
 function wDueEnd(ahead){return Math.max(amNow()+(ahead||0)+1,wNextMorning())}
 function wIsDue(w,ahead){return w.st>=1&&w.st<WMAST&&w.due<wDueEnd(ahead)&&lrOf(w)>=5}
+/* Dec 9 (her screenshot: a review-4 word in "בדיקת היום"): the day's check holds only words that finished their learning rounds today (review 1) – other due words belong to the morning review */
+function wLrnToday(w){if(!w||w.st!==1||lrOf(w)<5)return false;const T=dayKey();return (w.log||[]).some(l=>l&&l[1]==='r2'&&dayKey(l[0])===T)}
+function wDueR(k,ahead){const d=wDue(ahead);return k==='rev2'?d.filter(wLrnToday):d}
 function wDue(ahead){return Object.values(AMS.w).filter(w=>wIsDue(w,ahead)).sort((a,b)=>a.due-b.due)}
 const NAUTO={90:13,180:16};
 function wNPer(k=dayKey()){return AMS.na===0?(AMS.n||8):JNEW}
@@ -1229,7 +1232,7 @@ function jrNorm(k,P){let ch=false;if(!Array.isArray(P.b)){P.b=[];ch=true}{let se
    if(o.some((x,i)=>x!==P.b[i])){P.b=o;amSave()}}
   if(ch){P.t=amNow();amSave()}return P}
 /* a review step with no words due is skipped (shown greyed, not "done"), so the day starts with what there is */
-function jrSkip(P){let ch=false;for(const x of P.b){if(x.done||x.bo)continue;if((x.k==='rev'||x.k==='rev2')&&!x.go&&!wDue(x.k==='rev2'?18e5:0).length&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=amNow();x.skip=1;ch=true;continue}break}if(ch){P.t=amNow();amSave()}return P}
+function jrSkip(P){let ch=false;for(const x of P.b){if(x.done||x.bo)continue;if((x.k==='rev'||x.k==='rev2')&&!x.go&&!wDueR(x.k,x.k==='rev2'?18e5:0).length&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=amNow();x.skip=1;ch=true;continue}break}if(ch){P.t=amNow();amSave()}return P}
 /* the day's questions as one step per type (her request), no simulation: long day sc 15 · rs 10 · rc 25 (5 passages), short day sc 6 · rs 4 · rc 10 */
 /* the order of the three question steps changes every day (her request): the six orders in turn, so the first type changes from day to day */
 const JQORD=[['sc','rs','rc'],['rs','rc','sc'],['rc','sc','rs'],['sc','rc','rs'],['rs','sc','rc'],['rc','rs','sc']];
@@ -1257,7 +1260,7 @@ function jrCurKey(){try{wR1Release()}catch(e){}const T=dayKey();if(!AMS.js){cons
   for(let k=AMS.js,g=0;k<=T&&g<800;k=kAdd(k,1),g++)jrPlan(k);
   /* S.jday = a past day she opened to complete, or a future day she works on ahead */
   let k=S.jday&&AMS.jp&&AMS.jp[S.jday]&&S.jday>=AMS.js?S.jday:T;const P=jrPlan(k);jrNorm(k,P);
-  if(k===T&&wDue(18e5).length)P.b.forEach(x=>{if(x.k==='rev2'&&x.done&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=0;x.skip=0;x.go=0;P.t=amNow();amSave()}});
+  if(k===T&&wDueR('rev2',18e5).length)P.b.forEach(x=>{if(x.k==='rev2'&&x.done&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=0;x.skip=0;x.go=0;P.t=amNow();amSave()}});
   /* learning that didn't finish lights today's new-words step up again, so those words are finished first */
   /* only words that no open new-words step holds (left from an earlier day) – an extra group's own words never relight the first tile (Nov 30, her request) */
   if(k===T){const open=P.b.filter(x=>x.k==='new'&&!x.done),loose=wCarry().filter(c=>!open.some(x=>(x.ws||[]).includes(c)));
@@ -1270,7 +1273,7 @@ function jrGap(){const T=dayKey(),o={days:0,words:0,q:0};if(!AMS.js)return o;for
   let ahead=0;for(let k=kAdd(T,1);(AMS.jp||{})[k];k=kAdd(k,1))if(jrDone(AMS.jp[k]))ahead++;o.ahead=jrDone(jrPlan(T))?ahead:0;return o}
 function jrFinish(id,force){const x=jrBlock(id);if(!x||x.done)return;const P=AMS.jp[id.split('|')[0]];
   if((x.k==='q')&&!force&&x.d<x.n){P.t=amNow();amSave();return}
-  if((x.k==='rev'||x.k==='rev2')&&!force&&wDue().length){P.t=amNow();amSave();return}
+  if((x.k==='rev'||x.k==='rev2')&&!force&&wDueR(x.k).length){P.t=amNow();amSave();return}
   if(x.k==='new'&&!force&&x.d<x.n&&wQueueCount()>0){P.t=amNow();amSave();return}
   x.done=amNow();P.t=amNow();amSave();amToast('✓ '+JBx(x)[1]+' – הושלם')}
 const jrCount=id=>{const x=jrBlock(id);if(x){x.d=(x.d||0)+1;AMS.jp[id.split('|')[0]].t=amNow()}};
@@ -1282,9 +1285,9 @@ const jrCarryNow=()=>{try{if(S.screen!=='amwl'||!WS||!WS.perWord||!WS.jr||WS.vie
 /* how long the due reviews take (her question "do 42 reviews fit in half an hour? if not, say what the overflow is"): seconds per review task – a choice ~20 s, writing the meaning ~30 s, translating a sentence ~60 s */
 const WTSEC={hecl:20,mc:20,en2he:30,tr:60};
 function revEst(ws){return Math.ceil(ws.reduce((a,w)=>a+(WTSEC[WPATH[Math.min(WNR,Math.max(1,w.st||1))]]||30),0)/60)}
-function revOver(x){if(!x||(x.k!=='rev'&&x.k!=='rev2')||x.done)return null;if(x.k==='rev2'){const P=AMS.jp&&AMS.jp[String(x.id||'').split('|')[0]];if(P&&P.b.some(y=>y.k==='rev'&&!y.done&&!y.skip))return null}const ws=wDue(x.k==='rev2'&&!x.go?18e5:0);if(!ws.length)return null;const e=revEst(ws),left=Math.max(0,(x.m||0)-Math.round((x.used||0)/6e4));return {n:ws.length,e,over:Math.max(0,e-left),m:x.m||0}}
-function jrWhat(x){if(x.k==='rev2'&&!x.done){const n=wDue(x.go?0:18e5).length;if(n){const R=revOver(x);return n+' מילים לחזרה'}const nx=Object.values(AMS.w).filter(w=>w.st>=1&&w.st<WMAST&&lrOf(w)>=5).map(w=>w.due).sort((a,b)=>a-b)[0],m=nx?Math.ceil((nx-amNow())/6e4):0;return m>0&&m<=60?'תידלק בעוד '+m+' דק׳':'כבוי עכשיו – יידלק כשתסיימי את הסבבים של המילים החדשות'}
-  if(x.k==='rev'||x.k==='rev2'){const n=wDue(x.k==='rev2'&&!x.go?18e5:0).length;if(x.done)return '';if(!n)return 'אין מילים לחזרה כרגע';const R=revOver(x);return n+' מילים לחזרה'+(R.over?` · היום +${R.over} דק׳ מעבר ל־${jrGoal(jrDayOf(x))}`:'')}
+function revOver(x){if(!x||(x.k!=='rev'&&x.k!=='rev2')||x.done)return null;if(x.k==='rev2'){const P=AMS.jp&&AMS.jp[String(x.id||'').split('|')[0]];if(P&&P.b.some(y=>y.k==='rev'&&!y.done&&!y.skip))return null}const ws=wDueR(x.k,x.k==='rev2'&&!x.go?18e5:0);if(!ws.length)return null;const e=revEst(ws),left=Math.max(0,(x.m||0)-Math.round((x.used||0)/6e4));return {n:ws.length,e,over:Math.max(0,e-left),m:x.m||0}}
+function jrWhat(x){if(x.k==='rev2'&&!x.done){const n=wDueR('rev2',x.go?0:18e5).length;if(n){const R=revOver(x);return n+' מילים לחזרה'}const nx=Object.values(AMS.w).filter(w=>w.st>=1&&w.st<WMAST&&lrOf(w)>=5).map(w=>w.due).sort((a,b)=>a-b)[0],m=nx?Math.ceil((nx-amNow())/6e4):0;return m>0&&m<=60?'תידלק בעוד '+m+' דק׳':'כבוי עכשיו – יידלק כשתסיימי את הסבבים של המילים החדשות'}
+  if(x.k==='rev'||x.k==='rev2'){const n=wDueR(x.k,x.k==='rev2'&&!x.go?18e5:0).length;if(x.done)return '';if(!n)return 'אין מילים לחזרה כרגע';const R=revOver(x);return n+' מילים לחזרה'+(R.over?` · היום +${R.over} דק׳ מעבר ל־${jrGoal(jrDayOf(x))}`:'')}
   if(x.k==='new')return `${x.d}/${x.n} מילים חדשות`+(Array.isArray(x.ws)&&!x.done?` · ${jnPend(x).length} עוד בסבבים`:'');if(x.k==='q')return `${Math.min(x.d,x.n)}/${x.n} שאלות`;if(x.k==='sim')return '22 שאלות ב־20 דקות';if(x.k==='meth')return 'נושא אחד מהשיטה';return '10 דקות'}
 /* study time: counted every 15 s while the page is visible, on an אמירנט screen, and she did something in the last 5 minutes (Nov 18, her request – reading and thinking count) */
 let JACT=Date.now(),JTICK=0;['pointerdown','keydown','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{JACT=Date.now()},{passive:true,capture:true}));
@@ -1298,7 +1301,7 @@ setInterval(()=>{const jnS=['quiz','cards','car'].includes(S.screen)&&/^[FC]?J/.
 const jrMin=k=>Math.floor(((AMS.tm||{})[k]||0)/6e4);
 /* start (or go on with) a block */
 function jrRun(x){
-  if(x.k==='rev'||x.k==='rev2'){if(WS&&WS.jr===x.id&&WS.i<WS.list.length)return go({screen:'amwl'});const ah=x.k==='rev2'&&!x.go?18e5:0;if(!wDue(ah).length){x.done=amNow();x.skip=1;amSave();go({screen:'am'});return}JRGO=x.id;x.go=1;wStart('rev',null,ah)}
+  if(x.k==='rev'||x.k==='rev2'){if(WS&&WS.jr===x.id&&WS.i<WS.list.length)return go({screen:'amwl'});const ah=x.k==='rev2'&&!x.go?18e5:0;if(!wDueR(x.k,ah).length){x.done=amNow();x.skip=1;amSave();go({screen:'am'});return}JRGO=x.id;x.go=1;wStart('rev',null,ah,x.k==='rev2')}
   else if(x.k==='new'){
     if(!Array.isArray(x.ws)&&GKEY()&&x.d<x.n){if(!JNP[x.id]){amToast('⏳ בוחרת קבוצה של מילים דומות…');jnGroupAI(x).then(()=>jrRun(x))}return}
     if(x.d>=x.n&&!jnPend(x).length){jrFinish(x.id,1);go({screen:'am'});return}
@@ -1325,7 +1328,7 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();
   const lbl=ck===T?'התוכנית של היום':ck&&ck<T?'התוכנית של '+fmtD(ck,{weekday:'long',day:'numeric',month:'numeric'}):ck?'התוכנית של '+(kDiff(T,ck)===1?'מחר':fmtD(ck,{weekday:'long',day:'numeric',month:'numeric'})):'התוכנית של היום';
   const {c:cc,endK}=schPlan();
   const SH={q_wf:'יצירה',q_gc:'דקדוק',q_lc:'שמיעה',q_lq:'הרצאה',q_wr:'כתיבה',q_sc:'השלמה',q_rs:'ניסוח',q_rc:'קריאה',rev:'חזרה',new:'מילים',q:'שאלות',sim:'סימולציה',meth:'שיטה',rev2:'בדיקת היום',brk:'הפסקה'};
-  const stS=x=>x.skip?'כבוי':x.done?'בוצע':x.k==='new'||x.k==='q'||x.k==='sim'?`${x.d||0}/${x.n}`:x.k==='rev'||x.k==='rev2'?`${wDue(x.k==='rev2'?30*6e4:0).length} מילים`:x.m+' דק׳';
+  const stS=x=>x.skip?'כבוי':x.done?'בוצע':x.k==='new'||x.k==='q'||x.k==='sim'?`${x.d||0}/${x.n}`:x.k==='rev'||x.k==='rev2'?`${wDueR(x.k,x.k==='rev2'?30*6e4:0).length} מילים`:x.m+' דק׳';
   const G=jrGapInfo(),gp=G.days||G.miss>0;
   app.innerHTML=`<div class="screen am-scr jh">
     <div class="nav"><button class="back" id="bk" data-go="start">בחירת אפליקציה</button><span class="nav-ic">${HOME}<button class="home-btn jh-q" id="jhHelp" aria-label="הסבר">?</button></span></div>
@@ -2698,9 +2701,9 @@ function wSave(){try{LS.set('dictAmWs',JSON.stringify(WS));amSessPut('ws',WS)}ca
 try{WS=JSON.parse(LS.get('dictAmWs')||'null')}catch(e){}
 /* a round saved on this device before sessions were synced (or never sent) is sent now, so the other devices see it */
 setTimeout(()=>{try{if(WS&&!((AMS.ss||{}).ws&&AMS.ss.ws[0]))amSessPut('ws',WS);if(AQ&&!((AMS.ss||{}).aq&&AMS.ss.aq[0]))amSessPut('aq',AQ)}catch(e){}},0);
-function wStart(mode,keys,cnt){
+function wStart(mode,keys,cnt,today){
   if(mode==='collect'){const L=(keys||[]).filter(k=>AMS.w[k]&&AMS.w[k].st===0);if(!L.length)return;WS={mode:'new',perWord:1,list:L,i:0,step:'tr',hint:0,from:S.screen,ok:0,bad:0,collect:1,t0:amNow()};if(JRGO){WS.jr=JRGO;WS.from='am';JRGO=null}wSave();go({screen:'amwl'});return}
-  if(mode==='rev'){const d=wDue(cnt||0);if(!d.length)return;WS={mode,t0:amNow(),list:d.map(w=>wK(w)),i:0,step:'recall',hint:0,from:S.screen==='am'?'am':'amw',ok:0,bad:0}}
+  if(mode==='rev'){const d=today?wDueR('rev2',cnt||0):wDue(cnt||0);if(!d.length)return;WS={mode,t0:amNow(),list:d.map(w=>wK(w)),i:0,step:'recall',hint:0,from:S.screen==='am'?'am':'amw',ok:0,bad:0}}
   else{const n=cnt||Math.max(0,wNPer()-wNewToday());if(!n)return;const q=wQueue(n);if(!q.length)return;
     q.forEach(w=>{if(w.fresh){const x=wAdd(w.e,w.h,w.c,w.src,w.k);}});q.splice(0,q.length,...q.filter(w=>AMS.w[wK(w)]));if(!q.length)return;WS={mode,perWord:1,t0:amNow(),list:q.map(w=>wK(w)),i:0,step:'tr',hint:0,from:S.screen==='am'?'am':'amw',ok:0,bad:0}}
   if(JRGO){WS.jr=JRGO;WS.from='am';JRGO=null}
@@ -3106,7 +3109,9 @@ function wHistPage(){const H=WS.hist||[],v=Math.max(0,Math.min(WS.view,H.length-
     W.used=(W.used||[]).filter(x=>!ens.includes(x)&&!hes.includes(x)).concat(ens,hes).slice(-30);if(bsEn)W.bads=(W.bads||[]).concat(bsEn).slice(-12);
     if(W.rv&&W.rv.en===bsEn)delete W.rv;if(W.rvh&&W.rvh.he===bsHe)delete W.rvh;W.t=amNow();r.badS=1;amSave();wSave();amToast('תודה – המשפט הזה לא יחזור למילה הזו');draw()};
   app.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{wSave();go({screen:'ampath',pfrom:'amwl'})})}
-function amWordLearn(){wRoundMigrate();setTimeout(wAutoTick,60);setTimeout(()=>{try{wPrepAll()}catch(e){}},30);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
+/* a "בדיקת היום" session opened before Dec 9 may hold other due words – the ones not answered yet that didn't finish learning today are left to the morning review */
+function wRev2Prune(){if(!WS||WS.mode!=='rev'||!WS.jr||WS.res||WS.p2)return;const x=jrBlock(WS.jr);if(!x||x.k!=='rev2')return;WS.p2=1;const head=WS.list.slice(0,WS.i),rest=WS.list.slice(WS.i).filter(k=>(WS.re||[]).includes(k)||wLrnToday(AMS.w[k]));if(rest.length!==WS.list.length-WS.i){WS.list=head.concat(rest);wSave()}}
+function amWordLearn(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wAutoTick,60);setTimeout(()=>{try{wPrepAll()}catch(e){}},30);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
   if(WS.view!=null&&(WS.hist||[]).length)return wHistPage();
   if(WS.mode==='r2'&&WS.phase==='dq'){WS.phase='e2h';WS.i=0;wSave()}
   const w=AMS.w[WS.list[WS.i]];if(!w){WS.i++;wSave();return draw()}
