@@ -18,7 +18,7 @@ with sync_playwright() as p:
     elif 'Check each candidate' in q:j={"results":[{"ok":True}]*3}
     elif 'THREE different candidates' in q:
       N['single']+=1;w=re.search(r'word "([^"]+)"',q).group(1);print('single',w);j={"items":[{"en":f"Every evening I {w} with my old friend at the park.","he":"","w_he":""}]}
-    elif 'also_fit' in q:j={"also_fit":[]}
+    elif 'also_fit' in q or 'You do NOT know' in q:j={"also_fit":[],"fit":[]}
     elif 'just answered this' in q:
       N['stream']+=1;t=json.dumps(S1,ensure_ascii=False);parts=[t[:40],t[40:120],t[120:]]
       sse=''.join('data: '+json.dumps({"candidates":[{"content":{"parts":[{"text":x}]}}]},ensure_ascii=False)+'\r\n\r\n' for x in parts)

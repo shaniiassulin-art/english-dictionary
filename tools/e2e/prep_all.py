@@ -12,7 +12,7 @@ with sync_playwright() as p:
     elif 'THREE different candidates' in d:
       q=json.loads(d)['contents'][0]['parts'][0]['text'];import re;m=re.search(r'word "([^"]+)"',q);w=m.group(1) if m else 'x'
       j={"items":[{"en":f"Every morning I {w} with my small brother at home.","he":"","w_he":""}]}
-    elif 'also_fit' in d:j={"also_fit":[]}
+    elif 'also_fit' in d or 'You do NOT know' in d:j={"also_fit":[],"fit":[]}
     else:j={}
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)

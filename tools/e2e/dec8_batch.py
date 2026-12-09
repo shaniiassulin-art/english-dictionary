@@ -6,7 +6,7 @@ def gem(route):
   body=route.request.post_data or ''
   if 'simple, pleasant everyday story' in body:
     txt=json.dumps({"en":PASS,"he":"לדנה היה בוקר עמוס."})
-  else: txt=json.dumps({"also_fit":[]})
+  else: txt=json.dumps({"also_fit":[],"fit":[]})
   route.fulfill(status=200,content_type='application/json',body=json.dumps({"candidates":[{"content":{"parts":[{"text":txt}]}}]}))
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});e=[];pg.on('pageerror',lambda x:e.append(str(x)))

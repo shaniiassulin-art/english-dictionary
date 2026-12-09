@@ -8,10 +8,11 @@ with sync_playwright() as p:
   pg.route('**/firestore.googleapis.com/**',lambda r:r.abort())
   def gem(r):
     d=r.request.post_data or ''
-    if 'also_fit' in d:
-      G['n']+=1;m=re.search(r'Other options: (\[[^\]]*\])',json.loads(d)['contents'][0]['parts'][0]['text']);opts=json.loads(m.group(1))
-      if G['n']==1:G['bad']=opts[0];j={"also_fit":[opts[0]]}
-      else:j={"also_fit":[]}
+    if 'You do NOT know which option' in d:
+      G['n']+=1;m=re.search(r'Options: (\[[^\]]*\])',json.loads(d)['contents'][0]['parts'][0]['text']);opts=[o for o in json.loads(m.group(1)) if o!='usually']
+      assert 'usually' in json.loads(m.group(1)) and 'Correct answer' not in d  # blind: the answer isn't named
+      if G['n']==1:G['bad']=opts[0];j={"fit":['usually',opts[0]]}
+      else:j={"fit":['usually']}
     elif ('Write ONE English sentence' in d or 'Write English sentence' in d):j={"en":"I usually walk to work.","he":"אני בדרך כלל הולכת לעבודה ברגל.","w_he":"בדרך כלל"}
     elif 'strict native-English editor' in d:j={"ok":True}
     else:j={"he":"משהו"}
