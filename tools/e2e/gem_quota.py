@@ -25,5 +25,5 @@ with sync_playwright() as p:
     n=len(calls);r4=pg.evaluate("async()=>(await aiRun('x','',null,{prompt:'hi',bg:1})).why");print(r4,len(calls)-n);assert r4=='quota' and len(calls)==n
     r5=pg.evaluate("aiWhyText('quota')");print(r5);assert 'מתחדשת' in r5
     pg.evaluate("go({screen:'amp'})");pg.wait_for_timeout(1500);pg.click('#gkOpen');pg.fill('#gkNew','AIzaFAKEFAKEFAKEFAKEKEY3');pg.click('#gkAdd');pg.wait_for_timeout(300)
-    k=pg.evaluate("gkList().map(x=>x.slice(-4))");print(k);assert k[1:3]==['KEY1','KEY3'] and len(k)==4 and pg.evaluate("gkOwn().length")==2
+    k=pg.evaluate("gkList().map(x=>x.slice(-4))");print(k);assert k[1:3]==['KEY1','KEY3'] and len(k)==3 and pg.evaluate("gkOwn().length")==2
     assert not errs,errs;print('OK')

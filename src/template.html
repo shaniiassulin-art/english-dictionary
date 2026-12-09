@@ -1205,7 +1205,7 @@ function alertKey(){const d=document.createElement('div');d.className='toast';d.
    Google project – quota is per project), a daily limit is remembered per key+model until Google's reset (midnight Pacific), a per-minute
    limit only cools that key+model for a minute, and background work stops for 10 minutes after any limit */
 const gkOwn=()=>String(GKEY()||'').split(/[\s,;]+/).filter(Boolean);
-const gkList=()=>{const own=gkOwn();if(!own.length)return [];return [...new Set([GK1,...own,GK0])]};
+const gkList=()=>{const own=gkOwn();if(!own.length)return [];/* her request: never the old key GK0 (its project's quota belongs to her other app) */return [...new Set([GK1,...own])].filter(k=>k!==GK0)};
 const gkId=k=>String(k).slice(-6);
 function ptReset(){const now=new Date(),pt=new Date(now.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),off=now-pt,m=new Date(pt);m.setHours(24,0,0,0);return m.getTime()+off}
 const GQD=(()=>{try{return JSON.parse(localStorage.getItem('dictGemQD')||'{}')}catch(e){return{}}})(),GQM={};let GQLAST=0;
