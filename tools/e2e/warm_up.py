@@ -23,7 +23,7 @@ with sync_playwright() as p:
     else:j={}
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
-  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
+  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad();window.BGGAP=0");pg.wait_for_timeout(2500)
   pg.evaluate("""(()=>{AMS.w={};SPOOLX=[];const C=DW.filter(c=>c.l===3&&!/\\s/.test(c.e)).slice(0,7);C.forEach((c,i)=>{const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:2,lr:5,due:Date.now()-1000,log:[],t:Date.now()-i,used:[c.s]}});
     WS=null;AQ=null;const T=dayKey();AMS.js=T;delete (AMS.jp||{})[T];amSave();WARMT=0;go({screen:'am'})})()""")
   pg.wait_for_timeout(9000)

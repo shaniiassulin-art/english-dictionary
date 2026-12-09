@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 def gem(route):
   route.fulfill(status=200,content_type='application/json',body=json.dumps({'candidates':[{'content':{'parts':[{'text':json.dumps({'en':'I sent the letter by post yesterday.','he':'שלחתי את המכתב בדואר אתמול.'})}]}}]}))
 with sync_playwright() as p:
-  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});e=[];pg.on('pageerror',lambda x:e.append(str(x)))
+  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});e=[];pg.on('pageerror',lambda x:e.append(str(x)+' @ '+(x.stack or '')[:600]))
   pg.route('**/firestore.googleapis.com/**',lambda r:r.abort());pg.route('**/generativelanguage.googleapis.com/**',gem)
   pg.goto('http://localhost:8765/');pg.wait_for_timeout(1500);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
   r=pg.evaluate("""(()=>{const T=dayKey(),P=jrPlan(T),x=P.b.find(b=>b.k==='new');const post=DW.find(c=>c.e==='post'&&/דואר/.test(c.h[0]));

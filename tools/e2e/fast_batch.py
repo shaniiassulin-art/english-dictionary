@@ -28,7 +28,7 @@ with sync_playwright() as p:
     else:j={}
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
-  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
+  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad();window.BGGAP=0");pg.wait_for_timeout(2500)
   # partial JSON parsing
   pj=pg.evaluate("""[jsonPart('{"translation":"שלו'),jsonPart('{"a":"x","understand":["a","b'),jsonPart('{"a":"x","ke'),jsonPart('{"a":[1,2')]""");print(pj)
   assert pj[0]=={'translation':'שלו'} and pj[1]['understand']==['a','b'] and pj[2]=={'a':'x'} and pj[3]=={'a':[1,2]}

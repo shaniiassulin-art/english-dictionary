@@ -1425,8 +1425,20 @@ function setGKey(v){LS.set('dictGemKey',v);LS.set('dictGemKeyT',JSON.stringify([
 function alertKey(){const d=document.createElement('div');d.className='toast';d.textContent='✓ הבדיקה החכמה הופעלה (גם בשאר המכשירים שלך)';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 /* foreground first (Dec 7): what she is waiting for on screen runs at once; background preparation (opt.bg) waits while anything on screen is being asked,
    and never asks a second model just for speed – so the free quota is kept for what she is looking at */
+/* Gemini quota (Dec 9, her report: "daily quota ended" though she hadn't studied): several keys (comma / space separated, each from its own
+   Google project – quota is per project), a daily limit is remembered per key+model until Google's reset (midnight Pacific), a per-minute
+   limit only cools that key+model for a minute, and background work stops for 10 minutes after any limit */
+const gkList=()=>String(GKEY()||'').split(/[\s,;]+/).filter(Boolean);
+const gkId=k=>String(k).slice(-6);
+function ptReset(){const now=new Date(),pt=new Date(now.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),off=now-pt,m=new Date(pt);m.setHours(24,0,0,0);return m.getTime()+off}
+const GQD=(()=>{try{return JSON.parse(localStorage.getItem('dictGemQD')||'{}')}catch(e){return{}}})(),GQM={};let GQLAST=0;
+const gqDead=(k,m)=>{const id=gkId(k)+'|'+m,t=Date.now();if(GQD[id]&&GQD[id]>t)return 'day';if(GQM[id]&&GQM[id]>t)return 'min';return ''};
+function gqMark(k,m,em){const id=gkId(k)+'|'+m,day=/per.?day|PerDay|daily/i.test(em||'');GQLAST=Date.now();
+  if(day){GQD[id]=ptReset();Object.keys(GQD).forEach(x=>{if(GQD[x]<Date.now())delete GQD[x]});LS.set('dictGemQD',JSON.stringify(GQD))}else GQM[id]=Date.now()+65000;return day}
+let BGNEXT=0;
 let AIFG=0;
-async function aiRun(e,t,onStep,opt){if(opt&&opt.bg){const t0=Date.now();while(AIFG>0&&Date.now()-t0<60000)await new Promise(r=>setTimeout(r,400));opt=Object.assign({},opt,{hedge:Math.max(opt.hedge||0,60000)})}
+async function aiRun(e,t,onStep,opt){if(opt&&opt.bg){if(Date.now()-GQLAST<10*60e3)return {why:'quota'};const t0=Date.now();while(AIFG>0&&Date.now()-t0<60000)await new Promise(r=>setTimeout(r,400));
+    /* background requests one at a time, 3 s apart */while(Date.now()<BGNEXT)await new Promise(r=>setTimeout(r,BGNEXT-Date.now()+50));BGNEXT=Date.now()+(window.BGGAP??3000);if(Date.now()-GQLAST<10*60e3)return {why:'quota'};opt=Object.assign({},opt,{hedge:Math.max(opt.hedge||0,60000)})}
   else{AIFG++;try{return await aiRun0(e,t,onStep,opt)}finally{AIFG--}}return aiRun0(e,t,onStep,opt)}
 async function aiRun0(e,t,onStep,opt){const L=sentList(),row=L.w.find(x=>x[0]===e)||[e,''];
   const prompt=opt&&opt.prompt?opt.prompt:`You are an English teacher for a Hebrew-speaking student (beginner to intermediate). The task: write one English sentence that MUST use the word "${e}" in the meaning "${row[1]}" (Hebrew). The sentence is only correct if it contains "${e}" (or a grammatical form of it, like plural / past / -ing) used in exactly that meaning. IMPORTANT: any form of the word counts as the word and is NOT a mistake – plural, -s, past, -ed, -ing, a different tense, or a close form of the same word family with the same meaning (e.g. conduct/conducted/conducting, accuse/accusation, threaten/threat). Never set word_present to false and never list a mistake only because the form differs from "${e}"; correct the form only if it is grammatically wrong in her sentence.
@@ -1443,12 +1455,12 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
   /* models Google no longer offers to this key (404) are remembered and not asked again */
   const gone=new Set(JSON.parse(LS.get('dictGemGone')||'[]'));
   const MODELS=(good&&all.includes(good)?[good,...all.filter(x=>x!==good)]:all).filter(m=>!gone.has(m));let why='';const noThink=new Set(JSON.parse(LS.get('dictGemNoThink')||'[]'));
-  const call=async(mdl,signal)=>{const gc={responseMimeType:'application/json',temperature:opt&&opt.temp!=null?opt.temp:.2,maxOutputTokens:opt&&opt.max||1400};
+  const call=async(mdl,signal,KEY)=>{const gc={responseMimeType:'application/json',temperature:opt&&opt.temp!=null?opt.temp:.2,maxOutputTokens:opt&&opt.max||1400};
     if(!noThink.has(mdl)){if(/2\.5/.test(mdl))gc.thinkingConfig={thinkingBudget:0};else if(/latest/.test(mdl))gc.thinkingConfig={thinkingLevel:'minimal'}}
     /* Dec 7 (her request – explanations took too long): opt.onPart streams the answer (streamGenerateContent, SSE), so the page shows it while it is being written;
        once one model starts writing, no other model is started */
     const SM=!!(opt&&opt.onPart&&typeof ReadableStream!=='undefined');
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+(SM?':streamGenerateContent?alt=sse':':generateContent'),{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':GKEY()},
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+(SM?':streamGenerateContent?alt=sse':':generateContent'),{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:gc})});
     let txt='';
     if(SM&&r.ok&&r.body){const rd=r.body.getReader(),dec=new TextDecoder();let buf='',raw='';
@@ -1459,7 +1471,7 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
       if(buf.trim().startsWith('data:')){try{const d=JSON.parse(buf.trim().slice(5));txt+=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}
       /* a plain (not streamed) answer */if(!txt){try{const d=JSON.parse(raw);txt=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}}
     else{const d=await r.json().catch(()=>({}));const em=(d.error&&d.error.message)||'';
-    if(r.status===400&&gc.thinkingConfig&&/think/i.test(em)){noThink.add(mdl);LS.set('dictGemNoThink',JSON.stringify([...noThink]));return call(mdl,signal)}
+    if(r.status===400&&gc.thinkingConfig&&/think/i.test(em)){noThink.add(mdl);LS.set('dictGemNoThink',JSON.stringify([...noThink]));return call(mdl,signal,KEY)}
     if(!r.ok)throw {status:r.status,em};
     txt=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}
     const m=txt.match(/\{[\s\S]*\}/);if(!m)throw {status:0,em:'empty answer'};
@@ -1469,15 +1481,19 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
     return {mdl,j:JSON.parse(m[0])}};
   const HL={lead:null,stop:()=>{}};
   const steps={};const step=(m,st)=>{steps[m]=st;onStep&&onStep(steps)};
+  const KEYS=gkList(),PAIRS=[];MODELS.forEach(m=>KEYS.forEach((k,ki)=>{if(!gqDead(k,m))PAIRS.push([m,k,ki])}));
+  if(!PAIRS.length)return {why:MODELS.every(m=>KEYS.every(k=>gqDead(k,m)==='day'))?'quota':'rate'};
+  let badKeys=0;
   const res=await new Promise(done=>{let fin=false,next=0,running=0;const acs=[];
     const end=r=>{if(fin)return;fin=true;clearTimeout(cap);clearInterval(tick);acs.forEach(a=>a.abort());done(r)};
-    const launch=()=>{if(fin||next>=MODELS.length)return;const mdl=MODELS[next++],ac=new AbortController();acs.push(ac);running++;step(mdl,'…');
-      call(mdl,ac.signal).then(r=>{step(mdl,'✓');end(r)}).catch(x=>{running--;if(fin)return;
-        const s=x&&x.status;if(s===400||s===401||s===403){why='key';step(mdl,'מפתח');end(null);return}
-        why=x&&x.em==='mixed letters'?'mixed':s===429?'quota':(s===503||s===500)?'busy':s===404?why||'busy':x&&x.name==='AbortError'?'timeout':s?'http '+s+(x.em?' – '+x.em:''):'network ('+(x&&x.message||x)+')';
-        if(s===404){gone.add(mdl);LS.set('dictGemGone',JSON.stringify([...gone]));delete steps[mdl];onStep&&onStep(steps)}else step(mdl,x&&x.em==='mixed letters'?'אותיות משובשות':s===503||s===500?'עמוס':s===429?'מכסה':'שגיאה');
-        if(next<MODELS.length)launch();else if(!running)end(null)})};
-    /* long answers (explanations): another model joins only after opt.hedge ms – hedging every 1.5 s started up to 6 long generations at once and burned the free quota (Dec 7) */const tick=setInterval(launch,opt&&opt.hedge||1500);HL.stop=()=>clearInterval(tick);const cap=setTimeout(()=>{if(!why)why='timeout';end(null)},opt&&opt.cap||25000);launch()});
+    const launch=()=>{if(fin||next>=PAIRS.length)return;const [mdl,KEY,ki]=PAIRS[next++],lb=mdl+(KEYS.length>1?' #'+(ki+1):''),ac=new AbortController();acs.push(ac);running++;step(lb,'…');
+      call(mdl,ac.signal,KEY).then(r=>{step(lb,'✓');end(r)}).catch(x=>{running--;if(fin)return;
+        const s=x&&x.status;if(s===400||s===401||s===403){step(lb,'מפתח');badKeys++;if(KEYS.length<2||badKeys>=KEYS.length*2){why='key';end(null);return}if(next<PAIRS.length)launch();else if(!running)end(null);return}
+        const dq=s===429?gqMark(KEY,mdl,x.em):false;
+        why=x&&x.em==='mixed letters'?'mixed':s===429?(dq?(why==='rate'?'rate':'quota'):'rate'):(s===503||s===500)?'busy':s===404?why||'busy':x&&x.name==='AbortError'?'timeout':s?'http '+s+(x.em?' – '+x.em:''):'network ('+(x&&x.message||x)+')';
+        if(s===404){gone.add(mdl);LS.set('dictGemGone',JSON.stringify([...gone]));delete steps[lb];onStep&&onStep(steps)}else step(lb,x&&x.em==='mixed letters'?'אותיות משובשות':s===503||s===500?'עמוס':s===429?(dq?'מכסה יומית':'יותר מדי בדקה'):'שגיאה');
+        if(next<PAIRS.length)launch();else if(!running)end(null)})};
+    /* long answers (explanations): another model joins only after opt.hedge ms – hedging every 1.5 s started up to 6 long generations at once and burned the free quota (Dec 7) */const tick=setInterval(launch,opt&&opt.hedge||5000);HL.stop=()=>clearInterval(tick);const cap=setTimeout(()=>{if(!why)why='timeout';end(null)},opt&&opt.cap||25000);launch()});
   if(res){LS.set('dictGemModel',res.mdl);return {j:res.j,mdl:res.mdl}}
   return {why}}
 /* 💡 two ideas (not sentences) for each list word: a short everyday situation in Hebrew to build her own Hebrew sentence from,
@@ -1563,7 +1579,7 @@ function sentAiBox(){const b=$('aiBox');if(!b)return;b.innerHTML=AISET?`<section
   <ol class="aisteps"><li>להיכנס עם חשבון גוגל ל־<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li><li>ללחוץ על Create API key ולהעתיק את המפתח</li><li>להדביק כאן וללחוץ שמירה</li></ol>
   <input class="inp" id="gemKey" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="המפתח (מתחיל ב־AQ. או AIza)" value="${esc(GKEY())}">
   <div class="row2"><button class="btn" id="gemSave">שמירה</button><button class="btn secondary" id="gemDel">${GKEY()?'מחיקת המפתח':'סגירה'}</button></div>
-  <p class="hint">המפתח נשמר בחשבון שלך ועובר לכל המכשירים. המשפטים נשלחים לגוגל לבדיקה.</p></section>`:'';
+  <p class="hint">אפשר כמה מפתחות, מופרדים בפסיק – כל אחד מפרויקט אחר בגוגל (המכסה היא לכל פרויקט), וכשאחד נגמר עוברים לבא. המפתח נשמר בחשבון שלך ועובר לכל המכשירים.</p></section>`:'';
   if(AISET){$('gemSave').onclick=()=>{setGKey($('gemKey').value.trim());AISET=false;draw()};
     $('gemDel').onclick=()=>{if(GKEY())setGKey('');AISET=false;draw()};b.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 
@@ -2535,7 +2551,21 @@ function blankOut(s,e){if(!s)return '';const st=e.toLowerCase().slice(0,Math.max
 
 /* ---------- Gemini helpers ---------- */
 function aiNeedKey(){return GKEY()?'':'<p class="hint">כדי לקבל הסבר חכם צריך להפעיל את הבדיקה החכמה (מפתח ג׳מיני) בעמוד המשפטים.</p>'}
-function aiWhyText(why){return {quota:'נגמרה המכסה החינמית של ג׳מיני להיום – אפשר לנסות שוב מחר.',busy:'ג׳מיני עמוס כרגע – נסי שוב עוד רגע.',timeout:'ג׳מיני לא ענה בזמן – נסי שוב.',key:'מפתח ג׳מיני לא תקין.',mixed:'התשובה הגיעה משובשת – נסי שוב.'}[why]||('לא הצלחתי לקבל תשובה ('+(why||'שגיאה')+').')}
+const gkResetTxt=()=>new Date(ptReset()).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+function aiWhyText(why){return {quota:'נגמרה המכסה היומית של ג׳מיני במפתח שלך (מתחדשת ב־'+gkResetTxt()+'). אפשר להוסיף מפתח נוסף בעמוד "התקדמות" ← 🔑 מפתחות ג׳מיני.',rate:'יותר מדי בקשות לג׳מיני בדקה האחרונה – נסי שוב בעוד דקה.',busy:'ג׳מיני עמוס כרגע – נסי שוב עוד רגע.',timeout:'ג׳מיני לא ענה בזמן – נסי שוב.',key:'מפתח ג׳מיני לא תקין.',mixed:'התשובה הגיעה משובשת – נסי שוב.'}[why]||('לא הצלחתי לקבל תשובה ('+(why||'שגיאה')+').')}
+/* 🔑 Gemini keys (Dec 9): status + a sheet to add / replace keys – several keys from different Google projects, used in turn */
+function gkStatus(){const K=gkList(),t=Date.now(),dead=Object.keys(GQD).filter(x=>GQD[x]>t);if(!K.length)return 'אין מפתח';
+  const full=K.filter(k=>dead.filter(x=>x.startsWith(gkId(k)+'|')).length>=4).length;return K.length+(K.length>1?' מפתחות':' מפתח')+(full?' · '+full+' הגיעו למכסה היום':' · פעיל')}
+function gkSheet(){const K=gkList(),t=Date.now();
+  amSheet('🔑 מפתחות ג׳מיני',`<p>ג׳מיני (הבדיקות, המשפטים וההסברים) עובד עם מפתח חינמי של גוגל. <b>המכסה היומית היא לכל פרויקט בגוגל</b> – אם האפליקציה האחרת שלך משתמשת במפתח מאותו פרויקט, הן חולקות את אותה מכסה.</p>
+  <p><b>מה לעשות:</b> להיכנס ל־<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ← Create API key ← לבחור <b>Create API key in new project</b> (פרויקט חדש, לא של האפליקציה האחרת) ← להעתיק ולהדביק כאן. אפשר כמה מפתחות מכמה פרויקטים – כשאחד מגיע למכסה עוברים לבא.</p>
+  ${K.map((k,i)=>{const d=Object.keys(GQD).filter(x=>x.startsWith(gkId(k)+'|')&&GQD[x]>t).length;return `<p>מפתח ${i+1} (…${esc(gkId(k))}): ${d?d+' מודלים הגיעו למכסה היום (מתחדש ב־'+gkResetTxt()+')':'✓ פעיל'}</p>`}).join('')}
+  <input class="inp" id="gkNew" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="מפתח נוסף (מתחיל ב־AIza)">
+  <div class="row2"><button class="btn" id="gkAdd">➕ להוסיף מפתח</button>${K.length>1?'<button class="btn secondary" id="gkDrop">להשאיר רק את הראשון</button>':''}</div>
+  <p class="hint">המפתחות נשמרים בחשבון שלך ועוברים לכל המכשירים.</p>`);
+  const ad=$('gkAdd');if(ad)ad.onclick=()=>{const v=($('gkNew').value||'').trim();if(!/^[A-Za-z0-9_\-.]{20,}$/.test(v)){amToast('המפתח לא נראה תקין – צריך להעתיק אותו בשלמותו');return}
+    if(K.includes(v)){amToast('המפתח הזה כבר קיים');return}setGKey([...K,v].join(','));GQLAST=0;amToast('✓ המפתח נוסף');const sh=$('amSheet');if(sh)sh.remove();if(S.screen==='amp')draw()};
+  const dr=$('gkDrop');if(dr)dr.onclick=()=>{setGKey(K[0]);amToast('נשאר מפתח אחד');const sh=$('amSheet');if(sh)sh.remove();if(S.screen==='amp')draw()}}
 const AIP={};
 async function aiCached(key,prompt,temp,max,xo){if(!AMAIOK&&!AMAI[key])await AMAIR;if(AMAI[key]&&!AMAI[key].err)return AMAI[key];if(AIP[key])return AIP[key];
   AIP[key]=(async()=>{const r=await aiRun('','',null,{prompt,temp:temp??.3,max,...(xo||{})});delete AIP[key];
@@ -2646,7 +2676,7 @@ JSON: {"results":[{"also_fit":["..."]}, … one per question, in order]}`;
 /* Dec 7 (her request – "find another way"): everything is made in the background as soon as the app opens on the hub, long before she gets there:
    today's review sentences (one batch for all due words), the new-words step's translation sentences, and the explanation + word hints of every question of today's question steps */
 let WARMT=0;
-function amWarmUp(){if(!GKEY()||!AMD||Date.now()-WARMT<8*60e3)return;WARMT=Date.now();setTimeout(()=>{try{amWarmRun()}catch(e){}},1200)}
+function amWarmUp(){if(!GKEY()||!AMD||Date.now()-WARMT<30*60e3)return;WARMT=Date.now();setTimeout(()=>{try{amWarmRun()}catch(e){}},1200)}
 async function amWarmRun(){const real=WS,busy=real&&S.screen==='amwl';
   const fake=(o,keys,fn)=>{if(busy)return;const Q=[];WS=Object.assign({t0:-1,i:-1,list:keys,res:null,re:[],opts:{},hint:0},o);BQ=Q;try{keys.forEach(k=>{const w=AMS.w[k];if(w)try{fn(w)}catch(e){}})}finally{BQ=null;WS=real}return Q};
   const Qs=[];
@@ -4590,13 +4620,14 @@ function amProgress(){if(!AMD)return amLoading();
     ${schHtml()}
     <div class="dgrid g2"><button class="dtile" data-go="amwm"><span class="dt-t"><b>📒 המילים שלי</b><small>${Object.values(AMS.w).filter(w=>w.st>=1&&w.st<WMAST).length} בלמידה · ${Object.values(AMS.w).filter(w=>w.st>=WMAST).length} נלמדו</small></span></button>
     <button class="dtile" data-go="amwm" data-wf0="rev"><span class="dt-t"><b>🔁 המילים בחזרות</b><small>${Object.values(AMS.w).filter(wInRev).length} מילים · לפי חזרה</small></span></button>
-    <button class="dtile" data-go="amgap"><span class="dt-t"><b>⏳ השלמת המסע</b><small>פערים, יום אחרי יום</small></span></button></div>
+    <button class="dtile" data-go="amgap"><span class="dt-t"><b>⏳ השלמת המסע</b><small>פערים, יום אחרי יום</small></span></button>
+    <button class="dtile" id="gkOpen"><span class="dt-t"><b>🔑 מפתחות ג׳מיני</b><small>${gkStatus()}</small></span></button></div>
     <div class="am-box"><h4>שאלות</h4>${EXB('הפס = אחוז התשובות הנכונות. הזמן = ממוצע לשאלה מול היעד במבחן.')}${types.filter(x=>x.n).map(x=>`<div class="am-stat"><span>${AMTI[x.t]} ${AMTN[x.t]}</span><span class="am-mini"><i style="width:${x.ok/x.n*100}%"></i></span><b>${Math.round(x.ok/x.n*100)}%</b><small>${x.n} ניסיונות · ${Math.round(x.ms/1e3)} שנ׳ (יעד ${AMTARGET[x.t]})</small></div>`).join('')||'<p class="hint" style="margin:0">עוד לא פתרת שאלות.</p>'}</div>
     <div class="am-box"><h4>מילים לפי חזרה</h4><div class="am-bars">${st.map((n,i)=>`<div><span style="height:${Math.max(4,n/Math.max(1,...st)*80)}px" class="${i===7?'ok':''}"></span><b>${n}</b><small>${stN[i]}</small></div>`).join('')}</div></div>
     <div class="am-box"><h4>חזרות בשבוע הקרוב</h4>${EXB('כמה מילים יחכו לחזרה פעילה בכל יום. מעט היום = אפשר ללמוד יותר מילים חדשות.')}<div class="am-bars">${fc.map((n,d)=>`<div><span style="height:${Math.max(4,n/mx*80)}px"></span><b>${n}</b><small>${d?['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(now+d*DAY).getDay()]:'היום'}</small></div>`).join('')}</div></div>
     ${top.length?`<div class="am-box why"><h4>למה אני טועה</h4>${top.map(([k,n])=>`<p>${(WHY.find(w=>w[0]===k)||[,k])[1]} – ${n}</p>`).join('')}<p class="hint" style="margin:0">💡 ${amAdvice(top[0][0])}</p></div>`:''}
     ${AMS.ex&&Object.keys(AMS.ex).length?`<div class="am-box"><h4>סימולציות</h4>${Object.entries(AMS.ex).map(([k,r])=>`<p>${k[0]==='b'?'ניהול זמנים פרק '+k.slice(1):'סימולציה '+k}: <b>${r.ok}/22</b> · ${Math.round(r.ms/6e4)} דק׳</p>`).join('')}</div>`:''}
-  </div>`;const sa=$('schAuto');if(sa)sa.onclick=()=>{AMS.na=1;amSave();draw()};app.querySelectorAll('.am-card2[data-go],.dtile[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='amwm')S.wf=b.dataset.wf0||(S.wf==='rev'?'due':S.wf);go({screen:b.dataset.go})});amBindNav()}
+  </div>`;const sa=$('schAuto');if(sa)sa.onclick=()=>{AMS.na=1;amSave();draw()};const go2=$('gkOpen');if(go2)go2.onclick=gkSheet;app.querySelectorAll('.am-card2[data-go],.dtile[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='amwm')S.wf=b.dataset.wf0||(S.wf==='rev'?'due':S.wf);go({screen:b.dataset.go})});amBindNav()}
 /* ---------- 🧬 prefixes & suffixes: their own page – the method, the tables and active practice ----------
    Each affix has a streak in AMS.wpa['pre:i'|'suf:i'] = {s, n, ok, t}; 3 right in a row = mastered. Unmastered ones come first (weakest first),
    a mastered one sometimes comes back. Two kinds of question, mixed: "what does the prefix/suffix mean?" and "what does this word mean?" (the affix marked). */

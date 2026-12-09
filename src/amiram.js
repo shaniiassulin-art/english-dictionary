@@ -343,7 +343,21 @@ function blankOut(s,e){if(!s)return '';const st=e.toLowerCase().slice(0,Math.max
 
 /* ---------- Gemini helpers ---------- */
 function aiNeedKey(){return GKEY()?'':'<p class="hint">כדי לקבל הסבר חכם צריך להפעיל את הבדיקה החכמה (מפתח ג׳מיני) בעמוד המשפטים.</p>'}
-function aiWhyText(why){return {quota:'נגמרה המכסה החינמית של ג׳מיני להיום – אפשר לנסות שוב מחר.',busy:'ג׳מיני עמוס כרגע – נסי שוב עוד רגע.',timeout:'ג׳מיני לא ענה בזמן – נסי שוב.',key:'מפתח ג׳מיני לא תקין.',mixed:'התשובה הגיעה משובשת – נסי שוב.'}[why]||('לא הצלחתי לקבל תשובה ('+(why||'שגיאה')+').')}
+const gkResetTxt=()=>new Date(ptReset()).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+function aiWhyText(why){return {quota:'נגמרה המכסה היומית של ג׳מיני במפתח שלך (מתחדשת ב־'+gkResetTxt()+'). אפשר להוסיף מפתח נוסף בעמוד "התקדמות" ← 🔑 מפתחות ג׳מיני.',rate:'יותר מדי בקשות לג׳מיני בדקה האחרונה – נסי שוב בעוד דקה.',busy:'ג׳מיני עמוס כרגע – נסי שוב עוד רגע.',timeout:'ג׳מיני לא ענה בזמן – נסי שוב.',key:'מפתח ג׳מיני לא תקין.',mixed:'התשובה הגיעה משובשת – נסי שוב.'}[why]||('לא הצלחתי לקבל תשובה ('+(why||'שגיאה')+').')}
+/* 🔑 Gemini keys (Dec 9): status + a sheet to add / replace keys – several keys from different Google projects, used in turn */
+function gkStatus(){const K=gkList(),t=Date.now(),dead=Object.keys(GQD).filter(x=>GQD[x]>t);if(!K.length)return 'אין מפתח';
+  const full=K.filter(k=>dead.filter(x=>x.startsWith(gkId(k)+'|')).length>=4).length;return K.length+(K.length>1?' מפתחות':' מפתח')+(full?' · '+full+' הגיעו למכסה היום':' · פעיל')}
+function gkSheet(){const K=gkList(),t=Date.now();
+  amSheet('🔑 מפתחות ג׳מיני',`<p>ג׳מיני (הבדיקות, המשפטים וההסברים) עובד עם מפתח חינמי של גוגל. <b>המכסה היומית היא לכל פרויקט בגוגל</b> – אם האפליקציה האחרת שלך משתמשת במפתח מאותו פרויקט, הן חולקות את אותה מכסה.</p>
+  <p><b>מה לעשות:</b> להיכנס ל־<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ← Create API key ← לבחור <b>Create API key in new project</b> (פרויקט חדש, לא של האפליקציה האחרת) ← להעתיק ולהדביק כאן. אפשר כמה מפתחות מכמה פרויקטים – כשאחד מגיע למכסה עוברים לבא.</p>
+  ${K.map((k,i)=>{const d=Object.keys(GQD).filter(x=>x.startsWith(gkId(k)+'|')&&GQD[x]>t).length;return `<p>מפתח ${i+1} (…${esc(gkId(k))}): ${d?d+' מודלים הגיעו למכסה היום (מתחדש ב־'+gkResetTxt()+')':'✓ פעיל'}</p>`}).join('')}
+  <input class="inp" id="gkNew" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="מפתח נוסף (מתחיל ב־AIza)">
+  <div class="row2"><button class="btn" id="gkAdd">➕ להוסיף מפתח</button>${K.length>1?'<button class="btn secondary" id="gkDrop">להשאיר רק את הראשון</button>':''}</div>
+  <p class="hint">המפתחות נשמרים בחשבון שלך ועוברים לכל המכשירים.</p>`);
+  const ad=$('gkAdd');if(ad)ad.onclick=()=>{const v=($('gkNew').value||'').trim();if(!/^[A-Za-z0-9_\-.]{20,}$/.test(v)){amToast('המפתח לא נראה תקין – צריך להעתיק אותו בשלמותו');return}
+    if(K.includes(v)){amToast('המפתח הזה כבר קיים');return}setGKey([...K,v].join(','));GQLAST=0;amToast('✓ המפתח נוסף');const sh=$('amSheet');if(sh)sh.remove();if(S.screen==='amp')draw()};
+  const dr=$('gkDrop');if(dr)dr.onclick=()=>{setGKey(K[0]);amToast('נשאר מפתח אחד');const sh=$('amSheet');if(sh)sh.remove();if(S.screen==='amp')draw()}}
 const AIP={};
 async function aiCached(key,prompt,temp,max,xo){if(!AMAIOK&&!AMAI[key])await AMAIR;if(AMAI[key]&&!AMAI[key].err)return AMAI[key];if(AIP[key])return AIP[key];
   AIP[key]=(async()=>{const r=await aiRun('','',null,{prompt,temp:temp??.3,max,...(xo||{})});delete AIP[key];
@@ -454,7 +468,7 @@ JSON: {"results":[{"also_fit":["..."]}, … one per question, in order]}`;
 /* Dec 7 (her request – "find another way"): everything is made in the background as soon as the app opens on the hub, long before she gets there:
    today's review sentences (one batch for all due words), the new-words step's translation sentences, and the explanation + word hints of every question of today's question steps */
 let WARMT=0;
-function amWarmUp(){if(!GKEY()||!AMD||Date.now()-WARMT<8*60e3)return;WARMT=Date.now();setTimeout(()=>{try{amWarmRun()}catch(e){}},1200)}
+function amWarmUp(){if(!GKEY()||!AMD||Date.now()-WARMT<30*60e3)return;WARMT=Date.now();setTimeout(()=>{try{amWarmRun()}catch(e){}},1200)}
 async function amWarmRun(){const real=WS,busy=real&&S.screen==='amwl';
   const fake=(o,keys,fn)=>{if(busy)return;const Q=[];WS=Object.assign({t0:-1,i:-1,list:keys,res:null,re:[],opts:{},hint:0},o);BQ=Q;try{keys.forEach(k=>{const w=AMS.w[k];if(w)try{fn(w)}catch(e){}})}finally{BQ=null;WS=real}return Q};
   const Qs=[];
@@ -2398,13 +2412,14 @@ function amProgress(){if(!AMD)return amLoading();
     ${schHtml()}
     <div class="dgrid g2"><button class="dtile" data-go="amwm"><span class="dt-t"><b>📒 המילים שלי</b><small>${Object.values(AMS.w).filter(w=>w.st>=1&&w.st<WMAST).length} בלמידה · ${Object.values(AMS.w).filter(w=>w.st>=WMAST).length} נלמדו</small></span></button>
     <button class="dtile" data-go="amwm" data-wf0="rev"><span class="dt-t"><b>🔁 המילים בחזרות</b><small>${Object.values(AMS.w).filter(wInRev).length} מילים · לפי חזרה</small></span></button>
-    <button class="dtile" data-go="amgap"><span class="dt-t"><b>⏳ השלמת המסע</b><small>פערים, יום אחרי יום</small></span></button></div>
+    <button class="dtile" data-go="amgap"><span class="dt-t"><b>⏳ השלמת המסע</b><small>פערים, יום אחרי יום</small></span></button>
+    <button class="dtile" id="gkOpen"><span class="dt-t"><b>🔑 מפתחות ג׳מיני</b><small>${gkStatus()}</small></span></button></div>
     <div class="am-box"><h4>שאלות</h4>${EXB('הפס = אחוז התשובות הנכונות. הזמן = ממוצע לשאלה מול היעד במבחן.')}${types.filter(x=>x.n).map(x=>`<div class="am-stat"><span>${AMTI[x.t]} ${AMTN[x.t]}</span><span class="am-mini"><i style="width:${x.ok/x.n*100}%"></i></span><b>${Math.round(x.ok/x.n*100)}%</b><small>${x.n} ניסיונות · ${Math.round(x.ms/1e3)} שנ׳ (יעד ${AMTARGET[x.t]})</small></div>`).join('')||'<p class="hint" style="margin:0">עוד לא פתרת שאלות.</p>'}</div>
     <div class="am-box"><h4>מילים לפי חזרה</h4><div class="am-bars">${st.map((n,i)=>`<div><span style="height:${Math.max(4,n/Math.max(1,...st)*80)}px" class="${i===7?'ok':''}"></span><b>${n}</b><small>${stN[i]}</small></div>`).join('')}</div></div>
     <div class="am-box"><h4>חזרות בשבוע הקרוב</h4>${EXB('כמה מילים יחכו לחזרה פעילה בכל יום. מעט היום = אפשר ללמוד יותר מילים חדשות.')}<div class="am-bars">${fc.map((n,d)=>`<div><span style="height:${Math.max(4,n/mx*80)}px"></span><b>${n}</b><small>${d?['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(now+d*DAY).getDay()]:'היום'}</small></div>`).join('')}</div></div>
     ${top.length?`<div class="am-box why"><h4>למה אני טועה</h4>${top.map(([k,n])=>`<p>${(WHY.find(w=>w[0]===k)||[,k])[1]} – ${n}</p>`).join('')}<p class="hint" style="margin:0">💡 ${amAdvice(top[0][0])}</p></div>`:''}
     ${AMS.ex&&Object.keys(AMS.ex).length?`<div class="am-box"><h4>סימולציות</h4>${Object.entries(AMS.ex).map(([k,r])=>`<p>${k[0]==='b'?'ניהול זמנים פרק '+k.slice(1):'סימולציה '+k}: <b>${r.ok}/22</b> · ${Math.round(r.ms/6e4)} דק׳</p>`).join('')}</div>`:''}
-  </div>`;const sa=$('schAuto');if(sa)sa.onclick=()=>{AMS.na=1;amSave();draw()};app.querySelectorAll('.am-card2[data-go],.dtile[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='amwm')S.wf=b.dataset.wf0||(S.wf==='rev'?'due':S.wf);go({screen:b.dataset.go})});amBindNav()}
+  </div>`;const sa=$('schAuto');if(sa)sa.onclick=()=>{AMS.na=1;amSave();draw()};const go2=$('gkOpen');if(go2)go2.onclick=gkSheet;app.querySelectorAll('.am-card2[data-go],.dtile[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='amwm')S.wf=b.dataset.wf0||(S.wf==='rev'?'due':S.wf);go({screen:b.dataset.go})});amBindNav()}
 /* ---------- 🧬 prefixes & suffixes: their own page – the method, the tables and active practice ----------
    Each affix has a streak in AMS.wpa['pre:i'|'suf:i'] = {s, n, ok, t}; 3 right in a row = mastered. Unmastered ones come first (weakest first),
    a mastered one sometimes comes back. Two kinds of question, mixed: "what does the prefix/suffix mean?" and "what does this word mean?" (the affix marked). */
