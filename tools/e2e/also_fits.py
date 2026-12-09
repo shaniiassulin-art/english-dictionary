@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 F=[True]
 def gem(r):
   d=r.request.post_data or ''
-  if 'a student chose' in d:j={"fits":F[0]}
+  if 'a student chose' in d:j={"fits":F[0],"why":"זה לא נשמע טבעי במשפט הזה"}
   elif 'You do NOT know' in d:j={"fit":[]}
   else:j={}
   r.fulfill(status=200,content_type='application/json',body=json.dumps({"candidates":[{"content":{"parts":[{"text":json.dumps(j)}]}}]}))
@@ -26,4 +26,5 @@ with sync_playwright() as p:
   F[0]=False;wrong=pg.evaluate(f"[...document.querySelectorAll('[data-wmc]')].map(x=>x.dataset.wmc).find(v=>v!==AMS.w['{k}'].e)")
   pg.locator(f'[data-wmc="{wrong}"]').click(force=True);pg.wait_for_timeout(1500)
   r=pg.evaluate("[!!WS.res,WS.res&&WS.res.ok,WS.qbad||0]");print(r);assert r==[True,False,1]
+  t=pg.inner_text('#app');assert 'בדקתי:' in t and 'לא מתאימה למשפט' in t and 'לא נשמע טבעי' in t,t[-400:]
   assert not e,e;print('OK')
