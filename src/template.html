@@ -1189,7 +1189,7 @@ function gemAudio(text,v=heGem,en=false){const k=v+'|'+(en?'en|':'')+text;if(!v|
     return null}finally{GTTS.busy--;gemStatus()}})();
   GEMP.set(k,p);p.finally(()=>GEMP.delete(k));return p}
 /* resolves false when there is no Gemini clip (the caller then uses the phone's voice) */
-async function gemSay(text,rate,v=heGem,en=false){if(MUTED())return true;const b=await Promise.race([gemAudio(text,v,en),wait(9000).then(()=>null)]);if(!b)return false;
+async function gemSay(text,rate,v=heGem,en=false,mx=9000){if(MUTED())return true;const b=await Promise.race([gemAudio(text,v,en),wait(mx).then(()=>null)]);if(!b)return false;
   const h=fnv(text);PRE.set('g'+h,URL.createObjectURL(b));return(await playFile('g',text,Math.max(.7,Math.min(1.3,(rate||.95)/.95))))!==false}
 function gemStatus(){const el=document.getElementById('gemSt');if(el)el.textContent=heGem||enGem?(GTTS.busy?'⏳ מכין את הקול של ג׳מיני…':GTTS.err):''}
 /* the key is saved on this device and in the account, so every device has it */
@@ -1532,9 +1532,9 @@ async function say(text,lang,rate){if(!text||MUTED())return;AUDT=Date.now();
   /* give the phone time to switch from the microphone back to the speaker, or the start of the speech is cut */
   const gap=200-(Date.now()-(V.micOff||0));if(gap>0)await wait(gap);playbackSession();if(V.on)keepAlive(true);await waitQuiet();
   /* English word or sentence: recorded file (audible even on silent); Hebrew and missing files: device voice */
-  if(lang==='en-US'&&enGem&&GKEY()&&S.screen==='car'&&await gemSay(text,rate,enGem,true))return;
+  if(lang==='en-US'&&enGem&&GKEY()&&S.screen==='car'&&await gemSay(text,rate,enGem,true,CARGW))return;
   if(lang==='en-US'&&(await playFile(WORDSET.has(text)?'w':'s',text))!==false)return;
-  if(lang==='he-IL'&&gemOn()&&S.screen==='car'&&await gemSay(text,rate))return;
+  if(lang==='he-IL'&&gemOn()&&S.screen==='car'&&await gemSay(text,rate,heGem,false,CARGW))return;
   if(!TTS)return;
   if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}
   return new Promise(res=>sayNow(text,lang,res,false,rate))}
@@ -1720,6 +1720,9 @@ let C=null;
 
 /* ---------- מצב רכב: plays every word in a row – word, example sentence, Hebrew meaning, memory tip – and goes on by itself ---------- */
 let CAR=null;const CARWAIT=4000;
+/* Dec 9 (her report: the meaning was always read late): in car mode a Gemini clip that isn't ready yet is not waited for (it used to wait up to 9 s) –
+   the phone's voice reads at once and the clip keeps being made for next time; the clips of the next 3 words are made ahead */
+const CARGW=500;
 /* reading speed of the Hebrew in מצב רכב (saved): tips are read a little slower than the meaning */
 const CRATES=[['איטית',.8],['רגילה',.95],['מהירה',1.1]];let CRATE=+(LS.get('dictCarRate')||.8);
 function saveCar(){if(!CAR)return;const k='C'+CAR.key;if((CAR.cur??CAR.i)>=CAR.deck.length){(SDEL[k]=Date.now(),delete SESS[k])}else SESS[k]={kind:'car',t:Date.now(),ids:ids(CAR.deck),i:CAR.cur??CAR.i,name:CAR.name,from:CAR.from,l:S.l,g:S.g};saveSess()}
@@ -1728,7 +1731,7 @@ function speakTip(t){return String(t||'').replace(/^[^–]*[A-Za-z][^–]*–\s*
   .replace(/[A-Za-z][A-Za-z'’ \-]*[A-Za-z]|[A-Za-z]/g,' ').replace(/[→⇒➡←⬅]/g,', ').replace(/\s*=\s*/g,', כלומר ').replace(/\+/g,' ו').replace(/['"״׳]/g,'').replace(/\s*\/\s*/g,', ').replace(/\s+/g,' ').replace(/(,\s*)+/g,', ').trim()}
 const carMean=w=>w.h.join(', ').replace(/ \/ /g,', ');
 /* the Gemini clips of this word and the next are made while the English plays */
-function gemPre(i){if(!GKEY())return;[i,i+1].forEach(k=>{const w=CAR.deck[k];if(!w)return;const x=EXTRA[w.xid||w.id]||{},t=speakTip(x.tip);
+function gemPre(i){if(!GKEY())return;[i,i+1,i+2,i+3].forEach(k=>{const w=CAR.deck[k];if(!w)return;const x=EXTRA[w.xid||w.id]||{},t=speakTip(x.tip);
   (enGem?gemAudio(w.e,enGem,true).then(()=>w.s&&gemAudio(w.s,enGem,true)):Promise.resolve()).then(()=>heGem&&gemAudio(carMean(w)))})}
 function startCar(list,name,from,key,at){if(!list.length)return;
   CAR={key,deck:list,i:Math.min(at||0,list.length-1),name,from,play:true,tok:0,step:'',rev:false};CAR.cur=CAR.i;saveCar();S.active=key;go({screen:'car'});carPlay(true)}
