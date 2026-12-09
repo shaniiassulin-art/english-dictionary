@@ -1861,8 +1861,12 @@ function carScreen(){const n=CAR.deck.length;
 /* ---------- תרגום: translate a word or a few words (Google Translate, then MyMemory, then Gemini) ---------- */
 let TR={q:LS.get('dictTrQ')||'',res:null,busy:false,seq:0};
 const isHe=t=>/[֐-׿]/.test(t);
+/* Dec 9 (her screenshots: mural / swam – no translation): when Google's usual address doesn't answer on her phone, its second address
+   (clients5 … dict-chrome-ex, answers [[text,lang]] or [text]) is asked before giving up */
+async function trGoogle2(q,sl,tl){const r=await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(q));if(!r.ok)throw r.status;
+  const d=await r.json();const x=Array.isArray(d)?d[0]:d&&d.sentences?d.sentences.map(z=>z.trans).join(''):'';const main=String(Array.isArray(x)?x[0]:x||'').trim();if(!main)throw 'empty';return {main,alts:[],src:'Google Translate'}}
 async function trGoogle(q,sl,tl){const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&dt=t&dt=bd&q='+encodeURIComponent(q);
-  const r=await fetch(u);if(!r.ok)throw r.status;const d=await r.json();
+  let r;try{r=await fetch(u);if(!r.ok)throw r.status}catch(e){return trGoogle2(q,sl,tl)}const d=await r.json();
   const main=(d[0]||[]).map(x=>x&&x[0]||'').join('').trim();
   const alts=(d[1]||[]).map(p=>({pos:p[0],w:(p[1]||[]).slice(0,6)})).filter(p=>p.w.length);
   if(!main)throw 'empty';return {main,alts,src:'Google Translate'}}
