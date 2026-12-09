@@ -356,8 +356,8 @@ function gkSheet(){const K=gkList(),t=Date.now();
   <div class="row2"><button class="btn" id="gkAdd">➕ להוסיף מפתח</button>${K.length>1?'<button class="btn secondary" id="gkDrop">להשאיר רק את הראשון</button>':''}</div>
   <p class="hint">המפתחות נשמרים בחשבון שלך ועוברים לכל המכשירים.</p>`);
   const ad=$('gkAdd');if(ad)ad.onclick=()=>{const v=($('gkNew').value||'').trim();if(!/^[A-Za-z0-9_\-.]{20,}$/.test(v)){amToast('המפתח לא נראה תקין – צריך להעתיק אותו בשלמותו');return}
-    if(K.includes(v)){amToast('המפתח הזה כבר קיים');return}setGKey([...K,v].join(','));GQLAST=0;amToast('✓ המפתח נוסף');const sh=$('amSheet');if(sh)sh.remove();if(S.screen==='amp')draw()};
-  const dr=$('gkDrop');if(dr)dr.onclick=()=>{setGKey(K[0]);amToast('נשאר מפתח אחד');const sh=$('amSheet');if(sh)sh.remove();if(S.screen==='amp')draw()}}
+    if(K.includes(v)){amToast('המפתח הזה כבר קיים');return}setGKey([...gkOwn(),v].join(','));GQLAST=0;amToast('✓ המפתח נוסף');const sh=$('amSheet');if(sh)sh.remove();if(S.screen==='amp')draw()};
+  const dr=$('gkDrop');if(dr)dr.onclick=()=>{setGKey(gkOwn()[0]||'');amToast('נשאר מפתח אחד');const sh=$('amSheet');if(sh)sh.remove();if(S.screen==='amp')draw()}}
 const AIP={};
 async function aiCached(key,prompt,temp,max,xo){if(!AMAIOK&&!AMAI[key])await AMAIR;if(AMAI[key]&&!AMAI[key].err)return AMAI[key];if(AIP[key])return AIP[key];
   AIP[key]=(async()=>{const r=await aiRun('','',null,{prompt,temp:temp??.3,max,...(xo||{})});delete AIP[key];
