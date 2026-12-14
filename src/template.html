@@ -766,7 +766,8 @@ function ttsEn(t,rate){if(!TTS||MUTED())return;try{if(speechSynthesis.speaking||
   const u=new SpeechSynthesisUtterance(cleanEn(t));u.lang='en-US';u.volume=1;if(voice)u.voice=voice;u.rate=rate||.85;speechSynthesis.speak(u)}catch(e){}}
 /* word (or example sentence) button: recorded file first, device voice only if the file can't play */
 function speak(t,rate){if(!t)return;unlockAudio();try{if(TTS&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}
-  playFile(WORDSET.has(t)?'w':'s',t).then(ok=>{if(ok===false)ttsEn(t,rate)})}
+  /* Dec 14 (her request – a tap must sound also with the phone on silent): no recording → the online voice in the <audio> element (heard on silent), only then the phone's voice */
+  playFile(WORDSET.has(t)?'w':'s',t).then(ok=>{if(ok===false)playUrl(enUrl(t)).then(o=>{if(o===false)ttsEn(t,rate)})})}
 function highlight(s,e){const toks=e.toLowerCase().match(/[a-z]+/g)||[];let out=esc(s);
   toks.filter(t=>t.length>1&&!['st','nd','rd','th','of','the','to','in','on','a'].includes(t)).forEach(t=>{const stem=t.length>4?t.slice(0,t.length-2):t;
     out=out.replace(new RegExp('\\b('+stem.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[a-z]*)','i'),'<mark>$1</mark>')});return out}
@@ -1926,7 +1927,7 @@ function trPaint(){const b=$('trRes');if(!b)return;const r=TR.res;let h='';
     h+=`<p class="chk-en">${esc(r.src)}</p>`}
   const dw=trDict(TR.q);if(dw.length)h+=`<div class="tr-dict"><p class="lbl">📘 במילון שלך</p><ul>${dw.map(w=>`<li><bdi class="tr-e">${esc(w.e)}</bdi> – ${esc(w.h.join(' / '))} <span class="d">· רמה ${w.l===PL?'שיעור פרטי':w.l}</span></li>`).join('')}</ul></div>`;
   b.innerHTML=h;
-  const so=$('trSayOut');if(so)so.onclick=()=>{unlockAudio();const t=(r.he?r.main:r.q).trim();if(WORDSET.has(t))speak(t);else ttsEn(t,.85)};
+  const so=$('trSayOut');if(so)so.onclick=()=>{unlockAudio();const t=(r.he?r.main:r.q).trim();if(WORDSET.has(t))speak(t);else playUrl(enUrl(t)).then(o=>{if(o===false)ttsEn(t,.85)})};
   const cp=$('trCopy');if(cp)cp.onclick=()=>copyText(r.main,cp)}
 function trScreen(){
   app.innerHTML=`<div class="screen">
