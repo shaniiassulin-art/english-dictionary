@@ -326,7 +326,7 @@ mark{background:none;color:var(--accent);font-weight:700;text-decoration:underli
 .qz .mic svg{width:18px;height:18px}
 .qz .mic.on{background:var(--bad-soft);color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
 .autob.sm{width:40px;padding:0;justify-content:center}.autob.sm span{display:none}.autob.sm.mute{font-size:1rem}
-.snd-pick{display:flex;flex-direction:column;gap:8px}.snd-o{display:flex;align-items:center;gap:12px;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.snd-o.on{border-color:var(--accent);background:var(--accent-soft)}.snd-o .i{font-size:1.4rem}.snd-o b{display:block}.snd-o small{color:var(--muted);font-size:.8rem}.snd-o .v{margin-inline-start:auto;color:var(--accent);font-weight:800}
+.snd-test{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.snd-test small{color:var(--muted)}.snd-pick{display:flex;flex-direction:column;gap:8px}.snd-o{display:flex;align-items:center;gap:12px;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.snd-o.on{border-color:var(--accent);background:var(--accent-soft)}.snd-o .i{font-size:1.4rem}.snd-o b{display:block}.snd-o small{color:var(--muted);font-size:.8rem}.snd-o .v{margin-inline-start:auto;color:var(--accent);font-weight:800}
 .autob{flex:none;height:40px;border-radius:20px;border:0;background:var(--surface);color:var(--accent);display:inline-flex;align-items:center;gap:4px;padding:0 10px;font-weight:700;font-size:.8rem;cursor:pointer}
 .autob svg{width:16px;height:16px}.autob.on{background:var(--accent);color:var(--bg)}
 .vbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));font-size:.95rem}
@@ -1683,8 +1683,20 @@ const AUTOBTN=()=>`<button class="autob${SNDM==='auto'?' on':''}${SNDM==='mute'?
 /* the sound button opens a small sheet with the three modes (her question "where is the quiet mode?") */
 function sndSet(m){SNDM=m;AUTO=m==='auto';LS.set('dictSnd',m);if(m==='mute'){try{stopAudio()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}}
 function sndPick(after){const O=[['auto','🔊','מצב רץ','כל שמע מושמע מעצמו: המילה, המשפט והשאלה'],['off','🔈','רגיל','שמע רק כשלוחצים על רמקול או על מילה'],['mute','🔇','שקט','שום דבר לא נשמע מעצמו – רק כשלוחצים על רמקול']];
-  amSheet('מצב שמע',`<div class="snd-pick">${O.map(([k,i,n,d])=>`<button class="snd-o${SNDM===k?' on':''}" data-snd="${k}"><span class="i">${i}</span><span><b>${n}</b><small>${d}</small></span>${SNDM===k?'<span class="v">✓</span>':''}</button>`).join('')}</div>`);
+  amSheet('מצב שמע',`<div class="snd-pick">${O.map(([k,i,n,d])=>`<button class="snd-o${SNDM===k?' on':''}" data-snd="${k}"><span class="i">${i}</span><span><b>${n}</b><small>${d}</small></span>${SNDM===k?'<span class="v">✓</span>':''}</button>`).join('')}</div>
+  <div class="snd-test"><b>🔧 בדיקת השמעה</b><small>לחצי על כל כפתור – תופיע תוצאה ליד הכפתור</small>
+  ${[['rec','🎙','הקלטה של מילה'],['net','🌐','קול מהרשת'],['dev','📱','קול המכשיר']].map(([k,i,n])=>`<button class="btn secondary" data-sndt="${k}">${i} ${n}</button><div class="hint" id="sndR_${k}"></div>`).join('')}
+  <div class="hint">מצב: ${esc(SNDM)} · מקור הקלטות ${AU.base} · ${navigator.userAgent.match(/(iPhone|iPad|Android|Mac)[^;)]*/)?.[0]||''}</div></div>`);
+  document.querySelectorAll('[data-sndt]').forEach(b=>b.onclick=()=>sndTest(b.dataset.sndt));
   document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{sndSet(b.dataset.snd);const d=document.getElementById('amSheet');if(d)d.remove();after&&after()})}
+/* Dec 14 (her report "speech doesn't work anywhere"): a test per sound path, each inside its own tap, with the exact result */
+function sndTest(k){const out=document.getElementById('sndR_'+k);const say=t=>{if(out)out.textContent=t};say('⏳ בודקת…');const t0=Date.now();
+  if(k==='dev'){if(!TTS){say('✗ אין במכשיר קול מובנה');return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('hello, this is a test');u.lang='en-US';let st=0;u.onstart=()=>{st=1;say('✓ התחיל להשמיע (אם לא שמעת – עוצמת הקול / מתג השקט בצד הטלפון)')};u.onerror=e=>say('✗ שגיאה: '+(e.error||'?'));speechSynthesis.speak(u);setTimeout(()=>{if(!st)say('✗ לא התחיל להשמיע אחרי 4 שנ׳ · קולות במכשיר: '+speechSynthesis.getVoices().length)},4000)}catch(e){say('✗ '+e.message)}return}
+  stopAudio();const a=audioEl();let done=0;const fin=t=>{if(done)return;done=1;a.onplaying=a.onerror=null;say(t)};
+  a.onplaying=()=>fin('✓ מושמע ('+(Date.now()-t0)+' מ״ש) – אם לא שמעת, זו עוצמת הקול של הטלפון');
+  a.onerror=()=>fin('✗ הקובץ לא נטען (שגיאה '+((a.error&&a.error.code)||'?')+')');
+  a.src=k==='rec'?AUD_BASES[AU.base]+'w/'+fnv('house')+'.mp3':enUrl('hello, this is a test');try{a.playbackRate=1}catch(e){}
+  const p=a.play();p&&p.catch(e=>fin('✗ הדפדפן חסם: '+(e&&e.name||'?')));setTimeout(()=>fin('✗ לא התחיל אחרי 8 שנ׳'),8000)}
 /* every screen gets the sound button (her request): screens that don't draw one get a small icon-only one next to their refresh button */
 function sndInject(){if(S.screen==='car'||$('autoBtn'))return;const r=document.querySelector('#app [data-reload]');if(!r||!r.parentNode)return;
   const t=document.createElement('span');t.innerHTML=AUTOBTN().replace('class="autob','class="autob sm');const b=t.firstElementChild;r.parentNode.insertBefore(b,r);b.onclick=()=>sndPick(()=>draw())}
