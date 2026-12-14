@@ -32,3 +32,12 @@ with sync_playwright() as p:
     pg.click('[data-rpl]');pg.wait_for_timeout(400);assert 'חזרה 3' in pg.inner_text('#amSheet');pg.screenshot(path='/tmp/claude-0/rpl2.png')
   else:print('no rpl link on page');pg.screenshot(path='/tmp/claude-0/rpl2.png')
   assert not e,e;print('OK')
+# Dec 14 (her data): a word made after the path switch and marked ✓ in the sorting had no pv and was mapped back from learned (5) to review 4
+with sync_playwright() as p:
+  b=p.chromium.launch();pg=b.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)))
+  pg.route('**/firestore.googleapis.com/**',lambda r:r.abort());pg.route('**/generativelanguage.googleapis.com/**',lambda r:r.abort())
+  pg.goto('http://localhost:8765/');pg.wait_for_timeout(1500);pg.evaluate("amLoad()");pg.wait_for_timeout(1500)
+  r=pg.evaluate("""(()=>{const c=DW[20],k='c:'+c.id;AMS.w={};AMS.w[k]={k,e:c.e,h:c.h[0],st:0,due:0,add:Date.now(),log:[],t:Date.now()};wLog(AMS.w[k],'known',1,0);wMaster(AMS.w[k]);delete AMS.w[k].pv;amFixW();const a=AMS.w[k].st;
+    /* and a word already pushed back (her 7 words) is put back as learned */const c2=DW[21],k2='c:'+c2.id;AMS.w[k2]={k:k2,e:c2.e,h:c2.h[0],st:4,pv:2,lr:null,due:0,log:[[Date.now()-5*864e5,'known',1,0],[Date.now()-1e5,'mc',0,0]],t:1};amFixW();return [a,AMS.w[k2].st]})()""")
+  print(r);assert r==[5,5],r
+  assert not e,e;print('OK 2')

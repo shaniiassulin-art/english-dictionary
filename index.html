@@ -2273,10 +2273,13 @@ function amMerge(a,b){a=a||{};b=b||{};const o={a:{},w:{},n:(b.t||0)>(a.t||0)?b.n
   return o}
 /* stored words keep their review number in the path they were made in (w.pv: none/1 = full path of 6 reviews, 2 = without the translation reviews);
    mapped once when the path changes (no w.t bump – automatic) */
-function amPathVer(w){const want=WTROFF?2:1,have=w.pv===2?2:1;if(have===want){if(WTROFF&&w.pv!==2)w.pv=2;return}const st=w.st||0;
+function amPathVer(w){const want=WTROFF?2:1;
+  /* Dec 14 (her "publish" at review 4): a word created after the switch and marked ✓ ("known", st = learned) before its first reload had no pv and was mapped like the old 6-review path (learned 5 → review 4). Words that started after the switch are on the short path. */
+  if(w.pv==null&&WTROFF){const L=w.log||[],t0=Math.min(w.add||Infinity,...L.map(r=>r[0]));if(t0>=Date.parse('2026-11-28T00:00:00+02:00')||!L.length&&!(w.st>=4)){w.pv=2;return}}
+  const have=w.pv===2?2:1;if(have===want){if(WTROFF&&w.pv!==2)w.pv=2;return}const st=w.st||0;
   if(want===2){const M={4:4,5:4,6:5,7:5};if(M[st]!=null){if(M[st]!==st||st===4)delete w.rv;w.st=M[st];if(w.st>=WMAST)w.due=0}w.pv=2}
   else{const M={4:5,5:7};if(M[st]!=null){w.st=M[st];delete w.rv;if(w.st>=7)w.due=0}w.pv=1}}
-function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const w=A[k];if(!w||typeof w!=='object'||typeof w.e!=='string'||!w.e){delete A[k];continue}if(!w.k)w.k=k;amPathVer(w);if(w.e2hBad&&typeof w.e2hBad!=='number')delete w.e2hBad;if(w.e2hBad===1)delete w.e2hBad;/* a stored Gemini sentence with another meaning of the word (made before senseOk) is dropped – a new one is made (no t bump) */try{if(typeof senseOk==='function'&&DIX){if(w.trc&&w.trc.he&&w.trc.src==='ai'&&!senseOk(w,w.trc.he))delete w.trc;if(w.rv&&w.rv.he&&w.rv.src==='ai'&&!senseOk(w,w.rv.he))delete w.rv}}catch(e){}
+function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const w=A[k];if(!w||typeof w!=='object'||typeof w.e!=='string'||!w.e){delete A[k];continue}if(!w.k)w.k=k;amPathVer(w);if(w.st>=1&&w.st<WMAST&&typeof wReplay==='function'){const R=wReplay(w);if(R.known){w.st=WMAST;w.due=0;delete w.rv;delete w.rvh;w.t=amNow()}}if(w.e2hBad&&typeof w.e2hBad!=='number')delete w.e2hBad;if(w.e2hBad===1)delete w.e2hBad;/* a stored Gemini sentence with another meaning of the word (made before senseOk) is dropped – a new one is made (no t bump) */try{if(typeof senseOk==='function'&&DIX){if(w.trc&&w.trc.he&&w.trc.src==='ai'&&!senseOk(w,w.trc.he))delete w.trc;if(w.rv&&w.rv.he&&w.rv.src==='ai'&&!senseOk(w,w.rv.he))delete w.rv}}catch(e){}
   /* Hebrew sentences blanked straight from a book translation (Nov 16 version) could blank the wrong word – dropped, made again */
   if(w.rvh&&!w.rvh.g&&w.rvh.src!=='ai')delete w.rvh;if(typeof w.st!=='number')w.st=0;
   /* a card's word (c:<id>) learns that card's single meaning – older entries could hold all the meanings joined */
@@ -2459,15 +2462,15 @@ function wLog(w,task,res,hint,s0){const r=[amNow(),task,res,hint||0];if(s0!=null
 /* Dec 14 (her question "this word didn't pass 4 reviews"): the word's reviews worked out again from its log – every graded answer, from which review to which.
    Entries since Dec 14 carry the review they were answered at (5th field); older ones are replayed by the rules of their time:
    wrong = two back before Nov 23 then one back, the 6-review numbering before Nov 27 (mapped like amPathVer), the ungraded translation warm-up before Nov 6. */
-const RPT23=Date.parse('2026-11-23T05:00:00+02:00'),RPT27=Date.parse('2026-11-27T05:00:00+02:00'),RPT6=Date.parse('2026-11-06T05:00:00+02:00');
+const RPT23=Date.parse('2026-11-24T05:00:00+02:00'),RPT27=Date.parse('2026-11-27T05:00:00+02:00'),RPT6=Date.parse('2026-11-06T05:00:00+02:00');
 const RPLRN=new Set(['first','r2','re','learn','write']);
 function wReplay(w){const L=(w.log||[]).slice().sort((a,b)=>a[0]-b[0]);let st=0,full=1,rows=[],known=false;
-  const start=L.findIndex(r=>r[1]==='first'||r[1]==='learn'||r[1]==='r2');const cut=(w.log||[]).length>=40&&start!==0;
-  for(const r of L){const [t,task,res,hint,s0]=r;
+  const start=L.findIndex(r=>r[1]==='first'||r[1]==='learn'||r[1]==='r2'||r[1]==='known');const cut=start<0||(w.log||[]).length>=40&&start!==0;
+  for(const r of L){const [t,task,res,hint,s0]=r;if(known&&task!=='first')continue;/* marked "I know it": learned – anything after it came from the old path bug */
     if(full&&t>=RPT27&&WTROFF){const M={4:4,5:4,6:5,7:5};if(M[st]!=null)st=M[st];full=0}
     const MX=full&&WTROFF?7:WMAST;
     if(task==='known'){st=MX;known=true;continue}
-    if(task==='first'){st=1;continue}
+    if(task==='first'){st=1;known=false;continue}
     if(RPLRN.has(task))continue;
     if(task==='tr'&&t<RPT6)continue;
     if(st<1&&s0==null)st=1;const from=s0!=null?s0:st;let to=from;
@@ -2476,7 +2479,7 @@ function wReplay(w){const L=(w.log||[]).slice().sort((a,b)=>a[0]-b[0]);let st=0,
   if(full&&WTROFF){const M={4:4,5:4,6:5,7:5};if(M[st]!=null)st=M[st]}
   return {st:Math.min(st,WMAST),rows,cut,known}}
 /* a word whose stage is higher than its log supports (or lower) – only when the whole log is there */
-function wReplayOff(w){if(!w||!(w.st>=1)||lrOf(w)<5)return null;const R=wReplay(w);if(R.cut||R.known||!R.rows.length&&w.st<=1)return null;const e=R.st||1;return e!==Math.min(w.st,WMAST)?{now:w.st,log:e,R}:null}
+function wReplayOff(w){if(!w||!(w.st>=1)||lrOf(w)<5)return null;const R=wReplay(w);if(R.known)return w.st<WMAST?{now:w.st,log:WMAST,R}:null;if(R.cut||!R.rows.length&&w.st<=1)return null;const e=R.st||1;return e!==Math.min(w.st,WMAST)?{now:w.st,log:e,R}:null}
 function wReplayHtml(w){const R=wReplay(w),off=wReplayOff(w),lb=n=>n>=WMAST?'🏆':'חזרה '+n;
   if(!R.rows.length)return '<p class="hint" style="margin:0">המילה עוד לא עברה אף חזרה – רק את סבבי הלמידה'+(w.st>=1&&lrOf(w)>=5?', והיא מחכה לחזרה 1.':'.')+'</p>';
   return `<ol class="am-rpl">${R.rows.map(r=>`<li class="${r.res>=1?'ok':r.res>0?'mid':'bad'}"><span>${r.res>=1?'✓':r.res>0?'≈':'✗'}</span><div><b>${lb(r.from)}${r.old?' (מהמסלול הישן)':''}</b> · ${WTASKN[r.task]||r.task}${r.hint?' · עם רמז':''}<small>${wDate(r.t)} · ${r.to>r.from?'עברה ל'+(r.to>=WMAST?'־🏆':lb(r.to)):r.to<r.from?'ירדה ל'+lb(r.to):'נשארה ב'+lb(r.to)}</small></div></li>`).join('')}</ol>`
@@ -2556,7 +2559,7 @@ function wQueue(n){const seen=new Set(Object.keys(AMS.w).filter(k=>AMS.w[k].st>0
   const out=cand.slice(0,n).map(x=>x.w);if(out.length<n)extra.sort((a,b)=>a.r-b.r||a.i-b.i).slice(0,n-out.length).forEach(x=>out.push(x.w));return out}
 function wQueueCount(){const k=new Set(Object.keys(AMS.w));let n=Object.values(AMS.w).filter(w=>w&&w.st===0&&wNewOk(w)).length;
   return n+DW.filter(w=>!isY(w)&&!k.has('c:'+w.id)&&!k.has(wKey(w.e))).length}
-function wMaster(w){w=wLive(w);w.st=WMAST;w.due=0;
+function wMaster(w){w=wLive(w);w.st=WMAST;w.due=0;if(WTROFF)w.pv=2;
   if(w.src&&w.src.startsWith('dict:')){const c=W[w.src.slice(5)];if(c&&!isY(c))setKnow(c.id,'y');return}
   const d=dictFind(w.e);if(d)d.cards.forEach(c=>{if(!isY(c))setKnow(c.id,'y')})}
 /* the dictionary card behind a workshop word (for its tip, notes, sentence and translation) */
@@ -5379,6 +5382,8 @@ function amWordLearn(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wAu
   const w=AMS.w[WS.list[WS.i]];if(!w){WS.i++;wSave();return draw()}
   /* a review (also an old / synced one) never shows a word that is still in the 4 learning rounds */
   if(WS.mode==='rev'&&!WS.perWord&&!WS.res&&lrOf(w)<5){WS.list.splice(WS.i,1);wSave();return draw()}
+  /* …nor a learned word (e.g. one put back as learned by the Dec 14 repair) */
+  if(WS.mode==='rev'&&!WS.perWord&&!WS.res&&w.st>=WMAST){WS.list.splice(WS.i,1);WS.re=(WS.re||[]).filter(k=>k!==wK(w));wSave();return draw()}
   const card=wCard(w),x=card?EXTRA[card.xid||card.id]||{}:{},ex=card?card.s:'';
   /* one meaning at a time: an entry that holds all the meanings joined ("a · b · c") learns its card's meaning */
   if(card&&card.h[0]&&w.h!==card.h[0]&&(String(w.k||'').startsWith('c:')||/ · /.test(w.h||''))){w.h=card.h[0];w.t=amNow();amSave()}
