@@ -4671,13 +4671,14 @@ function amProgress(){if(!AMD)return amLoading();
     <div class="dgrid g2"><button class="dtile" data-go="amwm"><span class="dt-t"><b>📒 המילים שלי</b><small>${Object.values(AMS.w).filter(w=>w.st>=1&&w.st<WMAST).length} בלמידה · ${Object.values(AMS.w).filter(w=>w.st>=WMAST).length} נלמדו</small></span></button>
     <button class="dtile" data-go="amwm" data-wf0="rev"><span class="dt-t"><b>🔁 המילים בחזרות</b><small>${Object.values(AMS.w).filter(wInRev).length} מילים · לפי חזרה</small></span></button>
     <button class="dtile" data-go="amgap"><span class="dt-t"><b>⏳ השלמת המסע</b><small>פערים, יום אחרי יום</small></span></button>
-    <button class="dtile" id="gkOpen"><span class="dt-t"><b>🔑 מפתחות ג׳מיני</b><small>${gkStatus()}</small></span></button></div>
+    <button class="dtile" id="gkOpen"><span class="dt-t"><b>🔑 מפתחות ג׳מיני</b><small>${gkStatus()}</small></span></button>
+    <button class="dtile" id="dataOut"><span class="dt-t"><b>📤 הנתונים שלי לClaude</b><small>קובץ לצרף לשיחה</small></span></button></div>
     <div class="am-box"><h4>שאלות</h4>${EXB('הפס = אחוז התשובות הנכונות. הזמן = ממוצע לשאלה מול היעד במבחן.')}${types.filter(x=>x.n).map(x=>`<div class="am-stat"><span>${AMTI[x.t]} ${AMTN[x.t]}</span><span class="am-mini"><i style="width:${x.ok/x.n*100}%"></i></span><b>${Math.round(x.ok/x.n*100)}%</b><small>${x.n} ניסיונות · ${Math.round(x.ms/1e3)} שנ׳ (יעד ${AMTARGET[x.t]})</small></div>`).join('')||'<p class="hint" style="margin:0">עוד לא פתרת שאלות.</p>'}</div>
     <div class="am-box"><h4>מילים לפי חזרה</h4><div class="am-bars">${st.map((n,i)=>`<div><span style="height:${Math.max(4,n/Math.max(1,...st)*80)}px" class="${i===7?'ok':''}"></span><b>${n}</b><small>${stN[i]}</small></div>`).join('')}</div></div>
     <div class="am-box"><h4>חזרות בשבוע הקרוב</h4>${EXB('כמה מילים יחכו לחזרה פעילה בכל יום. מעט היום = אפשר ללמוד יותר מילים חדשות.')}<div class="am-bars">${fc.map((n,d)=>`<div><span style="height:${Math.max(4,n/mx*80)}px"></span><b>${n}</b><small>${d?['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(now+d*DAY).getDay()]:'היום'}</small></div>`).join('')}</div></div>
     ${top.length?`<div class="am-box why"><h4>למה אני טועה</h4>${top.map(([k,n])=>`<p>${(WHY.find(w=>w[0]===k)||[,k])[1]} – ${n}</p>`).join('')}<p class="hint" style="margin:0">💡 ${amAdvice(top[0][0])}</p></div>`:''}
     ${AMS.ex&&Object.keys(AMS.ex).length?`<div class="am-box"><h4>סימולציות</h4>${Object.entries(AMS.ex).map(([k,r])=>`<p>${k[0]==='b'?'ניהול זמנים פרק '+k.slice(1):'סימולציה '+k}: <b>${r.ok}/22</b> · ${Math.round(r.ms/6e4)} דק׳</p>`).join('')}</div>`:''}
-  </div>`;const sa=$('schAuto');if(sa)sa.onclick=()=>{AMS.na=1;amSave();draw()};const go2=$('gkOpen');if(go2)go2.onclick=gkSheet;app.querySelectorAll('.am-card2[data-go],.dtile[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='amwm')S.wf=b.dataset.wf0||(S.wf==='rev'?'due':S.wf);go({screen:b.dataset.go})});amBindNav()}
+  </div>`;const sa=$('schAuto');if(sa)sa.onclick=()=>{AMS.na=1;amSave();draw()};const go2=$('gkOpen');if(go2)go2.onclick=gkSheet;const dO=$('dataOut');if(dO)dO.onclick=dataExport;app.querySelectorAll('.am-card2[data-go],.dtile[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='amwm')S.wf=b.dataset.wf0||(S.wf==='rev'?'due':S.wf);go({screen:b.dataset.go})});amBindNav()}
 /* ---------- 🧬 prefixes & suffixes: their own page – the method, the tables and active practice ----------
    Each affix has a streak in AMS.wpa['pre:i'|'suf:i'] = {s, n, ok, t}; 3 right in a row = mastered. Unmastered ones come first (weakest first),
    a mastered one sometimes comes back. Two kinds of question, mixed: "what does the prefix/suffix mean?" and "what does this word mean?" (the affix marked). */
@@ -4893,6 +4894,12 @@ function wTrack(w,o){o=o||{};const pw=!!(WS&&WS.perWord&&WS.round&&w&&!o.free&&W
 const wMiniPath=w=>wTrack(w,{});
 /* reviews come by day (from 05:00), so later reviews are named by day: מחר / בעוד יומיים / בעוד n ימים */const wWhen=t=>{const d=t-amNow();if(d<=0)return 'עכשיו';const nm=wNextMorning();if(t<nm){if(d<36e5)return 'בעוד '+Math.max(1,Math.round(d/6e4))+' דק׳';return 'היום'}const n=1+Math.floor((t-nm)/DAY);return n===1?'מחר':n===2?'בעוד יומיים':'בעוד '+n+' ימים'};
 const wDate=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+/* Dec 14 (her request – Claude can't reach her saved data from its workspace): one file with everything saved on this device (no Gemini keys), shared / downloaded, to attach to the chat */
+async function dataExport(){const o={v:1,t:new Date().toISOString(),ua:navigator.userAgent,ls:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^dict/.test(k)||/GemKey|gk/i.test(k))continue;o.ls[k]=localStorage.getItem(k)}
+  try{if(o.ls.dictAm){const a=JSON.parse(o.ls.dictAm);delete a.gk;o.ls.dictAm=JSON.stringify(a)}}catch(e){}
+  const name='dictionary-data-'+dayKey()+'.json',blob=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([blob],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);amToast('📤 הקובץ ירד – צרפי אותו לשיחה עם Claude')}
 function amMyWords(){if(!AMD)return amLoading();const f=S.wf||'due',all=Object.values(AMS.w);
   const F={due:['לחזרה',w=>wIsDue(w)],rev:['בחזרות',wInRev],learn:['בלמידה',w=>w.st>=1&&w.st<WMAST&&lrOf(w)<5],hard:['קשות',wHard],done:['נלמדו',w=>w.st>=WMAST],wait:['מחכות',w=>w.st===0]};
   const L=all.filter(F[f][1]).sort((a,b)=>f==='learn'||f==='due'?a.due-b.due:(b.t||0)-(a.t||0));
