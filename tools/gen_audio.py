@@ -45,6 +45,13 @@ if kind == 'x':
         for m in re.findall(r"[A-Za-z]+(?:'[a-z]+)?", t):
             m = m.lower()
             if (len(m) > 1 or m in ('a', 'i')) and m not in have: cnt[m] += 1
+    # then the most common English words (wordfreq top 20000) – every word of an everyday sentence (Dec 16, her request)
+    try:
+        from wordfreq import top_n_list
+        for w in top_n_list('en', 20000):
+            if w.isalpha() and w.isascii() and (len(w) > 1 or w in 'ai') and w not in have: cnt.setdefault(w, 0)
+    except ImportError:
+        pass
     forms = sorted(cnt)
     json.dump(forms, open(f'{ROOT}/src/audx.json', 'w'), separators=(',', ':'))
     for f in sorted(cnt, key=lambda x: -cnt[x]): jobs[fnv(f)] = f  # the most frequent forms first
@@ -64,11 +71,14 @@ else:
             jobs[fnv(s)] = s
 
 k = Kokoro(f'{MODEL}/kokoro-v1.0.onnx', f'{MODEL}/voices-v1.0.bin')
-tmp = f'{MODEL}/tmp_{kind}.wav'
+tmp = f'{MODEL}/tmp_{kind}_{os.getpid()}.wav'
 trim = ('silenceremove=start_periods=1:start_threshold=-50dB,areverse,'
         'silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.15')
+SH = os.environ.get('SHARD', '0/1').split('/'); SI, SN = int(SH[0]), int(SH[1])  # SHARD=i/n: every n-th job, for parallel runs
 n, t = 0, time.time()
-for h, text in jobs.items():
+for ji, (h, text) in enumerate(jobs.items()):
+    if ji % SN != SI:
+        continue
     f = f'{OUT}/{h}.mp3'
     if os.path.exists(f):
         continue
