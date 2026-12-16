@@ -1502,6 +1502,14 @@ const heRaw=h=>String(h||'').replace(/\(.*?\)/g,' ').split(/[^א-ת]+/).filter(t
 function pSense(w,he){if(!he)return false;const ok=t=>t.length>=3&&!HESTOP.has(t),mine=heRaw(w.h).filter(ok);if(!mine.length)return false;
   /* meaning words are compared whole (מסדר must not match סדר); the sentence's words also without a prefix letter (במסדר → מסדר) */
   const H=new Set([...heRaw(he),...heToks(he)]),oth=wOtherMeanings(w).flatMap(m=>heRaw(m)).filter(t=>ok(t)&&!mine.includes(t));return mine.some(t=>H.has(t))&&!oth.some(t=>H.has(t))}
+/* Dec 16 (her question – "there IS an exam sentence with use, why isn't it shown?"): for a word whose meanings differ in part of speech (use = תועלת noun / להשתמש verb)
+   an exam sentence also fits when the word's part of speech in the English sentence is this card's – the book translation says שימוש, which isn't a word of either meaning */
+const NDET=new Set('the a an its his her their our my your no any some much little more most every each for of widespread wide excellent indiscriminate practical common frequent full good great main primary proper careful daily'.split(' '));
+const VPRE=new Set('to will would can could may might must should shall do does did not they we i you he she it people also often usually never always still just cannot'.split(' '));
+function tokPos(t,e){const tok=wTok(t,e);if(!tok)return '';const lo=tok.toLowerCase();if(/(ed|ing)$/.test(lo)&&!/(ed|ing)$/.test(String(e).toLowerCase()))return 'verb';
+  const i=String(t).indexOf(tok),pre=((String(t).slice(0,i).match(/([A-Za-z']+)\W*$/)||[])[1]||'').toLowerCase(),nx=((String(t).slice(i+tok.length).match(/^\W*([A-Za-z']+)/)||[])[1]||'').toLowerCase();
+  if(VPRE.has(pre))return 'verb';if(NDET.has(pre)||/(al|ive|ful|ous|ent|ant|ic|able|ible|ary)$/.test(pre)&&pre.length>4)return 'noun';if(nx==='of'&&pre&&!VPRE.has(pre))return 'noun';return ''}
+function pPosOk(w,t){const me=wPos(w.e,w.h);if(me!=='noun'&&me!=='verb')return false;const oth=wOtherMeanings(w).map(h=>wPos(w.e,h));if(!oth.length||oth.includes(me))return false;return tokPos(t,w.e)===me}
 function senseOk(w,he,whe){const T=String(whe||he||'');if(!T)return true;const st=t=>t.length>=4?t.slice(0,-1):t,has=t=>T.includes(st(t));
   const mine=[...heToks(w.h)];if(mine.some(has))return true;const oth=wOtherMeanings(w).flatMap(m=>[...heToks(m)]).filter(t=>!mine.includes(t));return !oth.some(has)}
 const heToks=h=>new Set(String(h||'').replace(/\(.*?\)/g,' ').split(/[^א-ת]+/).map(t=>t.replace(/^[והבלמש](?=[א-ת]{3})/,'')).filter(t=>t.length>=2));
@@ -2831,7 +2839,7 @@ const sToks=(t,w)=>{const f=new Set(wForms(String(w.e).toLowerCase()));return ne
 function sSim(a,b,w){const A=sToks(a,w),B=sToks(b,w);if(!A.size||!B.size)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});const mn=Math.min(A.size,B.size);return n/(A.size+B.size-n)>=.3||(mn>=2&&n/mn>=.5)}
 const wTooSim=(w,t)=>wSeenEn(w).some(o=>o!==t&&sSim(o,t,w));
 function wHePick(w){const used=new Set([...(w.used||[]),...(w.heTried||[])]),c=wCard(w),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h);
-  return (sPoolX()||[]).filter(p=>QSRC[p.src]&&!used.has(p.t)&&!(c&&p.t===c.s)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&(!multi||(p.he&&pSense(w,p.he)))).sort((a,b)=>a.lvl-b.lvl||a.t.length-b.t.length)[0]||null}
+  return (sPoolX()||[]).filter(p=>QSRC[p.src]&&!used.has(p.t)&&!(c&&p.t===c.s)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&(!multi||(p.he&&pSense(w,p.he))||pPosOk(w,p.t))).sort((a,b)=>a.lvl-b.lvl||a.t.length-b.t.length)[0]||null}
 /* Dec 7 (her request – making sentences took too long): the dictionary's own example sentences of OTHER cards that hold this word in this meaning
    (their Hebrew translation contains the meaning, so it can be blanked) – ready at once, no Gemini; used before asking Gemini for a new sentence */
 const DSC={};
@@ -2921,12 +2929,12 @@ const wProper=(t,w)=>{const e=String(w.e||'');if(!/^[a-z]/.test(e))return false;
 const wHas=(t,w)=>!!blankOut(t,w.e)&&new RegExp('\\b'+w.e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','i').test(t);
 /* the sentence of a review: chosen once per review (kept in w.rv until it is graded), never one she already had */
 const RVP={},RVERR={};
-const wBadSense=(w,r)=>!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he));
+const wBadSense=(w,r)=>!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he)&&!pPosOk(w,r.en||r.t||''));
 function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en&&(WS.res||!(wProper(cu.en,w)||((wSM(w)||{}).lv===1&&QSRC[cu.src]&&sLvl(cu.en,cu.src)===3)||((wSM(w)||{}).lv>=3&&cu.src!=='ai'&&cu.en!==(wCard(w)||{}).s&&sLvl(cu.en,cu.src)===1)||wBadSense(w,cu)))){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
   /* a stored sentence that doesn't fit (the word inside a name, or a hard exam sentence in an easy review) is dropped before answering */
   if(w.rv&&w.rv.st===tg&&w.rv.en&&!(WS&&WS.res)&&(wProper(w.rv.en,w)||(sm.lv===1&&QSRC[w.rv.src]&&sLvl(w.rv.en,w.rv.src)===3)||(sm.lv>=3&&w.rv.src!=='ai'&&w.rv.en!==(wCard(w)||{}).s&&sLvl(w.rv.en,w.rv.src)===1)||wBadSense(w,w.rv))){w.used=[...(w.used||[]),w.rv.en].slice(-24);delete w.rv;if(WS&&WS.cur&&WS.cur.k===wK(w))WS.cur=null;amSave()}
   if(w.rv&&w.rv.st===tg&&w.rv.en){if(WS&&WS.list&&WS.list[WS.i]===wK(w)&&!WS.res)WS.cur=Object.assign({k:wK(w)},w.rv);return w.rv}const k=wK(w),lv=sm.lv;if(RVP[k]||RVERR[k])return null;
-  const c=wCard(w),used=new Set([...(w.used||[]),...(w.trs||[]).map(t=>t.en),c&&c.s].filter(Boolean)),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h),P=(sPoolX()||[]).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&!wProper(p.t,w)&&(!multi||(p.he&&pSense(w,p.he))));
+  const c=wCard(w),used=new Set([...(w.used||[]),...(w.trs||[]).map(t=>t.en),c&&c.s].filter(Boolean)),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h),P=(sPoolX()||[]).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&!wProper(p.t,w)&&(!multi||(p.he&&pSense(w,p.he))||pPosOk(w,p.t)));
   const ex=P.filter(p=>QSRC[p.src]),at=l=>ex.filter(p=>p.lvl===l),rnd=a=>a[Math.floor(Math.random()*Math.min(a.length,6))];
   const order=lv===1?[at(1)]:lv===2?[at(2),at(1)]:[at(3),at(2)];
   /* Nov 30 (her request): a hard review with no exam sentence gets an easy sentence like review 2 – never a made-up hard one */
