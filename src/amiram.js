@@ -1084,7 +1084,7 @@ html.noscroll .dhome,html.noscroll .dpage{min-height:0!important}
 /* history: the answered page as she saw it – read only, speakers still play */
 .am-histsnap{display:flex;flex-direction:column;gap:12px}.am-histsnap .am-badsent{display:none}
 .am-histsnap button:not([data-amsay]),.am-histsnap [role=button]:not([data-amsay]),.am-histsnap a,.am-histsnap summary{pointer-events:none}
-.am-histsnap .am-opt{cursor:default}.am-histsnap [data-amsay],.am-histsnap button[data-path]{pointer-events:auto;cursor:pointer}
+.am-histsnap .am-opt{cursor:default}.am-histsnap [data-amsay],.am-histsnap button[data-path],.am-histsnap button[data-rpl]{pointer-events:auto;cursor:pointer}
 /* even spacing inside a question card (Nov 30, her request): one gap between every line – no margins, no padding around text links (a bigger tap area without moving anything) */
 .am-card{gap:14px}
 .am-card>*{margin-top:0!important;margin-bottom:0!important}
@@ -2922,9 +2922,9 @@ const wHas=(t,w)=>!!blankOut(t,w.e)&&new RegExp('\\b'+w.e.toLowerCase().replace(
 /* the sentence of a review: chosen once per review (kept in w.rv until it is graded), never one she already had */
 const RVP={},RVERR={};
 const wBadSense=(w,r)=>!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he));
-function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en&&(WS.res||!(wProper(cu.en,w)||((wSM(w)||{}).lv===1&&QSRC[cu.src]&&sLvl(cu.en,cu.src)===3)||((wSM(w)||{}).lv>=3&&cu.src!=='ai'&&sLvl(cu.en,cu.src)===1)||wBadSense(w,cu)))){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
+function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en&&(WS.res||!(wProper(cu.en,w)||((wSM(w)||{}).lv===1&&QSRC[cu.src]&&sLvl(cu.en,cu.src)===3)||((wSM(w)||{}).lv>=3&&cu.src!=='ai'&&cu.en!==(wCard(w)||{}).s&&sLvl(cu.en,cu.src)===1)||wBadSense(w,cu)))){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
   /* a stored sentence that doesn't fit (the word inside a name, or a hard exam sentence in an easy review) is dropped before answering */
-  if(w.rv&&w.rv.st===tg&&w.rv.en&&!(WS&&WS.res)&&(wProper(w.rv.en,w)||(sm.lv===1&&QSRC[w.rv.src]&&sLvl(w.rv.en,w.rv.src)===3)||(sm.lv>=3&&w.rv.src!=='ai'&&sLvl(w.rv.en,w.rv.src)===1)||wBadSense(w,w.rv))){w.used=[...(w.used||[]),w.rv.en].slice(-24);delete w.rv;if(WS&&WS.cur&&WS.cur.k===wK(w))WS.cur=null;amSave()}
+  if(w.rv&&w.rv.st===tg&&w.rv.en&&!(WS&&WS.res)&&(wProper(w.rv.en,w)||(sm.lv===1&&QSRC[w.rv.src]&&sLvl(w.rv.en,w.rv.src)===3)||(sm.lv>=3&&w.rv.src!=='ai'&&w.rv.en!==(wCard(w)||{}).s&&sLvl(w.rv.en,w.rv.src)===1)||wBadSense(w,w.rv))){w.used=[...(w.used||[]),w.rv.en].slice(-24);delete w.rv;if(WS&&WS.cur&&WS.cur.k===wK(w))WS.cur=null;amSave()}
   if(w.rv&&w.rv.st===tg&&w.rv.en){if(WS&&WS.list&&WS.list[WS.i]===wK(w)&&!WS.res)WS.cur=Object.assign({k:wK(w)},w.rv);return w.rv}const k=wK(w),lv=sm.lv;if(RVP[k]||RVERR[k])return null;
   const c=wCard(w),used=new Set([...(w.used||[]),...(w.trs||[]).map(t=>t.en),c&&c.s].filter(Boolean)),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h),P=(sPoolX()||[]).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&!wProper(p.t,w)&&(!multi||(p.he&&pSense(w,p.he))));
   const ex=P.filter(p=>QSRC[p.src]),at=l=>ex.filter(p=>p.lvl===l),rnd=a=>a[Math.floor(Math.random()*Math.min(a.length,6))];
