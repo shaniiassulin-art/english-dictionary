@@ -3093,7 +3093,7 @@ function wTrPage(w,h){if(WS.res&&WS.res.rec&&WS.res.en&&!WS.res.he&&!WS.res.heP&
     `;return h+'</div>'}/* no "I already know it" skip in learning (her request – the sorting quiz before learning does that) */
   const ai=res.ai;
   if(ai)h+=`<p class="am-fb ${ai.ok?'ok':'bad'}">${ai.ok?'נכון! ✓':res.idk?'לא ידעת – הנה התרגום הנכון':'לא נכון – המילה לא תורגמה בפירוש הנכון'}</p>${ai.feedback&&!res.idk?`<div class="am-box ${ai.ok?'good':'why'}"><p style="margin:0">${bdiEsc(ai.feedback)}</p></div>`:''}${askBox('tr|'+k+'|'+t.en,`Task: translate the English sentence into Hebrew. The learned word: "${w.e}" = "${w.h}".\nEnglish sentence: ${t.en}\nCorrect Hebrew translation: ${t.he||''}\nHer translation: ${res.typed||''}\nVerdict: ${ai.ok?'correct':'wrong'}\nFeedback she got: ${ai.feedback||''}`)}`;
-  else if(res.pend)h+=`<p class="hint center" style="margin:0">⏳ בודקת את התרגום שלך…</p>`;
+  else if(res.pend)h+=`<p class="hint center" style="margin:0">⏳ ${res.wait?esc(res.wait):'בודקת את התרגום שלך…'}</p>`;
   else if(res.err)h+=`<p class="hint center" style="margin:0">${esc(res.err)}</p>`;
   h+=`<div class="am-box"><h4>התרגום הנכון</h4><p style="margin:0">${t.he?esc(t.he):res.heErr?'לא הצלחתי לתרגם את המשפט. <button class="link small-link" id="trHeRe">🔄 לנסות שוב</button>':'⏳ מתרגמת…'}</p>${res.idk?'':`<p class="hint" style="margin:6px 0 0">התרגום שלך: ${esc(res.typed||'')}</p>`}</div>`;
   if(!res.rec&&!res.pend&&!ai)h+=GKEY()?`<div class="am-cta"><button class="btn" id="trRetry">🔄 לבדוק שוב</button></div><button class="link small-link" id="trLater" style="align-self:center">להמשיך בלי בדיקה${WS.mode==='new'?'':' (המילה תחזור שוב)'}</button>`:`<p class="center" style="margin:0">התרגום שלך נכון?</p><div class="am-nav"><button class="btn" id="trY">✓ כן</button><button class="btn secondary" id="trN">✗ לא</button></div>`;
@@ -3521,7 +3521,7 @@ function wTrBind(w){setTimeout(wBadBind,0);
   const tk=$('trIdk');if(tk)tk.onclick=()=>{const t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv):w.trc;if(!t)return;WS.draft='';
     WS.res={typed:'',idk:1,en:t.en,he:t.he,src:t.src,lab:t.lab,task:'tr',ai:{ok:false,feedback:''}};wTrDone(w,false);wSave();draw();window.scrollTo(0,0);if(!t.he)trFillHe(w,wK(w),t.en)};
   const hr=$('trHeRe');if(hr)hr.onclick=()=>{const R=WS.res;if(R){R.heErr=0;amRedrawKeep();trFillHe(w,wK(w),R.en)}};
-  const rt=$('trRetry');if(rt)rt.onclick=()=>{const R=WS.res;if(!R||R.rec)return;const key=wK(w);R.err='';R.pend=1;TRLIVE[key]=1;wSave();amRedrawKeep();trCheck(w,R.typed,{en:R.en,he:R.he},key)};
+  const rt=$('trRetry');if(rt)rt.onclick=()=>{const R=WS.res;if(!R||R.rec)return;const key=wK(w);R.err='';R.tries=0;R.pend=1;TRLIVE[key]=1;wSave();amRedrawKeep();trCheck(w,R.typed,{en:R.en,he:R.he},key)};
   const lt=$('trLater');if(lt)lt.onclick=()=>{if(WS.mode==='new'){wTrDone(w,true);wSave();amRedrawKeep();return}WS.res.rec=1;WS.res.skip=1;wNextWord()};
   const y=$('trY');if(y)y.onclick=()=>{wTrDone(w,true);wSave();amRedrawKeep()};
   const n=$('trN');if(n)n.onclick=()=>{wTrDone(w,false);wSave();amRedrawKeep()};
@@ -3560,7 +3560,12 @@ async function trFillHe(w,key,en){const R0=WS&&WS.res;if(R0){R0.heErr=0;R0.heP=1
 function trCheck(w,v,t,key){
     (async()=>{let he=t.he;if(!he)he=await trFillHe(w,key,t.en)||'';
       let r=await aiRun('','',null,{prompt:promptTr(w,t.en,he,v),temp:.2});if(!(r&&r.j&&typeof r.j.ok==='boolean'))r=await aiRun('','',null,{prompt:promptTr(w,t.en,he,v),temp:.2});delete TRLIVE[key];const R=WS&&WS.res;if(!R||WS.list[WS.i]!==key||R.typed!==v)return;R.pend=0;
-      if(r&&r.j&&typeof r.j.ok==='boolean'){if(typeof r.j.word_ok==='boolean')r.j.ok=r.j.word_ok;trMeanFix(r.j,w,v);R.ai=r.j;const rf=trRefFix(r.j,he);if(rf)R.he=rf;if(!R.rec)wTrDone(w,!!r.j.ok)}else R.err='הבדיקה החכמה לא הצליחה ('+aiWhyText(r&&r.why)+').';
+      if(r&&r.j&&typeof r.j.ok==='boolean'){if(typeof r.j.word_ok==='boolean')r.j.ok=r.j.word_ok;trMeanFix(r.j,w,v);R.ai=r.j;const rf=trRefFix(r.j,he);if(rf)R.he=rf;if(!R.rec)wTrDone(w,!!r.j.ok);R.wait=''}else{
+        /* Dec 16 (her screenshot: "too many requests in the last minute" and nothing happened): a busy / per-minute failure is retried by itself – 25 s after a per-minute limit, 6 s after a busy answer – up to 5 times, with a line saying so */
+        const why=r&&r.why||'timeout',soft=why!=='quota'&&why!=='nokey';R.tries=(R.tries||0)+1;
+        if(soft&&R.tries<5){const ms=why==='rate'?25000:6000;R.pend=1;R.wait=`ג׳מיני עמוס כרגע (${aiWhyText(why)}) – בודקת שוב לבד בעוד ${Math.round(ms/1000)} שנ׳ · ניסיון ${R.tries+1} מתוך 5`;TRLIVE[key]=1;
+          setTimeout(()=>{const R2=WS&&WS.res;if(R2===R&&WS.list[WS.i]===key&&R.pend&&!R.ai){R.wait='';wSave();if(S.screen==='amwl')amRedrawKeep();trCheck(w,v,t,key)}},ms)}
+        else{R.wait='';R.err='הבדיקה החכמה לא הצליחה ('+aiWhyText(why)+(R.tries>1?`, ניסיתי ${R.tries} פעמים`:'')+').'}}
       wSave();if(S.screen==='amwl')amRedrawKeep()})()}
 /* the answered page as she saw it, for "→ למילה הקודמת" (Nov 16, her request): saved on this device only (localStorage dictWsHistH, last 40) */
 let WHH=null,WHHS=null;const whh=()=>{if(!WHH){try{WHH=JSON.parse(localStorage.getItem('dictWsHistH')||'{}')||{}}catch(e){WHH={}}WHHS=pObj('wshist',WHH,'dictWsHistH',40)}return WHH};setTimeout(whh,0);
