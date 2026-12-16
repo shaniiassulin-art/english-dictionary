@@ -3428,7 +3428,7 @@ function wBind(w,x){
   const sn=$('wSelfN');if(sn)sn.onclick=()=>{WS.res={ok:false,typed:WS.res.typed};wAfter(w,false);wSave();draw()};
   const cp=$('wCopy');if(cp){setTimeout(()=>{try{cp.focus({preventScroll:true})}catch(e){}},50);cp.oninput=()=>{if(cp.value.trim().toLowerCase()===w.e.toLowerCase()){WS.res.copied=true;wSave();draw()}}}
   /* Nov 30 (her report: after answering it jumped to the next word): a second tap on the same spot right after answering (the bar appears under her finger) is ignored */
-  const ar=$('wAltRe');if(ar)ar.onclick=()=>{if(WS.res&&WS.res.altR){const v=WS.res.altR.v0||WS.res.altR.v;delete WS.res.altR;wAltCheck(w,v);amRedrawKeep()}};
+  const ar=$('wAltRe');if(ar)ar.onclick=()=>{if(WS.res&&WS.res.altR){const v=WS.res.altR.v0||WS.res.altR.v;delete WS.res.altR;WS.res.altP=1;amRedrawKeep();wAltCheck(w,v)}};
   const on=$('wOn');if(on){if(!WS.res||!WS.res.at)WS.res&&(WS.res.at=Date.now());on.onclick=()=>{if(WS.res&&WS.res.at&&Date.now()-WS.res.at<600)return;wNextWord()}}wBadBind()}
 /* "the sentence is wrong" (Nov 25, her request): the sentence never comes back (it goes to w.used and a list of rejected sentences that Gemini is told to avoid); a wrong answer is undone – the word goes back to the state before this question and comes again at the end of the round with another sentence, not graded */
 /* "⚠️ המשפט לא הגיוני": Gemini checks the sentence on screen and fixes it (her request – fix, not replace); a fixed sentence undoes the answer and asks the same question again with it */
@@ -3441,7 +3441,10 @@ async function wAltCheck(w,v0){if(!GKEY()||!WS||!WS.res)return;const k=wK(w),R=W
     :`English sentence with a gap: «${sent}». The intended answer was "${w.e}"; a student chose "${v}". Put "${v}" into the gap and read the whole sentence. Is it a grammatical, natural and sensible sentence that a native speaker could really say – an answer a teacher would have to accept (even if the meaning differs a little)? Be fair but not lenient: an unnatural collocation or an illogical sentence is false.\nJSON: {"fits":true or false,"why":"one or two short sentences in simple Hebrew: what her word means and why it does or doesn't fit this sentence"}\n${AIHE}`;
   let r=null;try{r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1}),new Promise(z=>setTimeout(()=>z(null),15000))])}catch(e){}
   if(!WS||WS.res!==R||WS.list[WS.i]!==k){if(R)R.altP=0;return}R.altP=0;
-  if(r&&r.j&&r.j.fits===true){wAlsoRight(R,v0,String(r.j.why||''));return}R.altR=r&&r.j&&r.j.fits===false?{v,v0,why:String(r.j.why||'')}:{v,v0,err:aiWhyText(r&&r.why||'timeout')};wSave();if(S.screen==='amwl')amRedrawKeep()}
+  if(r&&r.j&&r.j.fits===true){wAlsoRight(R,v0,String(r.j.why||''));return}
+  /* Dec 16 (her report: "לנסות שוב" seemed to do nothing – the check failed again at once): a failed check retries by itself twice (4 s apart, "⏳" stays on), and the error says which try it was */
+  if(!(r&&r.j&&r.j.fits===false)){R.altN=(R.altN||0)+1;if(R.altN%3){R.altP=1;wSave();setTimeout(()=>{if(WS&&WS.res===R&&WS.list[WS.i]===k)wAltCheck(w,v0)},4000);return}}
+  R.altR=r&&r.j&&r.j.fits===false?{v,v0,why:String(r.j.why||'')}:{v,v0,err:aiWhyText(r&&r.why||'timeout')+` (ניסיתי ${R.altN} פעמים, ${new Date().toTimeString().slice(0,5)})`};wSave();if(S.screen==='amwl')amRedrawKeep()}
 /* Dec 16 (her request – "don't count it as a mistake"): an answer that fits the sentence too is graded as right on the same page (no new question) */
 function wAlsoRight(R,v,why){const sn=R&&R.snap,k=WS.list[WS.i];if(!sn||R.ok)return;let old=null;try{old=JSON.parse(sn.w)}catch(e){}if(!old)return;
   AMS.w[k]=old;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad;WS.qok=sn.qok||0;WS.qbad=sn.qbad||0;
