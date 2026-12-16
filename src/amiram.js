@@ -798,7 +798,7 @@ details.am-exb[open]{background:var(--surface);padding:8px 12px 10px;border-radi
 .am-hintq .hq-steps>li{counter-increment:hq;position:relative;background:var(--fill);border-radius:var(--r-md,14px);padding:10px 12px;padding-inline-start:44px;font-size:.9rem;line-height:1.65}
 .am-hintq .hq-steps>li::before{content:counter(hq);position:absolute;inset-inline-start:12px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;display:grid;place-items:center}
 .am-unkbox .am-xopts li.mk>b{color:var(--bad)}
-.am-skipbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}.am-skipbar .pill{font-size:.85rem;padding:4px 10px}.am-skip{align-self:center}
+.am-wnav{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .am-altn,.am-fbnote{background:var(--fill);border-radius:var(--r-md,14px);padding:8px 12px;font-size:.84rem;color:var(--muted)}.am-altn{color:var(--ink,inherit);font-size:.9rem;line-height:1.5}.am-altn.ok{background:var(--ok-soft,#e8f3ec)}
 .am-badsent{color:var(--muted)!important;font-size:.82rem}
 .am-unkalt{margin-top:6px;padding:6px 10px;background:var(--fill);border-radius:10px}.am-unkalt small{color:var(--muted);font-weight:600}
@@ -3537,16 +3537,15 @@ function amWordLearn(){
     /* coming back (another screen before, or a reload): the skipped words first */
     if(!WS.res&&WS.skip.length&&!['amwl','ampath'].includes(window.PREVSCR)){const rest=WS.list.slice(WS.i).filter(k=>!WS.skip.includes(k));WS.list=WS.list.slice(0,WS.i).concat(WS.skip.filter(k=>WS.list.indexOf(k)>=WS.i),rest);wSave()}}
   const r=amWordLearn0();
-  try{if(wSkipOn()&&S.screen==='amwl'&&WS.i<WS.list.length&&WS.view==null){const k=WS.list[WS.i],sk=(WS.skip||[]).filter(x=>x!==k);
-    if(sk.length){const d=document.createElement('div');d.className='am-skipbar';d.innerHTML=`<span>דילגת על:</span>${sk.map(x=>`<button class="pill" data-skipgo="${esc(x)}" dir="ltr">${esc((AMS.w[x]||{}).e||x)}</button>`).join('')}`;
-      const at=app.querySelector('.am-mpath')||app.querySelector('.am-card');if(at)at.parentNode.insertBefore(d,at)}
-    if(!WS.res&&WS.list.length-WS.i>1){const b=document.createElement('button');b.className='link small-link am-skip';b.id='wSkip';b.textContent='⏭ לדלג על המילה – לחזור אליה אחר כך';
-      const at=$('wGive')||$('trIdk');if(at)at.insertAdjacentElement('afterend',b);else{const c=app.querySelector('.screen');c&&c.appendChild(b)}}
-    const sb=$('wSkip');if(sb)sb.onclick=()=>{const kk=WS.list[WS.i];WS.list.splice(WS.i,1);WS.list.push(kk);WS.skip=[...new Set((WS.skip||[]).concat(kk))];WS.res=null;WS.hint=0;WS.cur=null;WS.shown=null;wSave();draw();window.scrollTo(0,0)};
-    app.querySelectorAll('[data-skipgo]').forEach(b=>b.onclick=()=>{const kk=b.dataset.skipgo,j=WS.list.indexOf(kk);if(j<0)return;const cur=WS.list[WS.i];
-      WS.list.splice(j,1);WS.list.splice(WS.i,0,kk);
-      /* the word on screen (not answered) waits as skipped instead */if(!WS.res&&cur&&cur!==kk){const jc=WS.list.indexOf(cur,WS.i+1);if(jc>=0){WS.list.splice(jc,1);WS.list.push(cur)}WS.skip=[...new Set(WS.skip.concat(cur))]}
-      WS.skip=WS.skip.filter(x=>x!==kk);WS.res=null;WS.hint=0;WS.cur=null;WS.shown=null;wSave();draw();window.scrollTo(0,0)})}}catch(e){}
+  /* Dec 16 (her correction – the chips showed the English word = the answer): no chips and no big button; a "המילה הבאה ←" link beside "→ למילה הקודמת", and "→ למילה הקודמת" right after a skip brings the skipped word back */
+  try{if(wSkipOn()&&S.screen==='amwl'&&WS.i<WS.list.length&&WS.view==null){
+    const sk=WS.sk=(WS.sk||[]).filter(o=>(WS.skip||[]).includes(o.k)),top=sk[sk.length-1],back=!WS.res&&top&&top.n===(WS.hist||[]).length;
+    let pv=$('wPrev');if(!pv&&back){pv=document.createElement('button');pv.className='link small-link';pv.id='wPrev';pv.textContent='→ למילה הקודמת';const pg=app.querySelector('.am-prog');if(pg)pg.insertAdjacentElement('afterend',pv)}
+    const more=!WS.res&&WS.list.length-WS.i>1;
+    if(pv||more){const row=document.createElement('div');row.className='am-wnav';const at=pv||app.querySelector('.am-prog');if(at){at.insertAdjacentElement(pv?'beforebegin':'afterend',row);if(pv)row.appendChild(pv);else row.appendChild(document.createElement('span'))}
+      if(more){const nx=document.createElement('button');nx.className='link small-link';nx.id='wSkip';nx.textContent='המילה הבאה ←';row.appendChild(nx)}}
+    if(pv&&back)pv.onclick=()=>{const t=WS.sk.pop(),j=WS.list.indexOf(t.k,WS.i);if(j<0)return;WS.list.splice(j,1);WS.list.splice(WS.i,0,t.k);WS.skip=(WS.skip||[]).filter(x=>x!==t.k);WS.res=null;WS.hint=0;WS.cur=null;WS.shown=null;wSave();draw();window.scrollTo(0,0)};
+    const sb=$('wSkip');if(sb)sb.onclick=()=>{const kk=WS.list[WS.i];WS.list.splice(WS.i,1);WS.list.push(kk);WS.skip=[...new Set((WS.skip||[]).concat(kk))];WS.sk=(WS.sk||[]).concat({k:kk,n:(WS.hist||[]).length});WS.res=null;WS.hint=0;WS.cur=null;WS.shown=null;wSave();draw();window.scrollTo(0,0)}}}catch(e){}
   return r}
 function wNextWord(){WS.nwOpen=0;WS.e2hOther='';WS.draft='';WS.busy=false;WS.cur=null;
   /* remember the answered word, so she can go back to it */
