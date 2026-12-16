@@ -798,6 +798,7 @@ details.am-exb[open]{background:var(--surface);padding:8px 12px 10px;border-radi
 .am-hintq .hq-steps>li{counter-increment:hq;position:relative;background:var(--fill);border-radius:var(--r-md,14px);padding:10px 12px;padding-inline-start:44px;font-size:.9rem;line-height:1.65}
 .am-hintq .hq-steps>li::before{content:counter(hq);position:absolute;inset-inline-start:12px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;display:grid;place-items:center}
 .am-unkbox .am-xopts li.mk>b{color:var(--bad)}
+.am-skipbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}.am-skipbar .pill{font-size:.85rem;padding:4px 10px}.am-skip{align-self:center}
 .am-altn,.am-fbnote{background:var(--fill);border-radius:var(--r-md,14px);padding:8px 12px;font-size:.84rem;color:var(--muted)}.am-altn{color:var(--ink,inherit);font-size:.9rem;line-height:1.5}.am-altn.ok{background:var(--ok-soft,#e8f3ec)}
 .am-badsent{color:var(--muted)!important;font-size:.82rem}
 .am-unkalt{margin-top:6px;padding:6px 10px;background:var(--fill);border-radius:10px}.am-unkalt small{color:var(--muted);font-weight:600}
@@ -3156,7 +3157,7 @@ function wHistPage(){const H=WS.hist||[],v=Math.max(0,Math.min(WS.view,H.length-
   app.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{wSave();go({screen:'ampath',pfrom:'amwl'})})}
 /* a "בדיקת היום" session opened before Dec 9 may hold other due words – the ones not answered yet that didn't finish learning today are left to the morning review */
 function wRev2Prune(){if(!WS||WS.mode!=='rev'||!WS.jr||WS.res||WS.p2)return;const x=jrBlock(WS.jr);if(!x||x.k!=='rev2')return;WS.p2=1;const head=WS.list.slice(0,WS.i),rest=WS.list.slice(WS.i).filter(k=>(WS.re||[]).includes(k)||wLrnToday(AMS.w[k]));if(rest.length!==WS.list.length-WS.i){WS.list=head.concat(rest);wSave()}}
-function amWordLearn(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wAutoTick,60);setTimeout(()=>{try{wPrepAll()}catch(e){}},30);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
+function amWordLearn0(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wAutoTick,60);setTimeout(()=>{try{wPrepAll()}catch(e){}},30);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
   if(WS.view!=null&&(WS.hist||[]).length)return wHistPage();
   if(WS.mode==='r2'&&WS.phase==='dq'){WS.phase='e2h';WS.i=0;wSave()}
   const w=AMS.w[WS.list[WS.i]];if(!w){WS.i++;wSave();return draw()}
@@ -3527,6 +3528,26 @@ let WHH=null,WHHS=null;const whh=()=>{if(!WHH){try{WHH=JSON.parse(localStorage.g
 function wSnap(){const sc=app.querySelector('.screen');if(!sc)return '';const c=sc.cloneNode(true);
   c.querySelectorAll('.nav,.am-cta,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,#wGive,.am-hist-nav').forEach(e=>e.remove());
   c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('input,textarea,select').forEach(e=>e.setAttribute('disabled',''));return c.innerHTML}
+/* Dec 16 (her request): in the reviews she can skip a word and answer others, then come back to it ("⏭ לדלג"); skipped words wait in WS.skip
+   (moved to the end of the list) and show as chips to go back to at any time; leaving the reviews and coming back starts with the skipped words, then the rest */
+function wSkipOn(){return WS&&WS.mode==='rev'&&!WS.perWord&&!WS.one&&Array.isArray(WS.list)}
+function amWordLearn(){
+  if(wSkipOn()){WS.skip=(WS.skip||[]).filter(k=>WS.list.indexOf(k)>=WS.i&&AMS.w[k]);
+    if(WS.res)WS.skip=WS.skip.filter(k=>k!==WS.list[WS.i]);
+    /* coming back (another screen before, or a reload): the skipped words first */
+    if(!WS.res&&WS.skip.length&&!['amwl','ampath'].includes(window.PREVSCR)){const rest=WS.list.slice(WS.i).filter(k=>!WS.skip.includes(k));WS.list=WS.list.slice(0,WS.i).concat(WS.skip.filter(k=>WS.list.indexOf(k)>=WS.i),rest);wSave()}}
+  const r=amWordLearn0();
+  try{if(wSkipOn()&&S.screen==='amwl'&&WS.i<WS.list.length&&WS.view==null){const k=WS.list[WS.i],sk=(WS.skip||[]).filter(x=>x!==k);
+    if(sk.length){const d=document.createElement('div');d.className='am-skipbar';d.innerHTML=`<span>דילגת על:</span>${sk.map(x=>`<button class="pill" data-skipgo="${esc(x)}" dir="ltr">${esc((AMS.w[x]||{}).e||x)}</button>`).join('')}`;
+      const at=app.querySelector('.am-mpath')||app.querySelector('.am-card');if(at)at.parentNode.insertBefore(d,at)}
+    if(!WS.res&&WS.list.length-WS.i>1){const b=document.createElement('button');b.className='link small-link am-skip';b.id='wSkip';b.textContent='⏭ לדלג על המילה – לחזור אליה אחר כך';
+      const at=$('wGive')||$('trIdk');if(at)at.insertAdjacentElement('afterend',b);else{const c=app.querySelector('.screen');c&&c.appendChild(b)}}
+    const sb=$('wSkip');if(sb)sb.onclick=()=>{const kk=WS.list[WS.i];WS.list.splice(WS.i,1);WS.list.push(kk);WS.skip=[...new Set((WS.skip||[]).concat(kk))];WS.res=null;WS.hint=0;WS.cur=null;WS.shown=null;wSave();draw();window.scrollTo(0,0)};
+    app.querySelectorAll('[data-skipgo]').forEach(b=>b.onclick=()=>{const kk=b.dataset.skipgo,j=WS.list.indexOf(kk);if(j<0)return;const cur=WS.list[WS.i];
+      WS.list.splice(j,1);WS.list.splice(WS.i,0,kk);
+      /* the word on screen (not answered) waits as skipped instead */if(!WS.res&&cur&&cur!==kk){const jc=WS.list.indexOf(cur,WS.i+1);if(jc>=0){WS.list.splice(jc,1);WS.list.push(cur)}WS.skip=[...new Set(WS.skip.concat(cur))]}
+      WS.skip=WS.skip.filter(x=>x!==kk);WS.res=null;WS.hint=0;WS.cur=null;WS.shown=null;wSave();draw();window.scrollTo(0,0)})}}catch(e){}
+  return r}
 function wNextWord(){WS.nwOpen=0;WS.e2hOther='';WS.draft='';WS.busy=false;WS.cur=null;
   /* remember the answered word, so she can go back to it */
   {const k=WS.list[WS.i],r=WS.res;if(k&&r&&(r.rec||r.ok!=null||r.ai)){const hid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
