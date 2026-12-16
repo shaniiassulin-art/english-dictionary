@@ -23,7 +23,11 @@ OUT = f'{ROOT}/audio/{kind}'
 os.makedirs(OUT, exist_ok=True)
 
 jobs = {}
-if kind == 'x':
+if kind == 'p':
+    # the exam sentences used in the reviews (sPoolX, saved to src/auds_all.json) -> audio/s/<fnv(sentence)>.mp3 (Dec 16, her request: a sentence plays within a second)
+    OUT = f'{ROOT}/audio/s'
+    for t in json.load(open(f'{ROOT}/src/auds_all.json')): jobs[fnv(t)] = t
+elif kind == 'x':
     import re
     OUT = f'{ROOT}/audio/w'
     A = json.load(open(f'{ROOT}/src/amiram.json'))

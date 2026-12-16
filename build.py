@@ -15,6 +15,9 @@ _am["mf"] = __import__("json").loads((src / "mfreq.json").read_text(encoding="ut
 import sys as _s; _s.path.insert(0, str(Path(__file__).parent / "tools")); from audio_util import fnv as _fnv
 _ax = __import__("json").loads((src / "audx.json").read_text(encoding="utf-8")) if (src / "audx.json").exists() else []
 _ax = [w for w in _ax if (Path(__file__).parent / "audio" / "w" / (_fnv(w) + ".mp3")).exists()]  # only forms whose recording exists
+_as = __import__("json").loads((src / "auds_all.json").read_text(encoding="utf-8")) if (src / "auds_all.json").exists() else []
+_as = [t for t in _as if (Path(__file__).parent / "audio" / "s" / (_fnv(t) + ".mp3")).exists()]  # exam sentences whose recording exists
+page = page.replace("__AUDS__", __import__("json").dumps(_as, ensure_ascii=False, separators=(",", ":")))
 page = page.replace("__AUDX__", __import__("json").dumps(_ax, separators=(",", ":")))
 page = page.replace("__EXTRA__", __import__("json").dumps(extra, ensure_ascii=False, separators=(",", ":")))
 i = page.index('<div class="app"')

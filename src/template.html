@@ -698,6 +698,8 @@ const SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjE
 const WORDSET=new Set(RAW.map(r=>r.e));
 /* Dec 16 (her report: a tapped word in a sentence sounded only seconds later – the online voice / Gemini voice): every other word form in the exam texts and example sentences has its own recording (tools/gen_audio.py x) */
 const AUDX=new Set(__AUDX__);
+/* the exam sentences used in the reviews, recorded (tools/gen_audio.py p) */
+const AUDS=new Set(__AUDS__);
 /* base: 0 = audio folder next to the page, 1-2 = copies of the GitHub repo (used when the page was uploaded without the folder) */
 const AU={el:null,base:0,end:null,unlocked:false,ok0:false,miss0:0};
 function audioEl(){if(!AU.el){const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','');AU.el=a}return AU.el}
@@ -772,8 +774,10 @@ function playUrl1(u,wait){if(MUTED())return Promise.resolve(true);AUDT=Date.now(
     if(wait)st=setTimeout(()=>{if(!(a.currentTime>0)){try{a.pause()}catch(e){}fin(false)}},wait);
     try{a.src=u;a.playbackRate=1;const p=a.play();p&&p.catch(()=>fin(false))}catch(e){fin(false)}})}
 function playUrl(u){if(typeof u==='string'&&u.startsWith('tts:')){const t=u.slice(4);
-    const order=[TTSOK,...TTSRC.map((_,i)=>i).filter(i=>i!==TTSOK)];
-    const tryI=j=>j>=order.length?Promise.resolve(false):playUrl1(TTSRC[order[j]](t),3500).then(ok=>{if(ok===false)return tryI(j+1);if(ok&&order[j]!==TTSOK){TTSOK=order[j];LS.set('dictTtsSrc',String(TTSOK))}return ok});
+    /* a source that failed in the last 6 hours is tried last (Dec 16, her request – a voice within a second, not after several failing tries) */
+    let bad={};try{bad=JSON.parse(LS.get('dictTtsBad')||'{}')}catch(e){}const fresh=i=>!(bad[i]&&Date.now()-bad[i]<6*3600e3);
+    const ids=[TTSOK,...TTSRC.map((_,i)=>i).filter(i=>i!==TTSOK)],order=ids.filter(fresh).concat(ids.filter(i=>!fresh(i)));
+    const tryI=j=>j>=order.length?Promise.resolve(false):playUrl1(TTSRC[order[j]](t),2000).then(ok=>{if(ok===false){bad[order[j]]=Date.now();LS.set('dictTtsBad',JSON.stringify(bad));return tryI(j+1)}if(bad[order[j]]){delete bad[order[j]];LS.set('dictTtsBad',JSON.stringify(bad))}if(ok&&order[j]!==TTSOK){TTSOK=order[j];LS.set('dictTtsSrc',String(TTSOK))}return ok});
     return tryI(0)}
   return playUrl1(u)}
 const enUrl=t=>'tts:'+String(t).slice(0,200);
