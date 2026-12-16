@@ -223,7 +223,7 @@ const WREV_ALL=[null,['סיום הסבבים של היום','משפט בעברי
   ['יום','משפט קל באנגלית','משפט קצר וקל באנגלית (מהשאלות כשיש, אחרת משפט שנכתב בשבילך) – בוחרים את המילה החסרה מתוך 4.'],
   ['3 ימים','הפירוש בעברית','רואים רק את המילה באנגלית, בלי אפשרויות, וכותבים מה הפירוש בעברית.'],
   ['שבוע','תרגום משפט','משפט באורך בינוני (מהשאלות כשיש) – מתרגמים את כל המשפט לעברית.'],
-  ['שבועיים','משפט קשה באנגלית','משפט ארוך וקשה מהשאלות – בוחרים את המילה החסרה מתוך 4. אם אין משפט כזה בשאלות – משפט קל שנכתב בשבילך, כמו בחזרה 2.'],
+  ['שבועיים','משפט קשה באנגלית','משפט ארוך וקשה מהשאלות – בוחרים את המילה החסרה מתוך 4. אם אין משפט כזה בשאלות – משפט ברמה בינונית שנכתב בשבילך (ארוך יותר ממשפט קל, טבעי, לא אקדמי).'],
   ['חודש','תרגום משפט קשה','משפט ארוך וקשה מהשאלות (או ברמת המבחן) – מתרגמים את כל המשפט לעברית.']];
 const WLV_ALL=[0,0,1,0,2,3,3];
 const WREV=WKEEP.map(i=>WREV_ALL[i]),WLV=WKEEP.map(i=>WLV_ALL[i]);/* sentence level per review: 1 easy · 2 medium · 3 hard; 0 (a Hebrew task – its English fallback) counts as easy */
@@ -2922,20 +2922,21 @@ const wHas=(t,w)=>!!blankOut(t,w.e)&&new RegExp('\\b'+w.e.toLowerCase().replace(
 /* the sentence of a review: chosen once per review (kept in w.rv until it is graded), never one she already had */
 const RVP={},RVERR={};
 const wBadSense=(w,r)=>!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he));
-function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en&&(WS.res||!(wProper(cu.en,w)||((wSM(w)||{}).lv===1&&QSRC[cu.src]&&sLvl(cu.en,cu.src)===3)||wBadSense(w,cu)))){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
+function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en&&(WS.res||!(wProper(cu.en,w)||((wSM(w)||{}).lv===1&&QSRC[cu.src]&&sLvl(cu.en,cu.src)===3)||((wSM(w)||{}).lv>=3&&cu.src!=='ai'&&sLvl(cu.en,cu.src)===1)||wBadSense(w,cu)))){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
   /* a stored sentence that doesn't fit (the word inside a name, or a hard exam sentence in an easy review) is dropped before answering */
-  if(w.rv&&w.rv.st===tg&&w.rv.en&&!(WS&&WS.res)&&(wProper(w.rv.en,w)||(sm.lv===1&&QSRC[w.rv.src]&&sLvl(w.rv.en,w.rv.src)===3)||wBadSense(w,w.rv))){w.used=[...(w.used||[]),w.rv.en].slice(-24);delete w.rv;if(WS&&WS.cur&&WS.cur.k===wK(w))WS.cur=null;amSave()}
+  if(w.rv&&w.rv.st===tg&&w.rv.en&&!(WS&&WS.res)&&(wProper(w.rv.en,w)||(sm.lv===1&&QSRC[w.rv.src]&&sLvl(w.rv.en,w.rv.src)===3)||(sm.lv>=3&&w.rv.src!=='ai'&&sLvl(w.rv.en,w.rv.src)===1)||wBadSense(w,w.rv))){w.used=[...(w.used||[]),w.rv.en].slice(-24);delete w.rv;if(WS&&WS.cur&&WS.cur.k===wK(w))WS.cur=null;amSave()}
   if(w.rv&&w.rv.st===tg&&w.rv.en){if(WS&&WS.list&&WS.list[WS.i]===wK(w)&&!WS.res)WS.cur=Object.assign({k:wK(w)},w.rv);return w.rv}const k=wK(w),lv=sm.lv;if(RVP[k]||RVERR[k])return null;
   const c=wCard(w),used=new Set([...(w.used||[]),...(w.trs||[]).map(t=>t.en),c&&c.s].filter(Boolean)),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h),P=(sPoolX()||[]).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&!wProper(p.t,w)&&(!multi||(p.he&&pSense(w,p.he))));
   const ex=P.filter(p=>QSRC[p.src]),at=l=>ex.filter(p=>p.lvl===l),rnd=a=>a[Math.floor(Math.random()*Math.min(a.length,6))];
   const order=lv===1?[at(1)]:lv===2?[at(2),at(1)]:[at(3),at(2)];
   /* Nov 30 (her request): a hard review with no exam sentence gets an easy sentence like review 2 – never a made-up hard one */
-  const gl=lv>=3?1:lv;
+  /* Dec 16 (her request – "too easy for review 4"): review 4 without an exam sentence gets a MEDIUM sentence (was easy, Nov 30) */
+  const gl=lv>=3?2:lv;
   const set=p=>{const L=wLive(w);L.rv={st:tg,en:p.t,he:p.he||'',src:p.src,lab:p.lab||''};L.t=amNow();if(WS&&WS.list&&WS.list[WS.i]===k){WS.cur=Object.assign({k},L.rv);wSave()}if(p.he)TRC[p.t.toLowerCase()]={h:p.he,src:'הספר'};amSave();
     if(!p.he){amTrans(p.t).then(r=>{const L2=wLive(w);if(L2.rv&&L2.rv.en===p.t&&!L2.rv.he){L2.rv.he=r&&r.h||'';amSave();if(S.screen==='amwl')amRedrawKeep()}})}return L.rv};
   for(const a of order)if(a.length)return set(lv===1?rnd(a.slice().sort((x,y)=>x.t.length-y.t.length)):rnd(shuffle(a.slice())));
   /* no exam sentence: another card's example in this meaning (easy, checked by its Hebrew translation) – at once, before asking Gemini (Dec 7) */
-  {const D=dSents(w).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)),a=D.filter(p=>p.lvl===1);if(D.length)return set(rnd((a.length?a:D).slice().sort((x,y)=>x.t.length-y.t.length)))}
+  {const D=dSents(w).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&(gl<2||p.lvl>=2)),a=D.filter(p=>p.lvl===1);if(D.length)return set(rnd((a.length?a:D).slice().sort((x,y)=>x.t.length-y.t.length)))}
   const any=()=>{/* Dec 3 (her request): an easy review gets an easy sentence even here – level 1 only, else the card's example, else the shortest */const a=P.filter(p=>gl===1?p.lvl===1:Math.abs(p.lvl-gl)<=1);if(a.length)return set(rnd(shuffle(a.slice())));const cs=c&&c.s&&wHas(c.s,w)&&!used.has(c.s)&&!wProper(c.s,w)?{t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''}:null;if(gl===1&&cs)return set(cs);if(P.length)return set(P.slice().sort((x,y)=>x.t.length-y.t.length)[0]);if(cs)return set(cs);/* Dec 9 (her screenshot – a sentence she already had came back): the card's example only when she never had it; otherwise the task falls back instead (wTaskNow) */if(c&&c.s&&wHas(c.s,w)&&![...(w.used||[]),...(w.trs||[]).map(t=>t&&t.en)].includes(c.s))return set({t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''});RVERR[k]='לא נמצא משפט חדש למילה הזו.';return null};
   if(!GKEY())return any();
   RVP[k]=1;(async()=>{const c=await genChecked(w,bad=>promptTrSent(w,[...new Set([...used,...wSeenEn(w),...bad])].slice(-10),gl)+(bad.length?`\nThese were rejected as unnatural or ambiguous – write different ones: ${JSON.stringify(bad)}`:''),
