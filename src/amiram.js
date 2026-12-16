@@ -373,6 +373,25 @@ function heMatch(typed,h){const a=heNorm(typed);if(a.length<2)return false;const
     const at=a.split(' ').map(strip),mt=m.split(' ').map(strip);return at.some(x=>x.length>=3&&mt.some(y=>y.length>=3&&(x===y||x.startsWith(y)||y.startsWith(x))))})}
 function lev(a,b){a=a.toLowerCase();b=b.toLowerCase();const d=[...Array(b.length+1).keys()];
   for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+/* Dec 16 (her request – "in the reviews every option must fit the sentence grammatically"): the options are shown in the form the word has in the sentence
+   (published → included, performing → conducting…), like the exam; the value of each option stays its dictionary word */
+let IRRINV=null;
+function wTok(s,e){if(!s||!e)return '';const st=e.toLowerCase().slice(0,Math.max(3,e.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const m=new RegExp('\\b'+st+'[a-z]*','i').exec(s);if(m)return m[0];
+  const lo=e.toLowerCase();const m2=String(s).match(/[A-Za-z]+/g)||[];return m2.find(x=>IRR[x.toLowerCase()]===lo)||''}
+function wFormKind(tok,e){tok=String(tok||'').toLowerCase();e=String(e||'').toLowerCase();if(!tok||tok===e||/\s/.test(e))return '';
+  if(IRR[tok]===e){const L=Object.keys(IRR).filter(f=>IRR[f]===e);return L.length>1&&tok===L[L.length-1]?'en':'ed'}
+  if(/ing$/.test(tok)&&!/ing$/.test(e))return 'ing';if(/ed$/.test(tok)&&!/ed$/.test(e))return 'ed';if(/ly$/.test(tok)&&!/ly$/.test(e))return 'ly';if(tok===e+'s'||tok===e+'es'||/[^aeiou]y$/.test(e)&&tok===e.slice(0,-1)+'ies')return 's';return ''}
+function wInfl(o,kind){if(!kind)return o;const ws=String(o).split(' ');let v=ws[0].toLowerCase();
+  if(!IRRINV){IRRINV={};for(const [f,b] of Object.entries(IRR)){(IRRINV[b]=IRRINV[b]||[]).push(f)}}
+  const cvc=/^[^aeiou]*[aeiou][bdgklmnprtv]$/.test(v);
+  if(kind==='ed'||kind==='en'){const L=IRRINV[v];if(L&&L.length){/* IRR lists the past first, the participle last (began, begun) */v=kind==='en'?L[L.length-1]:L[0]}
+    else v=/e$/.test(v)?v+'d':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ied':cvc?v+v.slice(-1)+'ed':v+'ed'}
+  else if(kind==='ing')v=/ie$/.test(v)?v.slice(0,-2)+'ying':/[^e]e$/.test(v)&&v!=='be'?v.slice(0,-1)+'ing':cvc?v+v.slice(-1)+'ing':v+'ing';
+  else if(kind==='s')v=/(s|x|z|ch|sh)$/.test(v)?v+'es':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':v+'s';
+  else if(kind==='ly')v=/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ily':/le$/.test(v)?v.slice(0,-1)+'y':v+'ly';
+  ws[0]=v;return ws.join(' ')}
+/* the label of every option for this sentence: the answer as it is written in the sentence, the others in the same form */
+function wOptLab(w,en){const tok=wTok(en,w.e),me=w.e.toLowerCase();let kind=wFormKind(tok,w.e);if(kind==='ed'&&tok){const pre=(String(en).slice(0,String(en).indexOf(tok)).match(/([A-Za-z']+)\W*$/)||[])[1];if(/^(have|has|had|having|been|be|is|are|was|were|being|am|get|gets|got|'ve|'s)$/i.test(pre||''))kind='en'}return o=>String(o).toLowerCase()===me&&kind?tok.toLowerCase():wInfl(o,kind)}
 function blankOut(s,e){if(!s)return '';const st=e.toLowerCase().slice(0,Math.max(3,e.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const r=new RegExp('\\b'+st+'[a-z]*','i');return r.test(s)?s.replace(r,m=>'_'.repeat(Math.max(4,m.length))):''}
 
@@ -491,14 +510,15 @@ async function wBatchPrep(){if(!GKEY()||!WS||!WS.list)return;const Q=[];BQ=Q;try
 async function optBatch(){if(!GKEY()||!WS||!WS.list)return;const L=[];
   for(let j=WS.i+1;j<WS.list.length&&L.length<14;j++){const k=WS.list[j],w=AMS.w[k];if(!w)continue;let t='';try{t=wTaskNow(w)}catch(e){continue}let sent='',isHe=false,enS='';
     try{if(t==='mc'&&wRevNow(w)){const r=wRevSent(w);if(r&&r.en){heClashFix(w);sent=blankOut(r.en,w.e)}}else if(t==='hecl'){const r=wHeRev(w);if(r&&r.he){heClashFix(w);sent=r.he;isHe=true;enS=r.en||''}}}catch(e){}
-    if(sent&&!optOk(w,sent)&&!OPTP[optKey(w,sent)])L.push({w,k,sent,isHe,enS,wrong:wOpts(w).filter(o=>o!==w.e)})}
+    if(sent&&!optOk(w,sent)&&!OPTP[optKey(w,sent)]){const LB=wOptLab(w,isHe?enS:(wRevSent(w)||{}).en||''),wr=wOpts(w).filter(o=>o!==w.e),back={};wr.concat(w.e).forEach(o=>back[LB(o).toLowerCase()]=o.toLowerCase());L.push({w,k,sent,isHe,enS,wrong:wr,lw:wr.map(LB),la:LB(w.e),back})}}
   if(!L.length)return;let R=null;
   try{const pr=`Vocabulary questions for a Hebrew-speaking student: in each, she chooses the English word that fills the gap. The student tells words apart only by their Hebrew meaning, so an option whose Hebrew translation is the same as the answer's (e.g. who / which / that = אשר / ש-), a synonym, a more general / more specific word (rodent for rat), or any word that makes a grammatical, sensible sentence – even with a somewhat different meaning (e.g. once / when / however for connectors) – ALSO fits. Put each option into the gap and read the sentence. Be strict. Judge each option alone: would a teacher have to accept it as a correct answer? Nouns of the same family fit too (e.g. «The ___ weakened him»: illness, infection, disease, injury all fit). When you are not sure – count it as fitting.
 `+`The intended answer is NOT given (all options are listed in random order) – list in also_fit EVERY option that fits. For an English sentence: it gives a grammatical, natural, sensible sentence a native speaker could really say. For a Hebrew sentence (she sees only the Hebrew): it fits when it gives a natural sentence in the English gap OR its Hebrew translation makes sense in the Hebrew gap (e.g. «The doctor must ___ the surgery»: perform, conduct both fit).
-`+L.map((x,i)=>`${i+1}. ${x.isHe?`Hebrew sentence (gap = the hidden Hebrew word): «${x.sent}»${x.enS?` | the same in English with the gap: «${blankOut(x.enS,x.w.e)}»`:''} | options: ${JSON.stringify(x.wrong.concat(x.w.e).sort(()=>Math.random()-.5))}`:`Sentence: «${x.sent}» | options: ${JSON.stringify(x.wrong.concat(x.w.e).sort(()=>Math.random()-.5))}`}`).join('\n')+`
-JSON: {"results":[{"also_fit":["..."]}, … one per question, in order]}`;
+`+L.map((x,i)=>`${i+1}. ${x.isHe?`Hebrew sentence (gap = the hidden Hebrew word): «${x.sent}»${x.enS?` | the same in English with the gap: «${blankOut(x.enS,x.w.e)}»`:''} | options: ${JSON.stringify(x.lw.concat(x.la).sort(()=>Math.random()-.5))}`:`Sentence: «${x.sent}» | options: ${JSON.stringify(x.lw.concat(x.la).sort(()=>Math.random()-.5))}`}`).join('\n')+`
+Also list in "gram" every option that is NOT grammatically correct in the (English) gap – wrong part of speech or form; on the exam all options fit grammatically and only one fits the meaning.
+JSON: {"results":[{"also_fit":["..."],"gram":["..."]}, … one per question, in order]}`;
     const r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1,max:900,hedge:5000,bg:1}),new Promise(z=>setTimeout(()=>z(null),60000))]);R=r&&r.j&&Array.isArray(r.j.results)?r.j.results:null}catch(e){}
-  if(!R)return;L.forEach((x,i)=>{const a=R[i]&&Array.isArray(R[i].also_fit)?R[i].also_fit.map(y=>String(y).toLowerCase()).filter(y=>x.wrong.some(o=>o.toLowerCase()===y)):null;if(!a)return;
+  if(!R)return;L.forEach((x,i)=>{const a=R[i]&&Array.isArray(R[i].also_fit)?R[i].also_fit.concat(Array.isArray(R[i].gram)?R[i].gram:[]).map(y=>String(y).toLowerCase().trim()).map(y=>x.back[y]||y).filter(y=>x.wrong.some(o=>o.toLowerCase()===y)):null;if(!a)return;
     if(!a.length){OPTV[optKey(x.w,x.sent)]=(WS.opts[x.k]||[]).join('|')}else{WS.optBan=WS.optBan||{};WS.optBan[x.k]=[...new Set((WS.optBan[x.k]||[]).concat(a))];delete WS.opts[x.k]}});
   OPTVS.save();wSave()}
 /* Dec 7 (her request – "find another way"): everything is made in the background as soon as the app opens on the hub, long before she gets there:
@@ -2946,21 +2966,22 @@ async function optCheck(w,sent,isHe,enS){const k=wK(w),key=optKey(w,sent);if(OPT
   for(let n=0;n<3;n++){const O=wOpts(w),wrong=O.filter(o=>o!==w.e);
     /* Dec 9 (her request – no "my answer fits too" button; never two sensible answers): an English sentence is judged BLIND – the options in random order,
        without saying which is the answer – so the model doesn't lean towards the answer; every option that makes a correct, sensible sentence is reported */
-    const mix=O.slice().sort(()=>Math.random()-.5);
+    const en0=enS||(WS.shown&&WS.shown.k===k?WS.shown.en:'')||'',LB=wOptLab(w,en0),back={};O.forEach(o=>back[LB(o).toLowerCase()]=o.toLowerCase());
+    const mix=O.map(LB).sort(()=>Math.random()-.5);
     /* Dec 16 (her screenshot: "הרופא המוכשר חייב ___ ניתוח" with perform and conduct – both fit): a Hebrew sentence is judged blind too, on both sides –
        the English original with the gap (would the option make a natural sentence there?) and the Hebrew sentence (could the option be the hidden Hebrew word?) */
     const pr=isHe?heBlindPr(sent,enS?blankOut(enS,w.e):'',mix)
-      :`Sentence with a gap: «${sent}»\nOptions: ${JSON.stringify(mix)}.\nYou do NOT know which option the teacher intended. Put EACH option into the gap and read the whole sentence. List every option that gives a grammatical, natural and sensible English sentence that a native speaker could really say – even if it means something different (e.g. "She didn't ___ her plans": mention, change, share, cancel all work; perform does not sound natural). Synonyms, a more general / more specific word (rodent for rat), nouns of the same family (illness / infection / disease) and connectors that work (once / when / however) all count. When you are not sure an option works – list it.\nJSON: {"fit":["..."]}`;
+      :`Sentence with a gap: «${sent}»\nOptions: ${JSON.stringify(mix)}.\nYou do NOT know which option the teacher intended. Put EACH option into the gap and read the whole sentence. List every option that gives a grammatical, natural and sensible English sentence that a native speaker could really say – even if it means something different (e.g. "She didn't ___ her plans": mention, change, share, cancel all work; perform does not sound natural). Synonyms, a more general / more specific word (rodent for rat), nouns of the same family (illness / infection / disease) and connectors that work (once / when / however) all count. When you are not sure an option works – list it.\nAlso list in "gram" every option that is NOT grammatically correct in the gap (wrong part of speech, wrong form, needs another preposition) – on the exam all options fit the sentence grammatically and only one fits the meaning.\nJSON: {"fit":["..."],"gram":["..."]}`;
     let r=null;try{r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1}),new Promise(z=>setTimeout(()=>z(null),9000))])}catch(e){}
     if(!OPTP[key])return clearTimeout(tm);
-    const arr=r&&r.j&&(Array.isArray(r.j.fit)?r.j.fit:Array.isArray(r.j.also_fit)?r.j.also_fit:null),bad=arr?arr.map(x=>String(x).toLowerCase().trim()).filter(x=>wrong.some(o=>o.toLowerCase()===x)):null;
+    const arr=r&&r.j&&(Array.isArray(r.j.fit)?r.j.fit:Array.isArray(r.j.also_fit)?r.j.also_fit:null),gr=r&&r.j&&Array.isArray(r.j.gram)?r.j.gram:[],bad=arr?arr.concat(gr).map(x=>String(x).toLowerCase().trim()).map(x=>back[x]||x).filter(x=>wrong.some(o=>o.toLowerCase()===x)):null;
     if(!bad){if(!n)fail=1;break}if(!bad.length||Date.now()-t0>11000)break;
     WS.optBan=WS.optBan||{};WS.optBan[k]=[...new Set((WS.optBan[k]||[]).concat(bad))];delete WS.opts[k]}
   clearTimeout(tm);done()}
 /* in a Hebrew sentence she sees only Hebrew, so a wrong option with the same Hebrew meaning as the answer fits too (Dec 2, her screenshot:
    "זה הבית ___ קניתי" – which and who are both אשר / ש-): such options are banned for this word and drawn again, before any Gemini check */
 const hePh=h=>String(h||'').replace(/\(.*?\)/g,' ').split(/[,/;·]+/).map(x=>x.replace(/[^א-ת\-־]+/g,'').replace(/־/g,'-')).filter(Boolean);
-function heBlindPr(he,enGap,opts){return `A vocabulary question for a Hebrew-speaking student. She sees ONLY this Hebrew sentence with a gap and chooses the English word for the hidden Hebrew word: «${he}»${enGap?`\nThe same sentence in English, with the gap: «${enGap}»`:''}\nOptions (random order): ${JSON.stringify(opts)}.\nYou do NOT know which option the teacher intended. For EACH option check two things: (a)${enGap?' put it into the English gap – is it a grammatical, natural sentence a native speaker could say (e.g. "The doctor must ___ the surgery": perform, conduct, do all work)?':' –'} (b) translate it to Hebrew and put that into the Hebrew gap – is it grammatical and sensible? List EVERY option for which (a) or (b) works – synonyms, a more general / more specific word, nouns of the same family, words with the same Hebrew translation (who / which / that = אשר / ש-). When you are not sure – list it.\nJSON: {"fit":["..."]}`}
+function heBlindPr(he,enGap,opts){return `A vocabulary question for a Hebrew-speaking student. She sees ONLY this Hebrew sentence with a gap and chooses the English word for the hidden Hebrew word: «${he}»${enGap?`\nThe same sentence in English, with the gap: «${enGap}»`:''}\nOptions (random order): ${JSON.stringify(opts)}.\nYou do NOT know which option the teacher intended. For EACH option check two things: (a)${enGap?' put it into the English gap – is it a grammatical, natural sentence a native speaker could say (e.g. "The doctor must ___ the surgery": perform, conduct, do all work)?':' –'} (b) translate it to Hebrew and put that into the Hebrew gap – is it grammatical and sensible? List EVERY option for which (a) or (b) works – synonyms, a more general / more specific word, nouns of the same family, words with the same Hebrew translation (who / which / that = אשר / ש-). When you are not sure – list it.\nAlso list in "gram" every option that is NOT grammatically correct in the English gap (wrong part of speech or form) – all options must fit the sentence grammatically and only one the meaning.\nJSON: {"fit":["..."],"gram":["..."]}`}
 function heClash(w,e){const A=heToks(w.h),P=new Set(hePh(w.h));
   return (wE2H()[String(e).toLowerCase()]||[]).some(h=>hePh(h).some(x=>P.has(x))||[...heToks(h)].some(t=>A.has(t)))}
 function heClashFix(w){const k=wK(w);for(let n=0;n<4;n++){const O=wOpts(w),bad=O.filter(o=>o!==w.e&&heClash(w,o)).map(o=>o.toLowerCase());if(!bad.length)return;
@@ -3237,9 +3258,9 @@ function amWordLearn0(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wA
       const O=res&&res.opts&&res.opts.length?res.opts:wOpts(w);
       const oSent=task==='hecl'?heS:mcS,oWait=!res&&oSent&&!optOk(w,oSent);if(oWait)optCheck(w,oSent,task==='hecl',task==='hecl'&&heR?heR.en:'');
       if(oWait){h+=`<div class="am-card"><p class="hint center" style="margin:0">⏳ מכינה תשובות שרק אחת מהן מתאימה…</p></div></div>`;app.innerHTML=h;$('bk').onclick=()=>{wSave();go({screen:WS.from||'amw'})};wPrevBind();return}
-      h+=`<div class="am-opts">${O.map(o=>`<button class="am-opt${res?(o===w.e||res.also&&o===res.typed?' right':o===res.typed?' wrong':''):''}" data-wmc="${esc(o)}" ${res?'aria-disabled="true"':''}><span>${esc(o)}</span><i class="am-osay" data-amsay="${esc(o)}" role="button" aria-label="השמעה">${SPK}</i></button>`).join('')}</div>`;
+      const OL=wOptLab(w,task==='hecl'?(heR&&heR.en||''):mcF);h+=`<div class="am-opts">${O.map(o=>`<button class="am-opt${res?(o===w.e||res.also&&o===res.typed?' right':o===res.typed?' wrong':''):''}" data-wmc="${esc(o)}" ${res?'aria-disabled="true"':''}><span>${esc(OL(o))}</span><i class="am-osay" data-amsay="${esc(OL(o))}" role="button" aria-label="השמעה">${SPK}</i></button>`).join('')}</div>`;
       /* Dec 16 (her request): right under the options – why the answer she chose doesn't fit; an answer that fits too counts as right */
-      if(res&&['hecl','mc'].includes(task)){if(res.also)h+=`<div class="am-altn ok">✓ גם <bdi dir="ltr">${esc(res.also)}</bdi> מתאימה למשפט – נחשב נכון${res.alsoWhy?` · ${bdiEsc(res.alsoWhy)}`:''}</div>`;
+      if(res&&['hecl','mc'].includes(task)){if(res.also)h+=`<div class="am-altn ok">✓ גם <bdi dir="ltr">${esc(OL(res.also))}</bdi> מתאימה למשפט – נחשב נכון${res.alsoWhy?` · ${bdiEsc(res.alsoWhy)}`:''}</div>`;
         else if(res.altP)h+=`<div class="am-altn">⏳ בודקת למה <bdi dir="ltr">${esc(res.typed)}</bdi> לא מתאימה…</div>`;
         else if(res.altR){const A=res.altR;h+=`<div class="am-altn">${A.err?`🔎 לא הצלחתי לבדוק למה <bdi dir="ltr">${esc(A.v)}</bdi> לא מתאימה – ${esc(A.err)} <button class="link small-link" id="wAltRe">🔄 לנסות שוב</button>`:`🔎 למה <bdi dir="ltr">${esc(A.v)}</bdi> לא מתאימה: ${A.why?bdiEsc(A.why):'היא לא נותנת משפט נכון והגיוני כאן.'}`}</div>`}}
       if(!res)h+=`${IDKB('wGive')}${EXB('לחצי על המילה שמתאימה למשפט. האפשרויות הן מילים אחרות שאת לומדת – כדי שתלמדי להבחין ביניהן.')}`}
@@ -3392,7 +3413,7 @@ function wBind(w,x){
   const sn=$('wSelfN');if(sn)sn.onclick=()=>{WS.res={ok:false,typed:WS.res.typed};wAfter(w,false);wSave();draw()};
   const cp=$('wCopy');if(cp){setTimeout(()=>{try{cp.focus({preventScroll:true})}catch(e){}},50);cp.oninput=()=>{if(cp.value.trim().toLowerCase()===w.e.toLowerCase()){WS.res.copied=true;wSave();draw()}}}
   /* Nov 30 (her report: after answering it jumped to the next word): a second tap on the same spot right after answering (the bar appears under her finger) is ignored */
-  const ar=$('wAltRe');if(ar)ar.onclick=()=>{if(WS.res&&WS.res.altR){const v=WS.res.altR.v;delete WS.res.altR;wAltCheck(w,v);amRedrawKeep()}};
+  const ar=$('wAltRe');if(ar)ar.onclick=()=>{if(WS.res&&WS.res.altR){const v=WS.res.altR.v0||WS.res.altR.v;delete WS.res.altR;wAltCheck(w,v);amRedrawKeep()}};
   const on=$('wOn');if(on){if(!WS.res||!WS.res.at)WS.res&&(WS.res.at=Date.now());on.onclick=()=>{if(WS.res&&WS.res.at&&Date.now()-WS.res.at<600)return;wNextWord()}}wBadBind()}
 /* "the sentence is wrong" (Nov 25, her request): the sentence never comes back (it goes to w.used and a list of rejected sentences that Gemini is told to avoid); a wrong answer is undone – the word goes back to the state before this question and comes again at the end of the round with another sentence, not graded */
 /* "⚠️ המשפט לא הגיוני": Gemini checks the sentence on screen and fixes it (her request – fix, not replace); a fixed sentence undoes the answer and asks the same question again with it */
@@ -3400,12 +3421,12 @@ const BADP={};
 /* Dec 9 (her request – instead of the "my answer fits too" button): a wrong choice is checked by Gemini – if the sentence with her option is correct
    and sensible too, it isn't counted as a mistake: the answer is undone, the option is banned for the word and the same sentence comes again with
    other options (only while she is still on that answered page) */
-async function wAltCheck(w,v){if(!GKEY()||!WS||!WS.res)return;const k=wK(w),R=WS.res;if(R.task!=='mc'&&R.task!=='hecl')return;const isHe=R.task==='hecl',sent=isHe?(R.he||''):blankOut(R.en||'',w.e);if(!sent)return;
+async function wAltCheck(w,v0){if(!GKEY()||!WS||!WS.res)return;const k=wK(w),R=WS.res,v=wOptLab(w,R.en||'')(v0);if(R.task!=='mc'&&R.task!=='hecl')return;const isHe=R.task==='hecl',sent=isHe?(R.he||''):blankOut(R.en||'',w.e);if(!sent)return;
   R.altP=1;const pr=isHe?`A Hebrew-speaking student saw this Hebrew sentence with a gap: «${sent}»${R.en?` (English original: «${R.en}»)`:''}. The intended answer was "${w.e}" (${w.h}); she chose "${v}". She sees only the Hebrew, so her answer fits when EITHER (a) "${v}" in the gap of the English original gives a grammatical, natural sentence (e.g. «The doctor must ___ the surgery»: perform and conduct both work), OR (b) its Hebrew translation in the Hebrew gap gives a grammatical, sensible sentence. Is it an answer a teacher would have to accept? A clearly odd or illogical sentence is false.\nJSON: {"fits":true or false,"why":"one or two short sentences in simple Hebrew: what her word means and why it does or doesn't fit this sentence"}\n${AIHE}`
     :`English sentence with a gap: «${sent}». The intended answer was "${w.e}"; a student chose "${v}". Put "${v}" into the gap and read the whole sentence. Is it a grammatical, natural and sensible sentence that a native speaker could really say – an answer a teacher would have to accept (even if the meaning differs a little)? Be fair but not lenient: an unnatural collocation or an illogical sentence is false.\nJSON: {"fits":true or false,"why":"one or two short sentences in simple Hebrew: what her word means and why it does or doesn't fit this sentence"}\n${AIHE}`;
   let r=null;try{r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1}),new Promise(z=>setTimeout(()=>z(null),15000))])}catch(e){}
   if(!WS||WS.res!==R||WS.list[WS.i]!==k){if(R)R.altP=0;return}R.altP=0;
-  if(r&&r.j&&r.j.fits===true){wAlsoRight(R,v,String(r.j.why||''));return}R.altR=r&&r.j&&r.j.fits===false?{v,why:String(r.j.why||'')}:{v,err:aiWhyText(r&&r.why||'timeout')};wSave();if(S.screen==='amwl')amRedrawKeep()}
+  if(r&&r.j&&r.j.fits===true){wAlsoRight(R,v0,String(r.j.why||''));return}R.altR=r&&r.j&&r.j.fits===false?{v,v0,why:String(r.j.why||'')}:{v,v0,err:aiWhyText(r&&r.why||'timeout')};wSave();if(S.screen==='amwl')amRedrawKeep()}
 /* Dec 16 (her request – "don't count it as a mistake"): an answer that fits the sentence too is graded as right on the same page (no new question) */
 function wAlsoRight(R,v,why){const sn=R&&R.snap,k=WS.list[WS.i];if(!sn||R.ok)return;let old=null;try{old=JSON.parse(sn.w)}catch(e){}if(!old)return;
   AMS.w[k]=old;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad;WS.qok=sn.qok||0;WS.qbad=sn.qbad||0;
