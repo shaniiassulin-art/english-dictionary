@@ -112,6 +112,7 @@ const STOP=new Set('a an the of to in on at by for and or but is are was were be
 const DSENT=new Set(RAW.flatMap(r=>Array.isArray(r.s)?r.s:[r.s]).filter(Boolean));
 function amSay(t){t=String(t||'').replace(/_{2,}/g,' mmm ').trim();if(!t)return;unlockAudio();
   if(WORDSET.has(t)||DSENT.has(t)){speak(t);return}
+  {const lo=t.toLowerCase().replace(/[^a-z']/g,'');if(lo&&!/\s/.test(t.trim())){if(WORDSET.has(lo)){speak(lo);return}if(AUDX.has(lo)){playFile('w',lo).then(ok=>{if(ok===false)playUrl(enUrl(t))});return}}}
   /* a speaker she tapped keeps working through the slower fallbacks, also in שקט */
   if(typeof MANT!=='undefined'&&Date.now()-MANT<1500)MANT=Date.now()+20000;
   /* no recording (Nov 25, her report: sentence speakers silent): online voice in the <audio> element → Gemini voice (also <audio>, plays on silent mode) → device voice (silenced by iPhone's silent switch – says so) */

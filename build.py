@@ -12,6 +12,10 @@ for f in sorted((src / "amxpl").glob("*.json")) if (src / "amxpl").exists() else
     _am["xp"].update(__import__("json").loads(f.read_text(encoding="utf-8")))
 _am["mf"] = __import__("json").loads((src / "mfreq.json").read_text(encoding="utf-8")) if (src / "mfreq.json").exists() else {}
 (Path(__file__).parent / "amiram.json").write_text(__import__("json").dumps(_am, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+import sys as _s; _s.path.insert(0, str(Path(__file__).parent / "tools")); from audio_util import fnv as _fnv
+_ax = __import__("json").loads((src / "audx.json").read_text(encoding="utf-8")) if (src / "audx.json").exists() else []
+_ax = [w for w in _ax if (Path(__file__).parent / "audio" / "w" / (_fnv(w) + ".mp3")).exists()]  # only forms whose recording exists
+page = page.replace("__AUDX__", __import__("json").dumps(_ax, separators=(",", ":")))
 page = page.replace("__EXTRA__", __import__("json").dumps(extra, ensure_ascii=False, separators=(",", ":")))
 i = page.index('<div class="app"')
 out = (src / "head.html").read_text(encoding="utf-8") + page[:i] + "</head>\n<body>\n" + page[i:] + "\n</body>\n</html>\n"

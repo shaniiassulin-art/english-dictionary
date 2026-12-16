@@ -2,6 +2,8 @@
 
     python3 tools/gen_audio.py w   # words      -> audio/w/<fnv(english)>.mp3
     python3 tools/gen_audio.py s   # sentences  -> audio/s/<fnv(sentence)>.mp3
+    python3 tools/gen_audio.py x   # every other English word form in the exam texts and example sentences
+                                   # -> audio/w/<fnv(lowercase form)>.mp3, list in src/audx.json (the app plays a tapped word from it)
 
 Only missing files are created, so re-run after adding words or sentences.
 Needs: pip install kokoro-onnx soundfile; ffmpeg; and in $KOKORO_DIR the files
@@ -21,14 +23,40 @@ OUT = f'{ROOT}/audio/{kind}'
 os.makedirs(OUT, exist_ok=True)
 
 jobs = {}
-for r in json.load(open(f'{ROOT}/src/words.json')):
+if kind == 'x':
+    import re
+    OUT = f'{ROOT}/audio/w'
+    A = json.load(open(f'{ROOT}/src/amiram.json'))
+    txt = []
+    def walk(o):
+        if isinstance(o, str): txt.append(o)
+        elif isinstance(o, list): [walk(x) for x in o]
+        elif isinstance(o, dict): [walk(v) for kk, v in o.items() if kk not in ('he', 'oh', 'gl', 'hc', 'hw', 'xp', 'mf')]
+    walk(A)
+    W = json.load(open(f'{ROOT}/src/words.json'))
+    for r in W:
+        for s in (r[3] if isinstance(r[3], list) else [r[3]]): txt.append(s or '')
+    for lst in json.load(open(f'{ROOT}/src/private.json'))['lists']:
+        for e, _, s in lst['w']: txt.append(s or '')
+    have = set(r[0] for r in W)
+    from collections import Counter
+    cnt = Counter()
+    for t in txt:
+        for m in re.findall(r"[A-Za-z]+(?:'[a-z]+)?", t):
+            m = m.lower()
+            if (len(m) > 1 or m in ('a', 'i')) and m not in have: cnt[m] += 1
+    forms = sorted(cnt)
+    json.dump(forms, open(f'{ROOT}/src/audx.json', 'w'), separators=(',', ':'))
+    for f in sorted(cnt, key=lambda x: -cnt[x]): jobs[fnv(f)] = f  # the most frequent forms first
+else:
+  for r in json.load(open(f'{ROOT}/src/words.json')):
     if kind == 'w':
         jobs[fnv(r[0])] = spoken_word(r[0])
     else:
         for s in (r[3] if isinstance(r[3], list) else [r[3]]):
             jobs[fnv(s)] = s
-# private-lesson lists (src/private.json): [english, hebrew, sentence]
-for lst in json.load(open(f'{ROOT}/src/private.json'))['lists']:
+  # private-lesson lists (src/private.json): [english, hebrew, sentence]
+  for lst in json.load(open(f'{ROOT}/src/private.json'))['lists']:
     for e, _, s in lst['w']:
         if kind == 'w':
             jobs[fnv(e)] = spoken_word(e)
@@ -44,7 +72,7 @@ for h, text in jobs.items():
     f = f'{OUT}/{h}.mp3'
     if os.path.exists(f):
         continue
-    samples, sr = k.create(text, voice='af_heart', speed=0.9 if kind == 'w' else 0.95, lang='en-us')
+    samples, sr = k.create(text, voice='af_heart', speed=0.9 if kind in ('w', 'x') else 0.95, lang='en-us')
     sf.write(tmp, samples, sr)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', trim,
                     '-ac', '1', '-ar', '22050', '-b:a', '24k', f + '.part.mp3'], check=True)
