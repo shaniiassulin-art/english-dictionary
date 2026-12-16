@@ -759,11 +759,24 @@ function playFile(kind,text,rate){if(MUTED())return Promise.resolve(true);AUDT=D
     next()})}
 function cleanEn(t){return t.replace(/\s*\(.*?\)/g,'').replace(/…|\.\.\./g,', ').replace(/^\d+(st|nd|rd|th)\s*-\s*/,'').replace(/\s*-\s*10th$/,'')}
 /* English text without a recording (Nov 25, her report – a tapped word outside the dictionary was silent on iPhone, even from its speaker: device speech is muted by the silent switch and often drops after cancel()): an online voice played in the <audio> element, started inside the tap; resolves false when it can't play */
-function playUrl(u){if(MUTED())return Promise.resolve(true);AUDT=Date.now();stopAudio();const a=audioEl();
-  return new Promise(res=>{let tm=null;const fin=ok=>{if(AU.end!==done)return;AU.end=null;clearTimeout(tm);a.onended=a.onerror=a.onpause=null;res(ok)};const done=ok=>fin(ok);AU.end=done;
-    a.onerror=()=>fin(false);a.onended=()=>fin(true);tm=setTimeout(()=>fin(a.currentTime>0),8000);
+/* Dec 16 (her report: "even when I tap the speaker, no voice from the internet comes"): several online voices, tried one after another –
+   each must start playing within 3.5 s, else the next one; the one that worked last time is tried first (localStorage dictTtsSrc) */
+const TTSRC=[
+  t=>'https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=en&ttsspeed=0.9&q='+encodeURIComponent(t),
+  t=>'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed=0.9&q='+encodeURIComponent(t),
+  t=>'https://api.streamelements.com/kappa/v2/speech?voice=Joanna&text='+encodeURIComponent(t)];
+let TTSOK=+(LS.get('dictTtsSrc')||0)||0;
+function playUrl1(u,wait){if(MUTED())return Promise.resolve(true);AUDT=Date.now();stopAudio();const a=audioEl();
+  return new Promise(res=>{let tm=null,st=null;const fin=ok=>{if(AU.end!==done)return;AU.end=null;clearTimeout(tm);clearTimeout(st);a.onended=a.onerror=a.onpause=a.onplaying=null;res(ok)};const done=ok=>fin(ok);AU.end=done;
+    a.onerror=()=>fin(false);a.onended=()=>fin(true);a.onplaying=()=>clearTimeout(st);tm=setTimeout(()=>fin(a.currentTime>0),20000);
+    if(wait)st=setTimeout(()=>{if(!(a.currentTime>0)){try{a.pause()}catch(e){}fin(false)}},wait);
     try{a.src=u;a.playbackRate=1;const p=a.play();p&&p.catch(()=>fin(false))}catch(e){fin(false)}})}
-const enUrl=t=>'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed=0.9&q='+encodeURIComponent(String(t).slice(0,200));
+function playUrl(u){if(typeof u==='string'&&u.startsWith('tts:')){const t=u.slice(4);
+    const order=[TTSOK,...TTSRC.map((_,i)=>i).filter(i=>i!==TTSOK)];
+    const tryI=j=>j>=order.length?Promise.resolve(false):playUrl1(TTSRC[order[j]](t),3500).then(ok=>{if(ok===false)return tryI(j+1);if(ok&&order[j]!==TTSOK){TTSOK=order[j];LS.set('dictTtsSrc',String(TTSOK))}return ok});
+    return tryI(0)}
+  return playUrl1(u)}
+const enUrl=t=>'tts:'+String(t).slice(0,200);
 function ttsEn(t,rate){if(!TTS||MUTED())return;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(cleanEn(t));u.lang='en-US';u.volume=1;if(voice)u.voice=voice;u.rate=rate||.85;speechSynthesis.speak(u)}catch(e){}}
 /* word (or example sentence) button: recorded file first, device voice only if the file can't play */
@@ -1462,7 +1475,7 @@ function sndSet(m){SNDM=m;AUTO=m==='auto';LS.set('dictSnd',m);if(m==='mute'){try
 function sndPick(after){const O=[['auto','🔊','מצב רץ','כל שמע מושמע מעצמו: המילה, המשפט והשאלה'],['off','🔈','רגיל','שמע רק כשלוחצים על רמקול או על מילה'],['mute','🔇','שקט','שום דבר לא נשמע מעצמו – רק כשלוחצים על רמקול']];
   amSheet('מצב שמע',`<div class="snd-pick">${O.map(([k,i,n,d])=>`<button class="snd-o${SNDM===k?' on':''}" data-snd="${k}"><span class="i">${i}</span><span><b>${n}</b><small>${d}</small></span>${SNDM===k?'<span class="v">✓</span>':''}</button>`).join('')}</div>
   <div class="snd-test"><b>🔧 בדיקת השמעה</b><small>לחצי על כל כפתור – תופיע תוצאה ליד הכפתור</small>
-  ${[['rec','🎙','הקלטה של מילה'],['net','🌐','קול מהרשת'],['dev','📱','קול המכשיר']].map(([k,i,n])=>`<button class="btn secondary" data-sndt="${k}">${i} ${n}</button><div class="hint" id="sndR_${k}"></div>`).join('')}
+  ${[['rec','🎙','הקלטה של מילה'],['net0','🌐','קול מהרשת 1'],['net1','🌐','קול מהרשת 2'],['net2','🌐','קול מהרשת 3'],['dev','📱','קול המכשיר']].map(([k,i,n])=>`<button class="btn secondary" data-sndt="${k}">${i} ${n}</button><div class="hint" id="sndR_${k}"></div>`).join('')}
   <div class="hint">מצב: ${esc(SNDM)} · מקור הקלטות ${AU.base} · ${navigator.userAgent.match(/(iPhone|iPad|Android|Mac)[^;)]*/)?.[0]||''}</div></div>`);
   document.querySelectorAll('[data-sndt]').forEach(b=>b.onclick=()=>sndTest(b.dataset.sndt));
   document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{sndSet(b.dataset.snd);const d=document.getElementById('amSheet');if(d)d.remove();after&&after()})}
@@ -1472,7 +1485,7 @@ function sndTest(k){const out=document.getElementById('sndR_'+k);const say=t=>{i
   stopAudio();const a=audioEl();let done=0;const fin=t=>{if(done)return;done=1;a.onplaying=a.onerror=null;say(t)};
   a.onplaying=()=>fin('✓ מושמע ('+(Date.now()-t0)+' מ״ש) – אם לא שמעת, זו עוצמת הקול של הטלפון');
   a.onerror=()=>fin('✗ הקובץ לא נטען (שגיאה '+((a.error&&a.error.code)||'?')+')');
-  a.src=k==='rec'?AUD_BASES[AU.base]+'w/'+fnv('house')+'.mp3':enUrl('hello, this is a test');try{a.playbackRate=1}catch(e){}
+  a.src=k==='rec'?AUD_BASES[AU.base]+'w/'+fnv('house')+'.mp3':TTSRC[+(k.slice(3)||0)]('hello, this is a test');try{a.playbackRate=1}catch(e){}
   const p=a.play();p&&p.catch(e=>fin('✗ הדפדפן חסם: '+(e&&e.name||'?')));setTimeout(()=>fin('✗ לא התחיל אחרי 8 שנ׳'),8000)}
 /* every screen gets the sound button (her request): screens that don't draw one get a small icon-only one next to their refresh button */
 function sndInject(){if(S.screen==='car'||$('autoBtn'))return;const r=document.querySelector('#app [data-reload]');if(!r||!r.parentNode)return;
