@@ -2336,7 +2336,13 @@ function amWhyBox(id,st){const q=AMD.q[id],a=AMS.a[id]||{},key='why|'+id+'|'+st.
   return h}
 /* one page for "how to solve" (Nov 25, her request – the detailed explanation and the method page repeated each other): the method page shows the detailed explanation's translation / reading / passage, then the method steps, then each option once (the explanation's richer list, the method's as fallback), why the answer is right, the rule + tip, and one question box */
 /* seconds counter on waiting lines (her request): any [data-secs=<start ms>] shows the seconds since then */
-const SOLVET={},SOLVEERR={};setInterval(()=>{document.querySelectorAll('[data-secs]').forEach(e=>{const v=String(Math.floor((Date.now()-+e.dataset.secs)/1000));if(e.textContent!==v)e.textContent=v})},1000);
+const SOLVET={},SOLVEERR={};
+/* Dec 17 (her report: "25 שנ׳" never moved and no retry came): the translation check's retry is driven by this ticker from the saved time (WS.res.until),
+   read fresh each second – it used to be a setTimeout that checked the same session object, which a sync replaces, and iPhone pauses timers in the background */
+setInterval(()=>{document.querySelectorAll('[data-left]').forEach(e=>{const v=String(Math.max(0,Math.ceil((+e.dataset.left-Date.now())/1000)));if(e.textContent!==v)e.textContent=v});
+  try{const R=typeof WS!=='undefined'&&WS&&WS.res;if(!R||!R.pend||!R.until||R.ai||Date.now()<R.until||S.screen!=='amwl')return;const key=WS.list[WS.i],w=AMS.w[key];if(!w||TRLIVE[key])return;
+    R.until=0;R.wait='';TRLIVE[key]=1;wSave();amRedrawKeep();trCheck(w,R.typed,{en:R.en,he:R.he},key)}catch(e){}},1000);
+setInterval(()=>{document.querySelectorAll('[data-secs]').forEach(e=>{const v=String(Math.floor((Date.now()-+e.dataset.secs)/1000));if(e.textContent!==v)e.textContent=v})},1000);
 /* when Gemini can't answer (quota / error), the method page still shows what exists without it (her request): the book's translation, the computed method steps for this question, every option with the book's note and ✓ on the answer, the book's explanation */
 function amSolveOffline(q,id,noX,noM,quiet){if(!q)return '';let o='';
   if(noX){const tr=(AMAI['qtr|'+id]||{}).he||q.he;if(tr)o+=`<h5>תרגום ${q.x?'השאלה':'המשפט'} (מהספר)</h5><p>${bdiEsc(tr)}</p>`}
@@ -3089,7 +3095,7 @@ function wAllMeans(w,e0,h0){const e=String(e0||w.e||'').toLowerCase().trim(),cur
   const c=wCard(w);if(c&&c.others)c.others.forEach(m=>{if(!L.includes(m))L.push(m)});L=[...new Set(L.filter(Boolean))];if(L.length<2)return '';
   const isCur=m=>m===cur||m.split(' / ').includes(cur)||cur.split(' / ').includes(m);
   return `<div class="am-allm"><small>כל הפירושים של המילה</small><ol>${L.map(m=>`<li class="${isCur(m)?'on':''}">${esc(m)}${isCur(m)?' <span>← לומדים עכשיו</span>':''}</li>`).join('')}</ol></div>`}
-function wTrPage(w,h){if(WS.res&&WS.res.rec&&WS.res.en&&!WS.res.he&&!WS.res.heP&&!WS.res.heErr&&!WS.res.pend&&!(w.rv&&w.rv.en===WS.res.en&&w.rv.he)&&!(w.trc&&w.trc.en===WS.res.en&&w.trc.he)){const k0=wK(w),e0=WS.res.en;WS.res.heP=1;setTimeout(()=>trFillHe(w,k0,e0),0)}if(WS.res&&WS.res.pend&&!TRLIVE[wK(w)]&&!WS.res.ai&&!WS.res.rec){if(GKEY()){TRLIVE[wK(w)]=1;trCheck(w,WS.res.typed,{en:WS.res.en,he:WS.res.he},wK(w))}else{WS.res.pend=0;WS.res.err='אין בדיקה חכמה – השווי לתרגום הנכון וסמני בעצמך.'}}
+function wTrPage(w,h){if(WS.res&&WS.res.rec&&WS.res.en&&!WS.res.he&&!WS.res.heP&&!WS.res.heErr&&!WS.res.pend&&!(w.rv&&w.rv.en===WS.res.en&&w.rv.he)&&!(w.trc&&w.trc.en===WS.res.en&&w.trc.he)){const k0=wK(w),e0=WS.res.en;WS.res.heP=1;setTimeout(()=>trFillHe(w,k0,e0),0)}if(WS.res&&WS.res.pend&&!TRLIVE[wK(w)]&&!WS.res.ai&&!WS.res.rec&&!(WS.res.until>Date.now())){if(GKEY()){TRLIVE[wK(w)]=1;trCheck(w,WS.res.typed,{en:WS.res.en,he:WS.res.he},wK(w))}else{WS.res.pend=0;WS.res.err='אין בדיקה חכמה – השווי לתרגום הנכון וסמני בעצמך.'}}
   const k=wK(w),res=WS.res,t=res&&res.en?{en:res.en,he:res.he||(w.rv&&w.rv.en===res.en&&w.rv.he)||(w.trc&&w.trc.he)||'',src:res.src,lab:res.lab}:trSent(w);
   /* the next sentences are made ahead, so there is no wait between words */
   if(WS.step==='tr')setTimeout(()=>{for(let j=1;j<=3;j++){const nx=AMS.w[WS.list[WS.i+j]];if(nx)try{trSent(nx)}catch(e){}}},300);
@@ -3103,7 +3109,7 @@ function wTrPage(w,h){if(WS.res&&WS.res.rec&&WS.res.en&&!WS.res.he&&!WS.res.heP&
     `;return h+'</div>'}/* no "I already know it" skip in learning (her request – the sorting quiz before learning does that) */
   const ai=res.ai;
   if(ai)h+=`<p class="am-fb ${ai.ok?'ok':'bad'}">${ai.ok?'נכון! ✓':res.idk?'לא ידעת – הנה התרגום הנכון':'לא נכון – המילה לא תורגמה בפירוש הנכון'}</p>${ai.feedback&&!res.idk?`<div class="am-box ${ai.ok?'good':'why'}"><p style="margin:0">${bdiEsc(ai.feedback)}</p></div>`:''}${askBox('tr|'+k+'|'+t.en,`Task: translate the English sentence into Hebrew. The learned word: "${w.e}" = "${w.h}".\nEnglish sentence: ${t.en}\nCorrect Hebrew translation: ${t.he||''}\nHer translation: ${res.typed||''}\nVerdict: ${ai.ok?'correct':'wrong'}\nFeedback she got: ${ai.feedback||''}`)}`;
-  else if(res.pend)h+=`<p class="hint center" style="margin:0">⏳ ${res.wait?esc(res.wait):'בודקת את התרגום שלך…'}</p>`;
+  else if(res.pend)h+=`<p class="hint center" style="margin:0">⏳ ${res.wait?esc(res.wait)+(res.until?` · בעוד <b data-left="${res.until}">${Math.max(0,Math.ceil((res.until-Date.now())/1000))}</b> שנ׳`:''):'בודקת את התרגום שלך…'}</p>`;
   else if(res.err)h+=`<p class="hint center" style="margin:0">${esc(res.err)}</p>`;
   h+=`<div class="am-box"><h4>התרגום הנכון</h4><p style="margin:0">${t.he?esc(t.he):res.heErr?'לא הצלחתי לתרגם את המשפט. <button class="link small-link" id="trHeRe">🔄 לנסות שוב</button>':'⏳ מתרגמת…'}</p>${res.idk?'':`<p class="hint" style="margin:6px 0 0">התרגום שלך: ${esc(res.typed||'')}</p>`}</div>`;
   if(!res.rec&&!res.pend&&!ai)h+=GKEY()?`<div class="am-cta"><button class="btn" id="trRetry">🔄 לבדוק שוב</button></div><button class="link small-link" id="trLater" style="align-self:center">להמשיך בלי בדיקה${WS.mode==='new'?'':' (המילה תחזור שוב)'}</button>`:`<p class="center" style="margin:0">התרגום שלך נכון?</p><div class="am-nav"><button class="btn" id="trY">✓ כן</button><button class="btn secondary" id="trN">✗ לא</button></div>`;
@@ -3570,11 +3576,12 @@ async function trFillHe(w,key,en){const R0=WS&&WS.res;if(R0){R0.heErr=0;R0.heP=1
 function trCheck(w,v,t,key){
     (async()=>{let he=t.he;if(!he)he=await trFillHe(w,key,t.en)||'';
       let r=await aiRun('','',null,{prompt:promptTr(w,t.en,he,v),temp:.2});if(!(r&&r.j&&typeof r.j.ok==='boolean'))r=await aiRun('','',null,{prompt:promptTr(w,t.en,he,v),temp:.2});delete TRLIVE[key];const R=WS&&WS.res;if(!R||WS.list[WS.i]!==key||R.typed!==v)return;R.pend=0;
-      if(r&&r.j&&typeof r.j.ok==='boolean'){if(typeof r.j.word_ok==='boolean')r.j.ok=r.j.word_ok;trMeanFix(r.j,w,v);R.ai=r.j;const rf=trRefFix(r.j,he);if(rf)R.he=rf;if(!R.rec)wTrDone(w,!!r.j.ok);R.wait=''}else{
+      if(r&&r.j&&typeof r.j.ok==='boolean'){if(typeof r.j.word_ok==='boolean')r.j.ok=r.j.word_ok;trMeanFix(r.j,w,v);R.ai=r.j;const rf=trRefFix(r.j,he);if(rf)R.he=rf;if(!R.rec)wTrDone(w,!!r.j.ok);R.wait='';R.until=0}else{
         /* Dec 16 (her screenshot: "too many requests in the last minute" and nothing happened): a busy / per-minute failure is retried by itself – 25 s after a per-minute limit, 6 s after a busy answer – up to 5 times, with a line saying so */
         const why=r&&r.why||'timeout',soft=why!=='quota'&&why!=='nokey';R.tries=(R.tries||0)+1;
-        if(soft&&R.tries<5){const ms=why==='rate'?25000:6000;R.pend=1;R.wait=`ג׳מיני עמוס כרגע (${aiWhyText(why)}) – בודקת שוב לבד בעוד ${Math.round(ms/1000)} שנ׳ · ניסיון ${R.tries+1} מתוך 5`;TRLIVE[key]=1;
-          setTimeout(()=>{const R2=WS&&WS.res;if(R2===R&&WS.list[WS.i]===key&&R.pend&&!R.ai){R.wait='';wSave();if(S.screen==='amwl')amRedrawKeep();trCheck(w,v,t,key)}},ms)}
+        const fi=typeof gqFreeIn==='function'?gqFreeIn():0;
+        if(soft&&R.tries<5&&fi>=0){const ms=why==='rate'?Math.max(4000,Math.min(fi+1000,120000)):6000;R.pend=1;R.until=Date.now()+ms;R.wait=`ג׳מיני עמוס כרגע (${aiWhyText(why)}) – בודקת שוב לבד · ניסיון ${R.tries+1} מתוך 5`;delete TRLIVE[key];wSave()}
+        else if(soft&&fi<0){R.wait='';R.until=0;R.err='הבדיקה החכמה לא הצליחה ('+aiWhyText('quota')+').'}
         else{R.wait='';R.err='הבדיקה החכמה לא הצליחה ('+aiWhyText(why)+(R.tries>1?`, ניסיתי ${R.tries} פעמים`:'')+').'}}
       wSave();if(S.screen==='amwl')amRedrawKeep()})()}
 /* the answered page as she saw it, for "→ למילה הקודמת" (Nov 16, her request): saved on this device only (localStorage dictWsHistH, last 40) */

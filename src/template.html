@@ -1230,11 +1230,17 @@ const gkId=k=>String(k).slice(-6);
 function ptReset(){const now=new Date(),pt=new Date(now.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),off=now-pt,m=new Date(pt);m.setHours(24,0,0,0);return m.getTime()+off}
 const GQD=(()=>{try{return JSON.parse(localStorage.getItem('dictGemQD')||'{}')}catch(e){return{}}})(),GQM={};let GQLAST=0;
 const gqDead=(k,m)=>{const id=gkId(k)+'|'+m,t=Date.now();if(GQD[id]&&GQD[id]>t)return 'day';if(GQM[id]&&GQM[id]>t)return 'min';return ''};
-function gqMark(k,m,em){const id=gkId(k)+'|'+m,day=/per.?day|PerDay|daily/i.test(em||'');GQLAST=Date.now();
-  if(day){GQD[id]=ptReset();Object.keys(GQD).forEach(x=>{if(GQD[x]<Date.now())delete GQD[x]});LS.set('dictGemQD',JSON.stringify(GQD))}else GQM[id]=Date.now()+65000;return day}
+/* Dec 17 (her screenshot: "too many requests in the last minute" though she hadn't studied): Google's 429 text often doesn't say "per day" –
+   the limit's name (quotaId …PerDay…) and the wait (retryDelay) are in error.details, so the whole error is read */
+function gqMark(k,m,em){const id=gkId(k)+'|'+m,day=/per.?day|PerDay|daily|RequestsPerDay/i.test(em||'');GQLAST=Date.now();
+  const rd=/retryDelay"?\s*:\s*"?(\d+(?:\.\d+)?)s/.exec(em||'')||/retry in (\d+(?:\.\d+)?)s/i.exec(em||''),wait=rd?Math.min(600,Math.max(5,+rd[1]+1))*1000:65000;
+  if(day){GQD[id]=ptReset();Object.keys(GQD).forEach(x=>{if(GQD[x]<Date.now())delete GQD[x]});LS.set('dictGemQD',JSON.stringify(GQD))}else GQM[id]=Date.now()+wait;return day}
+/* when the first key+model pair is free again (ms from now; 0 = one is free now, -1 = all are out for the day) */
+function gqFreeIn(){const ms=(window.GEMMODELS||[]),ks=gkList();let best=Infinity,t=Date.now();for(const m of ms)for(const k of ks){const id=gkId(k)+'|'+m;if(GQD[id]&&GQD[id]>t)continue;best=Math.min(best,GQM[id]&&GQM[id]>t?GQM[id]-t:0)}return best===Infinity?-1:best}
+const gqDayAny=()=>{const t=Date.now();return Object.values(GQD).some(v=>v>t)};
 let BGNEXT=0;
 let AIFG=0;
-async function aiRun(e,t,onStep,opt){if(opt&&opt.bg){if(Date.now()-GQLAST<10*60e3)return {why:'quota'};const t0=Date.now();while(AIFG>0&&Date.now()-t0<60000)await new Promise(r=>setTimeout(r,400));
+async function aiRun(e,t,onStep,opt){if(opt&&opt.bg){if(Date.now()-GQLAST<10*60e3||gqDayAny())return {why:'quota'};/* Dec 17: once a daily limit was hit, background work stops for the day – the rest is kept for what she asks */const t0=Date.now();while(AIFG>0&&Date.now()-t0<60000)await new Promise(r=>setTimeout(r,400));
     /* background requests one at a time, 3 s apart */while(Date.now()<BGNEXT)await new Promise(r=>setTimeout(r,BGNEXT-Date.now()+50));BGNEXT=Date.now()+(window.BGGAP??6000);/* Dec 16: 6 s apart (was 3) – background work used up the per-minute limit she then hit */if(Date.now()-GQLAST<10*60e3)return {why:'quota'};opt=Object.assign({},opt,{hedge:Math.max(opt.hedge||0,60000)})}
   else{AIFG++;try{return await aiRun0(e,t,onStep,opt)}finally{AIFG--}}return aiRun0(e,t,onStep,opt)}
 async function aiRun0(e,t,onStep,opt){const L=sentList(),row=L.w.find(x=>x[0]===e)||[e,''];
@@ -1251,7 +1257,7 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
   const all=['gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-2.0-flash-lite','gemini-2.0-flash','gemini-2.5-flash','gemini-flash-latest'],good=LS.get('dictGemModel');
   /* models Google no longer offers to this key (404) are remembered and not asked again */
   const gone=new Set(JSON.parse(LS.get('dictGemGone')||'[]'));
-  const MODELS=(good&&all.includes(good)?[good,...all.filter(x=>x!==good)]:all).filter(m=>!gone.has(m));let why='';const noThink=new Set(JSON.parse(LS.get('dictGemNoThink')||'[]'));
+  const MODELS=(good&&all.includes(good)?[good,...all.filter(x=>x!==good)]:all).filter(m=>!gone.has(m));window.GEMMODELS=MODELS;let why='';const noThink=new Set(JSON.parse(LS.get('dictGemNoThink')||'[]'));
   const call=async(mdl,signal,KEY)=>{const gc={responseMimeType:'application/json',temperature:opt&&opt.temp!=null?opt.temp:.2,maxOutputTokens:opt&&opt.max||1400};
     if(!noThink.has(mdl)){if(/2\.5/.test(mdl))gc.thinkingConfig={thinkingBudget:0};else if(/latest/.test(mdl))gc.thinkingConfig={thinkingLevel:'minimal'}}
     /* Dec 7 (her request – explanations took too long): opt.onPart streams the answer (streamGenerateContent, SSE), so the page shows it while it is being written;
@@ -1269,7 +1275,7 @@ Write all explanations in simple, everyday Hebrew, using only regular Hebrew let
       /* a plain (not streamed) answer */if(!txt){try{const d=JSON.parse(raw);txt=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}}
     else{const d=await r.json().catch(()=>({}));const em=(d.error&&d.error.message)||'';
     if(r.status===400&&gc.thinkingConfig&&/think/i.test(em)){noThink.add(mdl);LS.set('dictGemNoThink',JSON.stringify([...noThink]));return call(mdl,signal,KEY)}
-    if(!r.ok)throw {status:r.status,em};
+    if(!r.ok)throw {status:r.status,em:r.status===429?em+' '+JSON.stringify(d.error&&d.error.details||''):em};
     txt=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}
     const m=txt.match(/\{[\s\S]*\}/);if(!m)throw {status:0,em:'empty answer'};
     /* small models sometimes mix Arabic / Yiddish letters into the Hebrew: such an answer is dropped and another model answers */
