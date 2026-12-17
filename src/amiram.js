@@ -1480,7 +1480,11 @@ function amBlock(){if(!AMD)return amLoading();const x=jrBlock(S.jb);if(!x)return
    The step keeps its batch in x.ws (workshop keys 'c:<card id>'). Step 1: quiz / cards / car mode on these cards, like any dictionary group
    (✓ = already known → leaves the learning, ✗ = to learn). Step 2: write the word (he→en) and then choose it in a sentence (the r2 round) –
    after that the words are in the spaced path (20 min, 1, 3, 7, 14, 30 days). */
-function jnBatch(x){if(!x)return [];if(!Array.isArray(x.ws)){const n=Math.max(0,x.n-x.d);jnSet(x,jnGroup(wQueue(Math.max(n*6,60)),n))}
+function jnBatch(x){if(!x)return [];if(!Array.isArray(x.ws)){const n=Math.max(0,x.n-x.d);
+    /* words she already sorted on an earlier day and didn't start come first (Dec 17) */const sw=wSortedWait().slice(0,n);
+    jnSet(x,sw.map(k=>AMS.w[k]).concat(n-sw.length>0?jnGroup(wQueue(Math.max(n*6,60)).filter(w=>!sw.includes(wK(w))),n-sw.length):[]));if(sw.length)x.srt=[...new Set([...(x.srt||[]),...sw])]}
+  /* a batch chosen before this (nothing started, nothing sorted in it) takes the waiting sorted words first */
+  else if(!x.done&&!x.sorted&&!(x.srt||[]).length&&!x.ws.some(k=>(AMS.w[k]||{}).st>=1)){const n=x.ws.length,sw=wSortedWait(x.ws).slice(0,n);if(sw.length){const keep=x.ws.filter(k=>!sw.includes(k)).slice(0,Math.max(0,n-sw.length));x.ws=sw.concat(keep);x.srt=sw.slice()}}
   /* words whose learning started but didn't finish (an earlier day, another batch) continue here – never orphaned, never in the reviews */
   if(!x.done){const add=wCarry().filter(k=>!x.ws.includes(k));if(add.length){x.ws=add.concat(x.ws);x.carry=(x.carry||[]).concat(add);amSave()}}
   return x.ws}
@@ -1560,10 +1564,16 @@ const jnKey=x=>'J'+String(x.id).replace(/[^0-9a-z]/gi,'');
 const jsKey=x=>'JS'+String(x.id).replace(/[^0-9a-z]/gi,'')+(x.srn?'_'+x.srn:'');
 const jsFresh=x=>jnBatch(x).filter(k=>{const w=AMS.w[k],c=jnCard(k);return w&&w.st===0&&c&&!isY(c)});
 /* words still to sort: fresh words not sorted yet (x.srt); a plan sorted by the older version (x.sorted, no x.srt) counts as all sorted */
-const jsToSort=x=>x.sorted&&!x.srt?[]:jsFresh(x).filter(k=>!(x.srt||[]).includes(k));
+/* Dec 17 (her report: she sorted 12 words yesterday, didn't start learning, and today was asked to sort them again): sorting is remembered per word –
+   a word sorted in any new-words step (its x.srt, or every word of an older step marked x.sorted, or w.srt) is never sorted again */
+function wSortedSet(){const S=new Set();for(const P of Object.values(AMS.jp||{}))for(const b of (P&&P.b)||[])if(b&&b.k==='new'&&Array.isArray(b.ws)){(b.srt||(b.sorted?b.ws:[])).forEach(k=>S.add(k))}
+  for(const [k,w] of Object.entries(AMS.w||{}))if(w&&w.srt)S.add(k);return S}
+/* sorted words still waiting for learning (not started, not ✓) – they come first in a new batch */
+function wSortedWait(ex){const S=wSortedSet();return [...S].filter(k=>{const w=AMS.w[k],c=jnCard(k);return w&&w.st===0&&c&&!isY(c)&&!(ex||[]).includes(k)})}
+const jsToSort=x=>{if(x.sorted&&!x.srt)return [];const S=wSortedSet();return jsFresh(x).filter(k=>!(x.srt||[]).includes(k)&&!S.has(k))};
 const jsNeed=x=>jsToSort(x).length>0;
 function jsStart(x){const key=jsKey(x),m=S.mode;S.mode='read';try{if(SESS[key]&&SESS[key].kind==='quiz')resumeQuiz(key);else{const L=jsToSort(x).map(jnCard).filter(Boolean);if(!L.length){x.sorted=amNow();x.srt=jsFresh(x);amSave();return draw()}startQuiz(shuffle(L),'מיון המילים של היום','amnw',key)}}finally{S.mode=m}}
-function jsSorted(x){const ts=jsToSort(x);x.sorted=amNow();x.srt=[...new Set([...(x.srt||[]),...ts])];jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wLog(w,'known',1,0);wMaster(w);jrCount(x.id)}});
+function jsSorted(x){const ts=jsToSort(x);x.sorted=amNow();x.srt=[...new Set([...(x.srt||[]),...ts])];ts.forEach(k=>{const w=AMS.w[k];if(w)w.srt=amNow()});jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wLog(w,'known',1,0);wMaster(w);jrCount(x.id)}});
   /* words she knew leave the batch – fill it up with more words to sort until there are enough to learn (Nov 25, her request) */
   let add=0;const need=Math.max(0,(x.n||JNEW)-jsFresh(x).length);
   if(need>0){const q=wQueue(need*6+20).filter(w=>!x.ws.includes(wK(w))),pick=[],es=new Set(x.ws.map(k=>String((AMS.w[k]||{}).e||'').toLowerCase()));
