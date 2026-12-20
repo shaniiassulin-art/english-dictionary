@@ -3045,7 +3045,11 @@ function wOpts(w,nx){WS.opts=WS.opts||{};const k=wK(w);if(!nx&&WS.opts[k])return
      other words only when the group is too small to give 3 */
   const grp=shuffle([...new Set([...(WS.all||[]),...(WS.list||[])])].map(x=>AMS.w[x]).filter(Boolean).map(x=>[x.e,x.h]));
   for(const m of [0,1,2])grp.forEach(([e,h])=>tryAdd(e,h,m));
-  for(const m of [0,1,2])for(const L of src.slice(1))L.forEach(([e,h])=>tryAdd(e,h,m));
+  /* Dec 20 (her question – in the reviews the options should be only words that are in the reviews now): a review session takes its own words, then the
+     other words in the reviews (wInRev); her other workshop words / the dictionary only when even that gives fewer than 3. Spare options (nx) never go further. */
+  const isRev=WS.mode==='rev'&&!WS.perWord;
+  if(isRev){const rp=shuffle(Object.values(AMS.w).filter(wInRev).map(x=>[x.e,x.h]));for(const m of [0,1,2])rp.forEach(([e,h])=>tryAdd(e,h,m))}
+  if(!(isRev&&nx&&pick.length>=3))for(const m of [0,1,2])for(const L of (nx&&!isRev?src.slice(1,2):src.slice(1)))L.forEach(([e,h])=>tryAdd(e,h,m));
   if(nx)return pick;return WS.opts[k]=shuffle([w.e,...pick])}
 /* ================= learning new words – 4 rounds, each one for all the words before the next =================
    1 תרגום משפט (an easy English sentence with the new word – tap it for the meaning – translate, feedback, the right translation)
