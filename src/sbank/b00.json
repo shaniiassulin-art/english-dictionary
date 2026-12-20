@@ -1,0 +1,727 @@
+{
+"paragraph": {
+"e": [
+[
+"My essay needs one more paragraph.",
+"החיבור שלי צריך עוד פסקה אחת.",
+1
+],
+[
+"My answer is only one paragraph long.",
+"התשובה שלי באורך פסקה אחת בלבד.",
+1
+],
+[
+"The second paragraph of the article explains why the plan failed.",
+"הפסקה השנייה של המאמר מסבירה למה התוכנית נכשלה.",
+2
+]
+],
+"h": [
+[
+"המורה ביקשה מאיתנו לכתוב [[פסקה]] קצרה על החופש.",
+"The teacher asked us to write a short paragraph about the vacation."
+],
+[
+"ב[[פסקה]] הזאת יש יותר מדי מילים.",
+"This paragraph has too many words."
+]
+]
+},
+"century": {
+"e": [
+[
+"My grandmother was born in the last century.",
+"סבתא שלי נולדה במאה הקודמת.",
+1
+],
+[
+"The bridge in our town was built over a century ago.",
+"הגשר בעיר שלנו נבנה לפני יותר ממאה שנים.",
+1
+],
+[
+"During the nineteenth century, many families moved from farms to big cities.",
+"במהלך המאה התשע־עשרה, משפחות רבות עברו מחוות לערים גדולות.",
+2
+]
+],
+"h": [
+[
+"עץ הזית הזה נמצא כאן כבר [[מאה שנים]].",
+"That olive tree has been here for a century."
+],
+[
+"אנשים גרים בכפר הזה כבר יותר מ[[מאה שנים]].",
+"People have lived in this village for over a century."
+]
+]
+},
+"purpose": {
+"e": [
+[
+"The purpose of this meeting is to choose a date.",
+"המטרה של הפגישה הזאת היא לבחור תאריך.",
+1
+],
+[
+"What is the purpose of this button?",
+"מה המטרה של הכפתור הזה?",
+1
+],
+[
+"The main purpose of the new law is to protect children online.",
+"המטרה העיקרית של החוק החדש היא להגן על ילדים ברשת.",
+2
+]
+],
+"h": [
+[
+"ה[[מטרה]] של הטיול היא לנוח קצת.",
+"The purpose of the trip is to rest a little."
+],
+[
+"מה ה[[מטרה]] של התרגיל הזה?",
+"What is the purpose of this exercise?"
+]
+]
+},
+"unit": {
+"e": [
+[
+"This test covers the first three units.",
+"המבחן הזה מכסה את שלוש היחידות הראשונות.",
+1
+],
+[
+"Each unit in the building has two bedrooms.",
+"לכל יחידה בבניין יש שני חדרי שינה.",
+1
+],
+[
+"The hospital opened a new unit for children with heart problems.",
+"בית החולים פתח יחידה חדשה לילדים עם בעיות לב.",
+2
+]
+],
+"h": [
+[
+"בספר האנגלית יש שתים־עשרה [[יחידות]].",
+"The English book has twelve units."
+],
+[
+"הבן דוד שלי הצטרף ל[[יחידה]] מיוחדת בצבא.",
+"My cousin joined a special unit in the army."
+]
+]
+},
+"unite": {
+"e": [
+[
+"The game united the whole school.",
+"המשחק איחד את כל בית הספר.",
+1
+],
+[
+"Sports can unite fans from different countries.",
+"ספורט יכול לאחד אוהדים ממדינות שונות.",
+1
+],
+[
+"After the war, the leaders tried to unite the divided country.",
+"אחרי המלחמה, המנהיגים ניסו לאחד את המדינה המפולגת.",
+2
+]
+],
+"h": [
+[
+"החג [[מאחד]] את כל המשפחה סביב שולחן אחד.",
+"The holiday unites the whole family around one table."
+],
+[
+"הקבוצה ניסתה [[לאחד]] את כל השחקנים לפני הגמר.",
+"The team tried to unite all the players before the final."
+]
+]
+},
+"describe": {
+"e": [
+[
+"Can you describe the man you saw?",
+"את יכולה לתאר את האיש שראית?",
+1
+],
+[
+"She described her new room to me.",
+"היא תיארה לי את החדר החדש שלה.",
+1
+],
+[
+"In the first chapter, the writer describes life in a small village.",
+"בפרק הראשון, הכותב מתאר את החיים בכפר קטן.",
+2
+]
+],
+"h": [
+[
+"אני לא יודעת איך [[לתאר]] את הטעם של הפרי הזה.",
+"I don't know how to describe the taste of this fruit."
+],
+[
+"הילד [[תיאר]] לשוטר את הגנב.",
+"The boy described the thief to the police officer."
+]
+]
+},
+"explain": {
+"e": [
+[
+"Can you explain the rules of the game?",
+"את יכולה להסביר את חוקי המשחק?",
+1
+],
+[
+"My brother explained the problem to me.",
+"אחי הסביר לי את הבעיה.",
+1
+],
+[
+"The doctor explained why the medicine must be taken after meals.",
+"הרופא הסביר למה צריך לקחת את התרופה אחרי הארוחות.",
+2
+]
+],
+"h": [
+[
+"המורה [[הסבירה]] לנו את התרגיל פעמיים.",
+"The teacher explained the exercise to us twice."
+],
+[
+"אני לא יכולה [[להסביר]] למה אני עייפה כל כך.",
+"I can't explain why I am so tired."
+]
+]
+},
+"scientist": {
+"e": [
+[
+"My aunt is a scientist at a big lab.",
+"הדודה שלי מדענית במעבדה גדולה.",
+1
+],
+[
+"The scientist looked at the water under a microscope.",
+"המדען הסתכל על המים מתחת למיקרוסקופ.",
+1
+],
+[
+"A team of scientists found a new kind of frog in the forest.",
+"צוות של מדענים מצא סוג חדש של צפרדע ביער.",
+2
+]
+],
+"h": [
+[
+"ה[[מדען]] עבד במעבדה כל הלילה.",
+"The scientist worked in the lab all night."
+],
+[
+"היא רוצה להיות [[מדענית]] כשתגדל.",
+"She wants to be a scientist when she grows up."
+]
+]
+},
+"animal": {
+"e": [
+[
+"A dog is a very loyal animal.",
+"כלב הוא חיה מאוד נאמנה.",
+1
+],
+[
+"Which animal do you like the most?",
+"איזו חיה את הכי אוהבת?",
+1
+],
+[
+"Many animals in the desert sleep during the hot day and hunt at night.",
+"חיות רבות במדבר ישנות בזמן היום החם וצדות בלילה.",
+2
+]
+],
+"h": [
+[
+"ראינו [[חיה]] קטנה רצה בין העצים.",
+"We saw a small animal running between the trees."
+],
+[
+"איזו [[חיה]] הכי מפחידה אותך?",
+"Which animal scares you the most?"
+]
+]
+},
+"recent": {
+"e": [
+[
+"This is a recent picture of my son.",
+"זאת תמונה עדכנית של הבן שלי.",
+1
+],
+[
+"Prices went up in recent months.",
+"המחירים עלו בחודשים האחרונים.",
+1
+],
+[
+"Recent studies show that short walks after meals help digestion.",
+"מחקרים מהזמן האחרון מראים שהליכות קצרות אחרי ארוחות עוזרות לעיכול.",
+2
+]
+],
+"h": [
+[
+"זה [[מהזמן האחרון]] או מלפני כמה שנים?",
+"Is it recent or from a few years ago?"
+],
+[
+"החדשות [[מהזמן האחרון]] הפתיעו את כולם.",
+"The recent news surprised everyone."
+]
+]
+},
+"discuss": {
+"e": [
+[
+"We need to discuss your grades.",
+"אנחנו צריכים לדון בציונים שלך.",
+1
+],
+[
+"They discussed the movie for an hour.",
+"הם דנו בסרט במשך שעה.",
+1
+],
+[
+"The committee will discuss the new budget at next week's meeting.",
+"הוועדה תדון בתקציב החדש בפגישה בשבוע הבא.",
+2
+]
+],
+"h": [
+[
+"ההורים [[דנו]] בתוכנית לחופשה.",
+"The parents discussed the plan for the vacation."
+],
+[
+"אנחנו [[נדון]] בפרטי הטיול בטלפון.",
+"We will discuss the details of the trip on the phone."
+]
+]
+},
+"method": {
+"e": [
+[
+"My mother has a special method for cooking rice.",
+"לאמא שלי יש שיטה מיוחדת לבישול אורז.",
+1
+],
+[
+"This method is faster and cheaper.",
+"השיטה הזאת מהירה וזולה יותר.",
+1
+],
+[
+"The teacher tried a new method to help students remember dates.",
+"המורה ניסתה שיטה חדשה כדי לעזור לתלמידים לזכור תאריכים.",
+2
+]
+],
+"h": [
+[
+"סבתא משתמשת ב[[שיטה]] ישנה כדי לאפות לחם.",
+"Grandma uses an old method to bake bread."
+],
+[
+"ה[[שיטה]] הזאת לא עבדה בשבילי.",
+"This method didn't work for me."
+]
+]
+},
+"develop": {
+"e": [
+[
+"Children develop quickly in their first years.",
+"ילדים מתפתחים מהר בשנים הראשונות שלהם.",
+1
+],
+[
+"She wants to develop her drawing skills.",
+"היא רוצה לפתח את כישורי הציור שלה.",
+1
+],
+[
+"The company plans to develop a cheaper electric car for families.",
+"החברה מתכננת לפתח מכונית חשמלית זולה יותר למשפחות.",
+2
+]
+],
+"h": [
+[
+"החברה רוצה [[לפתח]] אפליקציה חדשה.",
+"The company wants to develop a new app."
+],
+[
+"הוא [[פיתח]] משחק קטן בזמן הפנוי שלו.",
+"He developed a small game in his free time."
+]
+]
+},
+"salt": {
+"e": [
+[
+"Please pass me the salt.",
+"בבקשה תעבירי לי את המלח.",
+1
+],
+[
+"There is too much salt on these chips.",
+"יש יותר מדי מלח על הצ׳יפס האלה.",
+1
+],
+[
+"In the past, people used salt to keep meat fresh for months.",
+"בעבר, אנשים השתמשו במלח כדי לשמור על בשר טרי במשך חודשים.",
+2
+]
+],
+"h": [
+[
+"שכחתי לשים [[מלח]] בסלט.",
+"I forgot to put salt in the salad."
+],
+[
+"הרופא אמר לי לאכול פחות [[מלח]].",
+"The doctor told me to eat less salt."
+]
+]
+},
+"result": {
+"e": [
+[
+"We are waiting for the result of the game.",
+"אנחנו מחכים לתוצאה של המשחק.",
+1
+],
+[
+"The results from the lab are ready.",
+"התוצאות מהמעבדה מוכנות.",
+1
+],
+[
+"As a result of the storm, many flights were cancelled.",
+"כתוצאה מהסערה, טיסות רבות בוטלו.",
+2
+]
+],
+"h": [
+[
+"ה[[תוצאה]] הסופית הפתיעה את האוהדים.",
+"The final result surprised the fans."
+],
+[
+"[[תוצאות]] הבחירות יתפרסמו הלילה.",
+"The election results will come out tonight."
+]
+]
+},
+"ancient": {
+"e": [
+[
+"We saw ancient coins in the museum.",
+"ראינו מטבעות עתיקים במוזיאון.",
+1
+],
+[
+"This is an ancient tree.",
+"זה עץ עתיק.",
+1
+],
+[
+"The ancient city was found under the sand by a group of students.",
+"העיר העתיקה נמצאה מתחת לחול על ידי קבוצת סטודנטים.",
+2
+]
+],
+"h": [
+[
+"החומות ה[[עתיקות]] עדיין עומדות.",
+"The ancient walls are still standing."
+],
+[
+"במוזיאון יש כלים [[עתיקים]] מאבן.",
+"The museum has ancient stone tools."
+]
+]
+},
+"numb": {
+"e": [
+[
+"My feet are numb after the long walk in the snow.",
+"כפות הרגליים שלי רדומות אחרי ההליכה הארוכה בשלג.",
+1
+],
+[
+"The dentist made my mouth numb.",
+"רופא השיניים הרדים לי את הפה.",
+1
+],
+[
+"After sitting on the floor for two hours, my left leg went completely numb.",
+"אחרי שישבתי על הרצפה שעתיים, הרגל השמאלית שלי נרדמה לגמרי.",
+2
+]
+],
+"h": [
+[
+"היד שלי [[רדומה]] כי ישנתי עליה.",
+"My arm is numb because I slept on it."
+],
+[
+"אחרי הזריקה השפה שלי הייתה [[רדומה]].",
+"After the shot, my lip was numb."
+]
+]
+},
+"answer": {
+"e": [
+[
+"Write your answer on the board.",
+"תכתבי את התשובה שלך על הלוח.",
+1
+],
+[
+"She never got an answer from him.",
+"היא אף פעם לא קיבלה ממנו תשובה.",
+1
+],
+[
+"The answer to the last question was hidden in the second paragraph.",
+"התשובה לשאלה האחרונה הייתה חבויה בפסקה השנייה.",
+2
+]
+],
+"h": [
+[
+"אני מחכה ל[[תשובה]] מהבנק.",
+"I am waiting for an answer from the bank."
+],
+[
+"ה[[תשובה]] הנכונה היא ג׳.",
+"The correct answer is C."
+]
+]
+},
+"king": {
+"e": [
+[
+"The king wore a gold crown.",
+"המלך חבש כתר זהב.",
+1
+],
+[
+"The old king had three sons.",
+"למלך הזקן היו שלושה בנים.",
+1
+],
+[
+"The young king made a new law that every child must go to school.",
+"המלך הצעיר חוקק חוק חדש שכל ילד חייב ללכת לבית הספר.",
+2
+]
+],
+"h": [
+[
+"ה[[מלך]] ישב על כיסא גדול.",
+"The king sat on a big chair."
+],
+[
+"בסיפור, ה[[מלך]] חיפש אישה חכמה.",
+"In the story, the king looked for a wise wife."
+]
+]
+},
+"increase": {
+"e": [
+[
+"The number of students increased this year.",
+"מספר התלמידים עלה השנה.",
+1
+],
+[
+"Exercise can increase your energy.",
+"פעילות גופנית יכולה להגביר את האנרגיה שלך.",
+1
+],
+[
+"The city plans to increase the number of buses on busy roads.",
+"העירייה מתכננת להגדיל את מספר האוטובוסים בכבישים העמוסים.",
+2
+]
+],
+"h": [
+[
+"החנות רוצה [[להגדיל]] את מספר העובדים.",
+"The store wants to increase the number of workers."
+],
+[
+"התרופה [[הגבירה]] את הכאב במקום להקל.",
+"The medicine increased the pain instead of easing it."
+]
+]
+},
+"horse": {
+"e": [
+[
+"The horse ran across the field.",
+"הסוס רץ לרוחב השדה.",
+1
+],
+[
+"My cousin has a white horse.",
+"לבן דוד שלי יש סוס לבן.",
+1
+],
+[
+"Before cars, people traveled long distances on a horse.",
+"לפני המכוניות, אנשים נסעו מרחקים ארוכים על סוס.",
+2
+]
+],
+"h": [
+[
+"ה[[סוס]] אכל תפוח מהיד שלי.",
+"The horse ate an apple from my hand."
+],
+[
+"היא רכבה על [[סוס]] בפעם הראשונה.",
+"She rode a horse for the first time."
+]
+]
+},
+"consider": {
+"e": [
+[
+"Please consider my idea.",
+"בבקשה תשקלי את הרעיון שלי.",
+1
+],
+[
+"We are considering a move to a bigger flat.",
+"אנחנו שוקלים מעבר לדירה גדולה יותר.",
+1
+],
+[
+"Before you buy a car, consider the cost of fuel and repairs.",
+"לפני שאת קונה מכונית, קחי בחשבון את המחיר של הדלק והתיקונים.",
+2
+]
+],
+"h": [
+[
+"אני [[שוקלת]] עבודה חדשה.",
+"I am considering a new job."
+],
+[
+"הם [[שקלו]] לעבור לחו״ל במשך שנה.",
+"They considered moving abroad for a year."
+]
+]
+},
+"disease": {
+"e": [
+[
+"This disease is very rare.",
+"המחלה הזאת נדירה מאוד.",
+1
+],
+[
+"Washing your hands stops disease.",
+"שטיפת ידיים עוצרת מחלות.",
+1
+],
+[
+"Scientists are looking for a new drug to treat the disease.",
+"מדענים מחפשים תרופה חדשה כדי לטפל במחלה.",
+2
+]
+],
+"h": [
+[
+"ה[[מחלה]] פגעה בהרבה פרות בחווה.",
+"The disease hurt many cows on the farm."
+],
+[
+"לסבא שלי יש [[מחלת]] לב.",
+"My grandfather has heart disease."
+]
+]
+},
+"grow": {
+"e": [
+[
+"Puppies grow quickly.",
+"גורים גדלים מהר.",
+1
+],
+[
+"We grow tomatoes in our garden.",
+"אנחנו מגדלים עגבניות בגינה שלנו.",
+1
+],
+[
+"The town has been growing since the new factory opened.",
+"העיירה גדלה מאז שהמפעל החדש נפתח.",
+2
+]
+],
+"h": [
+[
+"ילדים [[גדלים]] כל שנה.",
+"Children grow taller every year."
+],
+[
+"סבתא [[מגדלת]] פרחים במרפסת.",
+"Grandma grows flowers on the balcony."
+]
+]
+},
+"bridge": {
+"e": [
+[
+"The bridge is closed for repairs.",
+"הגשר סגור לתיקונים.",
+1
+],
+[
+"We stood on the bridge and looked at the river.",
+"עמדנו על הגשר והסתכלנו על הנהר.",
+1
+],
+[
+"The new bridge will connect the two parts of the city.",
+"הגשר החדש יחבר את שני חלקי העיר.",
+2
+]
+],
+"h": [
+[
+"עברנו על ה[[גשר]] ברגל.",
+"We crossed the bridge on foot."
+],
+[
+"בנו [[גשר]] חדש מעל הכביש.",
+"They built a new bridge over the road."
+]
+]
+}
+}

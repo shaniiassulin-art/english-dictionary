@@ -1,0 +1,727 @@
+{
+"kill": {
+"e": [
+[
+"The cold weather killed my flowers.",
+"מזג האוויר הקר הרג את הפרחים שלי.",
+1
+],
+[
+"This spray kills flies.",
+"התרסיס הזה הורג זבובים.",
+1
+],
+[
+"The new medicine kills the virus without hurting healthy cells.",
+"התרופה החדשה הורגת את הנגיף בלי לפגוע בתאים בריאים.",
+2
+]
+],
+"h": [
+[
+"הכלב [[הרג]] עכבר בחצר.",
+"The dog killed a mouse in the yard."
+],
+[
+"הקור [[הרג]] את כל הצמחים במרפסת.",
+"The cold killed all the plants on the balcony."
+]
+]
+},
+"create": {
+"e": [
+[
+"The artist created a huge painting.",
+"האמן יצר ציור ענק.",
+1
+],
+[
+"She creates her own clothes.",
+"היא יוצרת את הבגדים שלה בעצמה.",
+1
+],
+[
+"The new park will create a quiet place for families in the busy city.",
+"הפארק החדש ייצור מקום שקט למשפחות בעיר העמוסה.",
+2
+]
+],
+"h": [
+[
+"הילדים [[יצרו]] בובות מנייר.",
+"The children created dolls out of paper."
+],
+[
+"המפעל החדש [[ייצור]] הרבה מקומות עבודה.",
+"The new factory will create many jobs."
+]
+]
+},
+"recently": {
+"e": [
+[
+"We recently bought a car.",
+"קנינו מכונית לאחרונה.",
+1
+],
+[
+"Have you seen Dana recently?",
+"ראית את דנה לאחרונה?",
+1
+],
+[
+"Until recently, most people in the village had no electricity.",
+"עד לאחרונה, לרוב האנשים בכפר לא היה חשמל.",
+2
+]
+],
+"h": [
+[
+"[[לאחרונה]] אני ישנה מעט מאוד.",
+"Recently I have been sleeping very little."
+],
+[
+"החנות נפתחה רק [[לאחרונה]].",
+"The shop opened only recently."
+]
+]
+},
+"suffer": {
+"e": [
+[
+"Many animals suffered in the fire.",
+"הרבה חיות סבלו בשריפה.",
+1
+],
+[
+"She suffers from headaches.",
+"היא סובלת מכאבי ראש.",
+1
+],
+[
+"Farmers suffered heavy losses because there was no rain all winter.",
+"החקלאים סבלו מהפסדים כבדים כי לא ירד גשם כל החורף.",
+2
+]
+],
+"h": [
+[
+"הכלב [[סבל]] מהחום בקיץ.",
+"The dog suffered from the heat in the summer."
+],
+[
+"היא [[סובלת]] מאלרגיה לחתולים.",
+"She suffers from an allergy to cats."
+]
+]
+},
+"clock": {
+"e": [
+[
+"The clock on the wall is slow.",
+"השעון על הקיר מאחר.",
+1
+],
+[
+"My grandfather fixes old clocks.",
+"סבא שלי מתקן שעונים ישנים.",
+1
+],
+[
+"The big clock in the town square has not worked for years.",
+"השעון הגדול בכיכר העיר לא עובד כבר שנים.",
+2
+]
+],
+"h": [
+[
+"ה[[שעון]] במטבח עומד.",
+"The kitchen clock has stopped."
+],
+[
+"תלינו [[שעון]] חדש בסלון.",
+"We hung a new clock in the living room."
+]
+]
+},
+"disorder": {
+"e": [
+[
+"She has an eating disorder.",
+"יש לה הפרעת אכילה.",
+1
+],
+[
+"This disorder is common in children.",
+"ההפרעה הזאת נפוצה אצל ילדים.",
+1
+],
+[
+"Doctors now know that the disorder can be treated with simple exercises.",
+"רופאים יודעים היום שאפשר לטפל בהפרעה בעזרת תרגילים פשוטים.",
+2
+]
+],
+"h": [
+[
+"לבן שלה יש [[הפרעת]] קשב.",
+"Her son has an attention disorder."
+],
+[
+"ה[[הפרעה]] הזאת משפיעה על הדיבור.",
+"This disorder affects speech."
+]
+]
+},
+"rat": {
+"e": [
+[
+"We saw a rat near the garbage.",
+"ראינו עכברוש ליד הזבל.",
+1
+],
+[
+"The rat hid under the floor.",
+"העכברוש התחבא מתחת לרצפה.",
+1
+],
+[
+"In the old city, the rats came out at night to look for food.",
+"בעיר העתיקה, העכברושים יצאו בלילה לחפש אוכל.",
+2
+]
+],
+"h": [
+[
+"[[עכברוש]] גדול חי בביוב.",
+"A big rat lives in the sewer."
+],
+[
+"החתול רדף אחרי [[עכברוש]] ברחוב.",
+"The cat chased a rat in the street."
+]
+]
+},
+"effect#1": {
+"e": [
+[
+"The music had a calming effect on the baby.",
+"למוזיקה הייתה השפעה מרגיעה על התינוק.",
+1
+],
+[
+"Coffee has a strong effect on me.",
+"לקפה יש עליי השפעה חזקה.",
+1
+],
+[
+"The lighting in the room creates a warm effect in the evening.",
+"התאורה בחדר יוצרת אפקט חמים בערב.",
+2
+]
+],
+"h": [
+[
+"לסרט הייתה [[השפעה]] גדולה על הבחירות שלי.",
+"The film had a big effect on my choices."
+],
+[
+"הצבעים יוצרים [[אפקט]] מיוחד בתמונה.",
+"The colors create a special effect in the picture."
+]
+]
+},
+"claim#0": {
+"e": [
+[
+"She claims that she saw a ghost.",
+"היא טוענת שהיא ראתה רוח רפאים.",
+1
+],
+[
+"His claim is not true.",
+"הטענה שלו לא נכונה.",
+1
+],
+[
+"The company's claim that the product is safe has not been proven.",
+"הטענה של החברה שהמוצר בטוח לא הוכחה.",
+2
+]
+],
+"h": [
+[
+"הוא [[טוען]] שהוא לא אכל את העוגה.",
+"He claims that he didn't eat the cake."
+],
+[
+"ה[[טענה]] שלה נשמעה הגיונית.",
+"Her claim sounded logical."
+]
+]
+},
+"actual": {
+"e": [
+[
+"The actual trip took only two hours.",
+"הנסיעה עצמה לקחה רק שעתיים.",
+1
+],
+[
+"This is the actual house from the movie.",
+"זה הבית האמיתי מהסרט.",
+1
+],
+[
+"The actual cost of the project was twice as high as the plan.",
+"העלות הממשית של הפרויקט הייתה כפולה מהתוכנית.",
+2
+]
+],
+"h": [
+[
+"הנזק ה[[ממשי]] היה קטן ממה שחשבנו.",
+"The actual damage was smaller than we thought."
+],
+[
+"אין שום סכנה [[ממשית]] בזה.",
+"There is no actual danger in it."
+]
+]
+},
+"train#0": {
+"e": [
+[
+"My cousin trains horses.",
+"בן הדוד שלי מאלף סוסים.",
+1
+],
+[
+"The coach trains the team every morning.",
+"המאמן מאמן את הקבוצה כל בוקר.",
+1
+],
+[
+"The hospital trains new nurses for six months before they work alone.",
+"בית החולים מכשיר אחיות חדשות במשך חצי שנה לפני שהן עובדות לבד.",
+2
+]
+],
+"h": [
+[
+"היא מנסה [[לאמן]] את התוכי שלה לדבר.",
+"She is trying to train her parrot to talk."
+],
+[
+"החברה [[הכשירה]] עובדים חדשים במשך חודש.",
+"The company trained new workers for a month."
+]
+]
+},
+"produce#0": {
+"e": [
+[
+"Bees produce honey.",
+"דבורים מייצרות דבש.",
+1
+],
+[
+"Our farm produces milk and cheese.",
+"החווה שלנו מייצרת חלב וגבינה.",
+1
+],
+[
+"The new machine can produce a thousand bottles an hour.",
+"המכונה החדשה יכולה לייצר אלף בקבוקים בשעה.",
+2
+]
+],
+"h": [
+[
+"הכפר [[מייצר]] שמן זית.",
+"The village produces olive oil."
+],
+[
+"הפרות האלה [[מייצרות]] הרבה חלב.",
+"These cows produce a lot of milk."
+]
+]
+},
+"interest#0": {
+"e": [
+[
+"She showed great interest in the plan.",
+"היא הראתה עניין רב בתוכנית.",
+1
+],
+[
+"He lost interest in the game.",
+"הוא איבד עניין במשחק.",
+1
+],
+[
+"The new museum has created a lot of interest among young people.",
+"המוזיאון החדש יצר הרבה עניין בקרב צעירים.",
+2
+]
+],
+"h": [
+[
+"לילדים אין [[עניין]] בשיעור הזה.",
+"The kids have no interest in this lesson."
+],
+[
+"הוא קרא את המכתב ב[[עניין]] רב.",
+"He read the letter with great interest."
+]
+]
+},
+"argue": {
+"e": [
+[
+"My parents never argue in front of us.",
+"ההורים שלי אף פעם לא מתווכחים לידנו.",
+1
+],
+[
+"They argued about money.",
+"הם התווכחו על כסף.",
+1
+],
+[
+"The two neighbors argued for hours about the noise from the dog.",
+"שני השכנים התווכחו שעות על הרעש של הכלב.",
+2
+]
+],
+"h": [
+[
+"הם [[התווכחו]] על הסרט כל הדרך הביתה.",
+"They argued about the movie all the way home."
+],
+[
+"אני עייפה מדי בשביל [[להתווכח]] הלילה.",
+"I'm too tired to argue tonight."
+]
+]
+},
+"discover": {
+"e": [
+[
+"I discovered a nice café near my work.",
+"גיליתי בית קפה נחמד ליד העבודה שלי.",
+1
+],
+[
+"She discovered a mistake in the bill.",
+"היא גילתה טעות בחשבון.",
+1
+],
+[
+"Divers discovered an old ship at the bottom of the sea.",
+"צוללים גילו ספינה ישנה בקרקעית הים.",
+2
+]
+],
+"h": [
+[
+"[[גיליתי]] שהשכן שלי מנגן בגיטרה.",
+"I discovered that my neighbor plays the guitar."
+],
+[
+"הם [[גילו]] מערה ליד הכפר.",
+"They discovered a cave near the village."
+]
+]
+},
+"provide": {
+"e": [
+[
+"The school provides books for every student.",
+"בית הספר מספק ספרים לכל תלמיד.",
+1
+],
+[
+"He works hard to provide for his family.",
+"הוא עובד קשה כדי לפרנס את המשפחה שלו.",
+1
+],
+[
+"The city provides clean water to all the houses in the area.",
+"העירייה מספקת מים נקיים לכל הבתים באזור.",
+2
+]
+],
+"h": [
+[
+"העבודה [[מספקת]] לנו מכונית.",
+"The job provides us with a car."
+],
+[
+"הוא עובד בשתי עבודות כדי [[לפרנס]] את הילדים.",
+"He works two jobs to provide for his children."
+]
+]
+},
+"amount": {
+"e": [
+[
+"He spent a huge amount of money.",
+"הוא הוציא כמות עצומה של כסף.",
+1
+],
+[
+"Drink a large amount of water.",
+"תשתי כמות גדולה של מים.",
+1
+],
+[
+"The amount of plastic in the ocean grows every year.",
+"כמות הפלסטיק באוקיינוס גדלה בכל שנה.",
+2
+]
+],
+"h": [
+[
+"ה[[כמות]] של האוכל הייתה גדולה מדי.",
+"The amount of food was too big."
+],
+[
+"אני צריכה [[כמות]] קטנה של סוכר.",
+"I need a small amount of sugar."
+]
+]
+},
+"percent": {
+"e": [
+[
+"The price went up by ten percent.",
+"המחיר עלה בעשרה אחוזים.",
+1
+],
+[
+"My phone has only five percent battery.",
+"לטלפון שלי יש רק חמישה אחוזים סוללה.",
+1
+],
+[
+"About thirty percent of the city's workers travel by bus every day.",
+"בערך שלושים אחוז מהעובדים בעיר נוסעים באוטובוס כל יום.",
+2
+]
+],
+"h": [
+[
+"קיבלתי עשרה [[אחוזים]] הנחה.",
+"I got a ten percent discount."
+],
+[
+"רק [[אחוז]] אחד מהאנשים אמר לא.",
+"Only one percent of the people said no."
+]
+]
+},
+"prize": {
+"e": [
+[
+"The winner gets a big prize.",
+"הזוכה מקבל פרס גדול.",
+1
+],
+[
+"My son got a prize for his drawing.",
+"הבן שלי קיבל פרס על הציור שלו.",
+1
+],
+[
+"The scientist received a famous prize for her research on cancer.",
+"המדענית קיבלה פרס מפורסם על המחקר שלה על סרטן.",
+2
+]
+],
+"h": [
+[
+"הוא קיבל [[פרס]] בתחרות הריצה.",
+"He got a prize in the running race."
+],
+[
+"ה[[פרס]] הוא טיול לאילת.",
+"The prize is a trip to Eilat."
+]
+]
+},
+"depression": {
+"e": [
+[
+"My aunt suffered from depression.",
+"הדודה שלי סבלה מדיכאון.",
+1
+],
+[
+"Sport can help with depression.",
+"ספורט יכול לעזור עם דיכאון.",
+1
+],
+[
+"Long winter nights can lead to depression in some people.",
+"לילות חורף ארוכים יכולים להוביל לדיכאון אצל חלק מהאנשים.",
+2
+]
+],
+"h": [
+[
+"אחרי שאיבד את העבודה הוא נכנס ל[[דיכאון]].",
+"After he lost his job, he fell into depression."
+],
+[
+"הרופא אמר שיש לה [[דיכאון]].",
+"The doctor said she has depression."
+]
+]
+},
+"conduct": {
+"e": [
+[
+"The teacher conducted the meeting in English.",
+"המורה ניהלה את הפגישה באנגלית.",
+1
+],
+[
+"We will conduct a test next week.",
+"אנחנו נערוך מבחן בשבוע הבא.",
+1
+],
+[
+"The university conducted an experiment to see how noise affects sleep.",
+"האוניברסיטה ערכה ניסוי כדי לראות איך רעש משפיע על השינה.",
+2
+]
+],
+"h": [
+[
+"המשטרה [[ניהלה]] חקירה של הגניבה.",
+"The police conducted an investigation of the theft."
+],
+[
+"החברה [[ערכה]] ראיונות לעובדים חדשים.",
+"The company conducted interviews for new workers."
+]
+]
+},
+"contain": {
+"e": [
+[
+"This drink contains a lot of sugar.",
+"המשקה הזה מכיל הרבה סוכר.",
+1
+],
+[
+"The bag contained two books.",
+"התיק הכיל שני ספרים.",
+1
+],
+[
+"Some fruits contain more vitamin C than oranges.",
+"כמה פירות מכילים יותר ויטמין סי מתפוזים.",
+2
+]
+],
+"h": [
+[
+"העוגה הזאת [[מכילה]] אגוזים.",
+"This cake contains nuts."
+],
+[
+"הבקבוק [[מכיל]] ליטר מים.",
+"The bottle contains a liter of water."
+]
+]
+},
+"unusual": {
+"e": [
+[
+"It is unusual for him to be late.",
+"זה לא רגיל שהוא מאחר.",
+1
+],
+[
+"She has an unusual name.",
+"יש לה שם יוצא דופן.",
+1
+],
+[
+"The museum shows unusual animals that live deep in the ocean.",
+"המוזיאון מציג חיות יוצאות דופן שחיות עמוק באוקיינוס.",
+2
+]
+],
+"h": [
+[
+"יש לו תחביב [[יוצא דופן]].",
+"He has an unusual hobby."
+],
+[
+"ראינו ציפור [[יוצאת דופן]] בגינה.",
+"We saw an unusual bird in the garden."
+]
+]
+},
+"symbol": {
+"e": [
+[
+"The heart is a symbol of love.",
+"הלב הוא סמל של אהבה.",
+1
+],
+[
+"What does this symbol mean?",
+"מה הסמל הזה אומר?",
+1
+],
+[
+"For many people, the old tree became a symbol of the village's history.",
+"בשביל אנשים רבים, העץ העתיק נהיה סמל של ההיסטוריה של הכפר.",
+2
+]
+],
+"h": [
+[
+"ה[[סמל]] של בית הספר הוא ספר פתוח.",
+"The school's symbol is an open book."
+],
+[
+"ה[[סמל]] הזה מופיע על כל הבקבוקים.",
+"This symbol appears on all the bottles."
+]
+]
+},
+"adulthood": {
+"e": [
+[
+"Some habits from childhood stay with us in adulthood.",
+"חלק מההרגלים מהילדות נשארים איתנו בבגרות.",
+1
+],
+[
+"Adulthood brings new responsibilities.",
+"הבגרות מביאה אחריות חדשה.",
+1
+],
+[
+"The study followed the children from birth until early adulthood.",
+"המחקר עקב אחרי הילדים מהלידה ועד תחילת הבגרות.",
+2
+]
+],
+"h": [
+[
+"הם נשארו חברים גם ב[[בגרות]].",
+"They stayed friends in adulthood too."
+],
+[
+"המעבר ל[[בגרות]] לא קל לכל אחד.",
+"The move into adulthood isn't easy for everyone."
+]
+]
+}
+}

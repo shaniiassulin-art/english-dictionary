@@ -1,0 +1,727 @@
+{
+"cell": {
+"e": [
+[
+"Blood cells carry oxygen.",
+"תאי דם נושאים חמצן.",
+1
+],
+[
+"We looked at a cell under the microscope.",
+"הסתכלנו על תא מתחת למיקרוסקופ.",
+1
+],
+[
+"When we cut ourselves, new skin cells grow and close the wound.",
+"כשאנחנו נחתכים, תאי עור חדשים גדלים וסוגרים את הפצע.",
+2
+]
+],
+"h": [
+[
+"כל [[תא]] בגוף צריך מים.",
+"Every cell in the body needs water."
+],
+[
+"המדענים גידלו [[תאים]] במעבדה.",
+"The scientists grew cells in the lab."
+]
+]
+},
+"receive": {
+"e": [
+[
+"I received a gift from my aunt.",
+"קיבלתי מתנה מהדודה שלי.",
+1
+],
+[
+"We receive many emails every day.",
+"אנחנו מקבלים הרבה מיילים כל יום.",
+1
+],
+[
+"Every worker will receive a bonus at the end of the year.",
+"כל עובד יקבל בונוס בסוף השנה.",
+2
+]
+],
+"h": [
+[
+"היא [[קיבלה]] פרח מהשכן.",
+"She received a flower from the neighbor."
+],
+[
+"מתי [[תקבלי]] את התוצאות?",
+"When will you receive the results?"
+]
+]
+},
+"surface": {
+"e": [
+[
+"The surface of the lake was calm.",
+"פני השטח של האגם היו רגועים.",
+1
+],
+[
+"A fish came up to the surface.",
+"דג עלה אל פני השטח.",
+1
+],
+[
+"Most of the Earth's surface is covered by water.",
+"רוב פני השטח של כדור הארץ מכוסים במים.",
+2
+]
+],
+"h": [
+[
+"[[פני השטח]] של הירח מלאים בורות.",
+"The surface of the moon is full of holes."
+],
+[
+"שמן צף על [[פני השטח]] של המים.",
+"Oil floats on the surface of the water."
+]
+]
+},
+"apply": {
+"e": [
+[
+"You can apply online.",
+"אפשר להגיש בקשה באינטרנט.",
+1
+],
+[
+"Many students apply for this program every year.",
+"הרבה סטודנטים פונים לתוכנית הזאת כל שנה.",
+1
+],
+[
+"Students who want help with rent can apply to the city by the end of the month.",
+"סטודנטים שרוצים עזרה בשכר דירה יכולים לפנות לעירייה עד סוף החודש.",
+2
+]
+],
+"h": [
+[
+"הוא [[יפנה]] לבנק כדי לקבל הלוואה.",
+"He will apply to the bank for a loan."
+],
+[
+"אפשר [[לפנות]] למשרד בכל יום מלבד שבת.",
+"You can apply to the office any day except Saturday."
+]
+]
+},
+"memory": {
+"e": [
+[
+"This photo brings back a happy memory.",
+"התמונה הזאת מחזירה זיכרון שמח.",
+1
+],
+[
+"My grandfather's memory is getting worse.",
+"הזיכרון של סבא שלי נהיה גרוע יותר.",
+1
+],
+[
+"Some people remember every detail of a day, while others have a weak memory.",
+"יש אנשים שזוכרים כל פרט של יום, ולאחרים יש זיכרון חלש.",
+2
+]
+],
+"h": [
+[
+"יש לי [[זיכרון]] יפה מהטיול לים.",
+"I have a lovely memory of the trip to the sea."
+],
+[
+"העץ נשתל [[לזכר]] סבא שלי.",
+"The tree was planted in memory of my grandfather."
+]
+]
+},
+"artist": {
+"e": [
+[
+"The artist painted the wall of the school.",
+"האמן צייר את הקיר של בית הספר.",
+1
+],
+[
+"My cousin is a young artist.",
+"בת הדודה שלי אמנית צעירה.",
+1
+],
+[
+"The artist uses old pieces of plastic to create large colorful works.",
+"האמן משתמש בחתיכות פלסטיק ישנות כדי ליצור עבודות גדולות וצבעוניות.",
+2
+]
+],
+"h": [
+[
+"ה[[אמן]] מכר את הציור הראשון שלו.",
+"The artist sold his first painting."
+],
+[
+"ה[[אמנית]] מציגה פסלים בגלריה.",
+"The artist shows sculptures at the gallery."
+]
+]
+},
+"aware": {
+"e": [
+[
+"I wasn't aware that you were here.",
+"לא הייתי מודעת לזה שאת כאן.",
+1
+],
+[
+"She is aware of the problem.",
+"היא מודעת לבעיה.",
+1
+],
+[
+"Many drivers are not aware that using a phone while driving is very dangerous.",
+"הרבה נהגים לא מודעים לזה שהשימוש בטלפון בזמן נהיגה מסוכן מאוד.",
+2
+]
+],
+"h": [
+[
+"הוא לא היה [[מודע]] לטעות שלו.",
+"He was not aware of his mistake."
+],
+[
+"אני [[מודעת]] לזה שאני מאחרת.",
+"I am aware that I am late."
+]
+]
+},
+"balance": {
+"e": [
+[
+"It's hard to keep your balance on ice.",
+"קשה לשמור על שיווי משקל על קרח.",
+1
+],
+[
+"She tries to balance work and family.",
+"היא מנסה לאזן בין העבודה למשפחה.",
+1
+],
+[
+"A good diet keeps a healthy balance between fruit, vegetables and protein.",
+"תזונה טובה שומרת על איזון בריא בין פירות, ירקות וחלבון.",
+2
+]
+],
+"h": [
+[
+"הילד למד לשמור על [[שיווי משקל]] על האופניים.",
+"The boy learned to keep his balance on the bike."
+],
+[
+"חשוב למצוא [[איזון]] בין עבודה למנוחה.",
+"It's important to find a balance between work and rest."
+]
+]
+},
+"surprise": {
+"e": [
+[
+"We planned a surprise for Mom.",
+"תכננו הפתעה לאמא.",
+1
+],
+[
+"What a nice surprise!",
+"איזו הפתעה נחמדה!",
+1
+],
+[
+"To everyone's surprise, the smallest team won the whole tournament.",
+"להפתעת כולם, הקבוצה הקטנה ביותר זכתה בכל הטורניר.",
+2
+]
+],
+"h": [
+[
+"יש לי [[הפתעה]] בשבילך.",
+"I have a surprise for you."
+],
+[
+"ה[[הפתעה]] הייתה כרטיסים להופעה.",
+"The surprise was tickets to the show."
+]
+]
+},
+"toward": {
+"e": [
+[
+"The dog ran toward me.",
+"הכלב רץ לעברי.",
+1
+],
+[
+"We drove toward the mountains.",
+"נסענו לעבר ההרים.",
+1
+],
+[
+"The boat moved slowly toward the shore as the storm grew stronger.",
+"הסירה התקדמה לאט אל עבר החוף בזמן שהסערה התחזקה.",
+2
+]
+],
+"h": [
+[
+"הילדה שחתה [[אל עבר]] אמא שלה.",
+"The girl swam toward her mother."
+],
+[
+"הציפורים עפו [[אל]] הים.",
+"The birds flew toward the sea."
+]
+]
+},
+"ocean": {
+"e": [
+[
+"We swam in the ocean.",
+"שחינו באוקיינוס.",
+1
+],
+[
+"The ocean was blue and calm.",
+"האוקיינוס היה כחול ורגוע.",
+1
+],
+[
+"Plastic bags in the ocean are dangerous for turtles and fish.",
+"שקיות פלסטיק באוקיינוס מסוכנות לצבים ולדגים.",
+2
+]
+],
+"h": [
+[
+"ה[[אוקיינוס]] היה סוער בלילה.",
+"The ocean was stormy at night."
+],
+[
+"הם חצו את ה[[אוקיינוס]] בספינה.",
+"They crossed the ocean by ship."
+]
+]
+},
+"expensive": {
+"e": [
+[
+"Life in the city is expensive.",
+"החיים בעיר יקרים.",
+1
+],
+[
+"She bought an expensive dress.",
+"היא קנתה שמלה יקרה.",
+1
+],
+[
+"Fresh fruit is expensive in winter because it comes from far away.",
+"פירות טריים יקרים בחורף כי הם מגיעים מרחוק.",
+2
+]
+],
+"h": [
+[
+"המסעדה הזאת [[יקרה]] מאוד.",
+"This restaurant is very expensive."
+],
+[
+"השעון ה[[יקר]] נשבר.",
+"The expensive watch broke."
+]
+]
+},
+"usual": {
+"e": [
+[
+"He came home later than usual.",
+"הוא חזר הביתה מאוחר מהרגיל.",
+1
+],
+[
+"I'll have my usual coffee.",
+"אני אקח את הקפה הרגיל שלי.",
+1
+],
+[
+"The streets were busier than usual because of the football game.",
+"הרחובות היו עמוסים יותר מהרגיל בגלל משחק הכדורגל.",
+2
+]
+],
+"h": [
+[
+"היום קמתי מוקדם מה[[רגיל]].",
+"Today I got up earlier than usual."
+],
+[
+"הוא ישב במקום ה[[רגיל]] שלו בכיתה.",
+"He sat in his usual seat in class."
+]
+]
+},
+"unfortunately": {
+"e": [
+[
+"Unfortunately, the shop was closed.",
+"למרבה הצער, החנות הייתה סגורה.",
+1
+],
+[
+"Unfortunately, it rained all day.",
+"למרבה הצער, ירד גשם כל היום.",
+1
+],
+[
+"Unfortunately, the flight was cancelled and we had to stay another night.",
+"למרבה הצער, הטיסה בוטלה ונאלצנו להישאר עוד לילה.",
+2
+]
+],
+"h": [
+[
+"[[למרבה הצער]], הכלב שלנו חולה.",
+"Unfortunately, our dog is sick."
+],
+[
+"[[למרבה הצער]], לא נשארו כרטיסים.",
+"Unfortunately, there were no tickets left."
+]
+]
+},
+"danger": {
+"e": [
+[
+"The children were in danger.",
+"הילדים היו בסכנה.",
+1
+],
+[
+"Smoking is a danger to health.",
+"עישון הוא סכנה לבריאות.",
+1
+],
+[
+"Doctors warn about the danger of sitting for many hours without moving.",
+"רופאים מזהירים מפני הסכנה שבישיבה שעות רבות בלי לזוז.",
+2
+]
+],
+"h": [
+[
+"יש [[סכנה]] של שיטפון באזור.",
+"There is a danger of flooding in the area."
+],
+[
+"הוא לא הבין את ה[[סכנה]].",
+"He didn't understand the danger."
+]
+]
+},
+"achieve": {
+"e": [
+[
+"She achieved her dream.",
+"היא הגשימה את החלום שלה.",
+1
+],
+[
+"We achieved a lot this year.",
+"השגנו הרבה השנה.",
+1
+],
+[
+"With hard work, the small company achieved great success abroad.",
+"בעבודה קשה, החברה הקטנה השיגה הצלחה גדולה בחו״ל.",
+2
+]
+],
+"h": [
+[
+"הקבוצה [[השיגה]] ניצחון חשוב.",
+"The team achieved an important win."
+],
+[
+"קשה [[להשיג]] ציון מושלם.",
+"It's hard to achieve a perfect score."
+]
+]
+},
+"identify": {
+"e": [
+[
+"The police can identify the driver from the video.",
+"המשטרה יכולה לזהות את הנהג מהסרטון.",
+1
+],
+[
+"Can you identify this bird?",
+"את יכולה לזהות את הציפור הזאת?",
+1
+],
+[
+"Doctors use a simple test to identify the disease at an early stage.",
+"רופאים משתמשים בבדיקה פשוטה כדי לזהות את המחלה בשלב מוקדם.",
+2
+]
+],
+"h": [
+[
+"הרופא [[יזהה]] את הבעיה מהר.",
+"The doctor will identify the problem quickly."
+],
+[
+"קשה [[לזהות]] פרחים בלילה.",
+"It's hard to identify flowers at night."
+]
+]
+},
+"empire": {
+"e": [
+[
+"The empire lasted for centuries.",
+"האימפריה החזיקה מעמד מאות שנים.",
+1
+],
+[
+"The king ruled a huge empire.",
+"המלך שלט באימפריה ענקית.",
+1
+],
+[
+"The fall of the empire changed the map of Europe forever.",
+"נפילת האימפריה שינתה את מפת אירופה לתמיד.",
+2
+]
+],
+"h": [
+[
+"ה[[אימפריה]] שלטה בחצי עולם.",
+"The empire ruled half the world."
+],
+[
+"ה[[אימפריה]] נפלה אחרי מלחמה ארוכה.",
+"The empire fell after a long war."
+]
+]
+},
+"differences": {
+"e": [
+[
+"We had our differences, but we are friends now.",
+"היו בינינו חילוקי דעות, אבל עכשיו אנחנו חברים.",
+1
+],
+[
+"The two partners had serious differences.",
+"לשני השותפים היו חילוקי דעות רציניים.",
+1
+],
+[
+"The meeting helped the neighbors talk about their differences calmly.",
+"הפגישה עזרה לשכנים לדבר על חילוקי הדעות שלהם ברוגע.",
+2
+]
+],
+"h": [
+[
+"היו לנו [[חילוקי דעות]] לגבי הטיול.",
+"We had differences about the trip."
+],
+[
+"[[חילוקי הדעות]] בין האחים נמשכו שנים.",
+"The differences between the brothers lasted for years."
+]
+]
+},
+"establish": {
+"e": [
+[
+"The club was established last year.",
+"המועדון נוסד בשנה שעברה.",
+1
+],
+[
+"They want to establish a small theater in town.",
+"הם רוצים לייסד תיאטרון קטן בעיר.",
+1
+],
+[
+"A group of doctors established a clinic to help people who have no money.",
+"קבוצת רופאים ייסדה מרפאה כדי לעזור לאנשים שאין להם כסף.",
+2
+]
+],
+"h": [
+[
+"סבא שלי [[ייסד]] את החברה הזאת.",
+"My grandfather established this company."
+],
+[
+"הם רוצים [[לייסד]] ספרייה בכפר.",
+"They want to establish a library in the village."
+]
+]
+},
+"pet": {
+"e": [
+[
+"My pet is a small rabbit.",
+"חיית המחמד שלי היא ארנב קטן.",
+1
+],
+[
+"Pets are not allowed in the hotel.",
+"אסור להכניס חיות מחמד למלון.",
+1
+],
+[
+"Taking care of a pet teaches children to be responsible.",
+"טיפול בחיית מחמד מלמד ילדים להיות אחראיים.",
+2
+]
+],
+"h": [
+[
+"ה[[חיית מחמד]] שלה היא תוכי.",
+"Her pet is a parrot."
+],
+[
+"הילדים רוצים [[חיית מחמד]] לחנוכה.",
+"The children want a pet for Hanukkah."
+]
+]
+},
+"associate": {
+"e": [
+[
+"Many people associate the color red with love.",
+"הרבה אנשים מקשרים את הצבע האדום לאהבה.",
+1
+],
+[
+"I associate this smell with my grandmother's kitchen.",
+"אני מקשרת את הריח הזה למטבח של סבתא שלי.",
+1
+],
+[
+"People often associate big cities with noise and stress.",
+"אנשים מקשרים לעתים קרובות ערים גדולות לרעש וללחץ.",
+2
+]
+],
+"h": [
+[
+"אני [[מקשרת]] את הים לחופש.",
+"I associate the sea with vacation."
+],
+[
+"ילדים [[מקשרים]] רופאים לזריקות.",
+"Children associate doctors with shots."
+]
+]
+},
+"exhibition": {
+"e": [
+[
+"The exhibition opens on Monday.",
+"התערוכה נפתחת ביום שני.",
+1
+],
+[
+"We saw a photo exhibition.",
+"ראינו תערוכת צילומים.",
+1
+],
+[
+"The museum's new exhibition shows clothes from the last two hundred years.",
+"התערוכה החדשה של המוזיאון מציגה בגדים ממאתיים השנים האחרונות.",
+2
+]
+],
+"h": [
+[
+"ה[[תערוכה]] הייתה מלאה אנשים.",
+"The exhibition was full of people."
+],
+[
+"היא הציגה את התמונות שלה ב[[תערוכה]].",
+"She showed her photos at the exhibition."
+]
+]
+},
+"regard": {
+"e": [
+[
+"They regard her as a hero.",
+"הם מחשיבים אותה לגיבורה.",
+1
+],
+[
+"Many people regard this book as a classic.",
+"הרבה אנשים מחשיבים את הספר הזה לקלאסיקה.",
+1
+],
+[
+"Doctors regard sleep as one of the most important parts of health.",
+"רופאים מחשיבים שינה לאחד החלקים החשובים ביותר בבריאות.",
+2
+]
+],
+"h": [
+[
+"כולם [[מחשיבים]] אותו לשחקן מצוין.",
+"Everyone regards him as a great player."
+],
+[
+"אני [[מתייחסת]] לעבודה הזאת כאל משימה חשובה.",
+"I regard this work as an important task."
+]
+]
+},
+"indicate": {
+"e": [
+[
+"The map indicates where the hotel is.",
+"המפה מראה איפה המלון.",
+1
+],
+[
+"Black clouds indicate rain.",
+"עננים שחורים מעידים על גשם.",
+1
+],
+[
+"Studies indicate that children learn better after a good night's sleep.",
+"מחקרים מצביעים על כך שילדים לומדים טוב יותר אחרי לילה של שינה טובה.",
+2
+]
+],
+"h": [
+[
+"החץ [[מצביע על]] היציאה.",
+"The arrow indicates the exit."
+],
+[
+"הבדיקות [[מצביעות על]] בעיה בלב.",
+"The tests indicate a problem with the heart."
+]
+]
+}
+}

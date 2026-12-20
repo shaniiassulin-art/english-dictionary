@@ -1,0 +1,727 @@
+{
+"genetic": {
+"e": [
+[
+"Eye color is genetic.",
+"צבע העיניים הוא תורשתי.",
+1
+],
+[
+"They did a genetic test.",
+"הם עשו בדיקה גנטית.",
+1
+],
+[
+"Some genetic problems can be found before a baby is born.",
+"אפשר לגלות כמה בעיות גנטיות לפני שתינוק נולד.",
+2
+]
+],
+"h": [
+[
+"הגובה שלו הוא עניין [[גנטי]].",
+"His height is a genetic matter."
+],
+[
+"יש במשפחה שלה מחלה [[תורשתית]].",
+"There is a genetic illness in her family."
+]
+]
+},
+"ethnic": {
+"e": [
+[
+"We ate at an ethnic restaurant.",
+"אכלנו במסעדה אתנית.",
+1
+],
+[
+"The festival has ethnic music and dance.",
+"בפסטיבל יש מוזיקה וריקודים אתניים.",
+1
+],
+[
+"The neighborhood is home to people from many ethnic backgrounds.",
+"בשכונה גרים אנשים מרקעים אתניים רבים.",
+2
+]
+],
+"h": [
+[
+"היא אוהבת אוכל [[אתני]] מכל העולם.",
+"She loves ethnic food from all over the world."
+],
+[
+"בשוק מוכרים בגדים [[אתניים]] צבעוניים.",
+"The market sells colorful ethnic clothes."
+]
+]
+},
+"bite": {
+"e": [
+[
+"Mosquitoes bite at night.",
+"יתושים עוקצים בלילה.",
+1
+],
+[
+"Does your cat bite?",
+"החתול שלך נושך?",
+1
+],
+[
+"The snake's bite was not dangerous, but the doctor checked it anyway.",
+"הנשיכה של הנחש לא הייתה מסוכנת, אבל הרופא בדק אותה בכל זאת.",
+2
+]
+],
+"h": [
+[
+"התוכי ניסה [[לנשוך]] לי את האצבע.",
+"The parrot tried to bite my finger."
+],
+[
+"הייתה לו [[נשיכה]] אדומה על הרגל.",
+"He had a red bite on his leg."
+]
+]
+},
+"literary": {
+"e": [
+[
+"She likes literary magazines.",
+"היא אוהבת מגזינים ספרותיים.",
+1
+],
+[
+"The book has great literary value.",
+"לספר יש ערך ספרותי גדול.",
+1
+],
+[
+"The city holds a literary festival every summer with famous authors.",
+"העיר מקיימת פסטיבל ספרותי כל קיץ עם סופרים מפורסמים.",
+2
+]
+],
+"h": [
+[
+"הוא כותב בסגנון [[ספרותי]] מיוחד.",
+"He writes in a special literary style."
+],
+[
+"השתתפתי בערב [[ספרותי]] בספרייה.",
+"I took part in a literary evening at the library."
+]
+]
+},
+"expense": {
+"e": [
+[
+"Rent is our biggest expense.",
+"שכר הדירה הוא ההוצאה הכי גדולה שלנו.",
+1
+],
+[
+"Keep a list of every expense.",
+"תשמרי רשימה של כל הוצאה.",
+1
+],
+[
+"The company paid for the course, so the workers had no expense at all.",
+"החברה שילמה על הקורס, כך שלעובדים לא היו הוצאות בכלל.",
+2
+]
+],
+"h": [
+[
+"ה[[הוצאות]] על אוכל עלו החודש.",
+"The expense of food went up this month."
+],
+[
+"החתונה הייתה [[הוצאה]] כבדה למשפחה.",
+"The wedding was a heavy expense for the family."
+]
+]
+},
+"exhibit": {
+"e": [
+[
+"The gallery will exhibit photos of the city.",
+"הגלריה תציג תמונות של העיר.",
+1
+],
+[
+"This exhibit is about ancient Egypt.",
+"המוצג הזה עוסק במצרים העתיקה.",
+1
+],
+[
+"Young artists exhibit their works in the park every spring.",
+"אמנים צעירים מציגים את העבודות שלהם בפארק כל אביב.",
+2
+]
+],
+"h": [
+[
+"בית הספר [[מציג]] את הציורים של התלמידים במסדרון.",
+"The school exhibits the students' drawings in the hall."
+],
+[
+"ה[[מוצג]] הזה הוא העתיק ביותר באוסף.",
+"This exhibit is the oldest in the collection."
+]
+]
+},
+"unfortunate": {
+"e": [
+[
+"It is unfortunate that you missed the party.",
+"מצער שהחמצת את המסיבה.",
+1
+],
+[
+"That was an unfortunate mistake.",
+"זאת הייתה טעות מצערת.",
+1
+],
+[
+"It is unfortunate that the park will close for a whole year for repairs.",
+"מצער שהפארק ייסגר לשנה שלמה בשביל תיקונים.",
+2
+]
+],
+"h": [
+[
+"זה [[מצער]] שהוא לא בא.",
+"It is unfortunate that he didn't come."
+],
+[
+"זה היה מקרה [[מצער]] מאוד.",
+"It was a very unfortunate event."
+]
+]
+},
+"observe": {
+"e": [
+[
+"The students observe the stars at night.",
+"התלמידים מתבוננים בכוכבים בלילה.",
+1
+],
+[
+"I like to observe people in the café.",
+"אני אוהבת להתבונן באנשים בבית הקפה.",
+1
+],
+[
+"Scientists observe the behavior of animals without disturbing them.",
+"מדענים מתבוננים בהתנהגות של חיות בלי להפריע להן.",
+2
+]
+],
+"h": [
+[
+"ישבנו על הספסל [[להתבונן]] בים.",
+"We sat on the bench to observe the sea."
+],
+[
+"השומר [[הבחין]] במשהו מוזר בחצר.",
+"The guard observed something strange in the yard."
+]
+]
+},
+"airplane": {
+"e": [
+[
+"I saw an airplane in the sky.",
+"ראיתי מטוס בשמיים.",
+1
+],
+[
+"My son loves toy airplanes.",
+"הבן שלי אוהב מטוסי צעצוע.",
+1
+],
+[
+"The airplane had to land early because a passenger felt sick.",
+"המטוס נאלץ לנחות מוקדם כי נוסע הרגיש לא טוב.",
+2
+]
+],
+"h": [
+[
+"ה[[מטוס]] נחת בגשם.",
+"The airplane landed in the rain."
+],
+[
+"היא פחדה ב[[מטוס]].",
+"She was scared on the airplane."
+]
+]
+},
+"inventor": {
+"e": [
+[
+"The inventor showed us his new machine.",
+"הממציא הראה לנו את המכונה החדשה שלו.",
+1
+],
+[
+"She wants to be an inventor.",
+"היא רוצה להיות ממציאה.",
+1
+],
+[
+"The young inventor created a bike that charges a phone while you ride.",
+"הממציא הצעיר יצר אופניים שמטעינים טלפון בזמן הרכיבה.",
+2
+]
+],
+"h": [
+[
+"ה[[ממציא]] קיבל פרס על הרעיון שלו.",
+"The inventor got a prize for his idea."
+],
+[
+"מי ה[[ממציא]] של המשחק הזה?",
+"Who is the inventor of this game?"
+]
+]
+},
+"malnutrition": {
+"e": [
+[
+"Malnutrition is a serious problem in poor countries.",
+"תת־תזונה היא בעיה רצינית במדינות עניות.",
+1
+],
+[
+"The doctor said the child had malnutrition.",
+"הרופא אמר שלילד יש תת־תזונה.",
+1
+],
+[
+"The charity sends food to villages where malnutrition is common.",
+"העמותה שולחת אוכל לכפרים שבהם תת־תזונה נפוצה.",
+2
+]
+],
+"h": [
+[
+"ה[[תת-תזונה]] פוגעת בגדילה.",
+"Malnutrition harms growth."
+],
+[
+"הכלב סבל מ[[תת-תזונה]] כשמצאנו אותו.",
+"The dog had malnutrition when we found it."
+]
+]
+},
+"view#1": {
+"e": [
+[
+"Our room has a view of the sea.",
+"לחדר שלנו יש נוף לים.",
+1
+],
+[
+"The tall man blocked my view.",
+"האיש הגבוה הסתיר לי את שדה הראייה.",
+1
+],
+[
+"From the top floor, there is a wide view of the whole city.",
+"מהקומה העליונה יש נוף רחב של כל העיר.",
+2
+]
+],
+"h": [
+[
+"מהמרפסת יש [[נוף]] יפה להרים.",
+"From the balcony there is a lovely view of the hills."
+],
+[
+"הבניין החדש הסתיר את ה[[נוף]] שלנו.",
+"The new building blocked our view."
+]
+]
+},
+"concern#0": {
+"e": [
+[
+"My main concern is your health.",
+"הדאגה העיקרית שלי היא הבריאות שלך.",
+1
+],
+[
+"Thank you for your concern.",
+"תודה על הדאגה שלך.",
+1
+],
+[
+"Parents expressed concern about the safety of the new playground.",
+"הורים הביעו דאגה לגבי הבטיחות של מגרש המשחקים החדש.",
+2
+]
+],
+"h": [
+[
+"יש [[דאגה]] גדולה לגבי המחירים.",
+"There is great concern about the prices."
+],
+[
+"ה[[דאגה]] שלה לילדים נגעה בי.",
+"Her concern for the children touched me."
+]
+]
+},
+"decline#0": {
+"e": [
+[
+"The number of birds may decline this year.",
+"מספר הציפורים עלול לרדת השנה.",
+1
+],
+[
+"His health continued to decline.",
+"הבריאות שלו המשיכה להידרדר.",
+1
+],
+[
+"Prices of old phones decline quickly when a new model comes out.",
+"המחירים של טלפונים ישנים יורדים מהר כשיוצא דגם חדש.",
+2
+]
+],
+"h": [
+[
+"הפופולריות של הסדרה התחילה [[לרדת]].",
+"The show's popularity began to decline."
+],
+[
+"החוזק של הסוללה [[יורד]] עם הזמן.",
+"The battery's strength declines over time."
+]
+]
+},
+"sound#0": {
+"e": [
+[
+"I love the sound of the rain.",
+"אני אוהבת את הקול של הגשם.",
+1
+],
+[
+"Turn down the sound, please.",
+"בבקשה תנמיכי את הקול.",
+1
+],
+[
+"The baby woke up because of a loud sound from the street.",
+"התינוק התעורר בגלל קול חזק מהרחוב.",
+2
+]
+],
+"h": [
+[
+"ה[[קול]] של ציפור מגיע מהעץ.",
+"The sound of a bird is coming from the tree."
+],
+[
+"ה[[קול]] של הגלים מרגיע אותי.",
+"The sound of the waves calms me."
+]
+]
+},
+"material#0": {
+"e": [
+[
+"The tent's material keeps the rain out.",
+"החומר של האוהל לא נותן לגשם להיכנס.",
+1
+],
+[
+"We need more material for the project.",
+"אנחנו צריכים עוד חומר לפרויקט.",
+1
+],
+[
+"Builders are testing a new material that keeps houses cool in summer.",
+"בונים בודקים חומר חדש ששומר על בתים קרירים בקיץ.",
+2
+]
+],
+"h": [
+[
+"ה[[חומר]] של הספה רך מאוד.",
+"The material of the sofa is very soft."
+],
+[
+"המורה נתנה לנו [[חומר]] לקריאה.",
+"The teacher gave us material to read."
+]
+]
+},
+"picture#0": {
+"e": [
+[
+"There is a picture of my family on the wall.",
+"יש תמונה של המשפחה שלי על הקיר.",
+1
+],
+[
+"Can you draw a picture of a horse?",
+"את יכולה לצייר תמונה של סוס?",
+1
+],
+[
+"The old picture shows the street a hundred years ago, before cars.",
+"התמונה הישנה מראה את הרחוב לפני מאה שנה, לפני המכוניות.",
+2
+]
+],
+"h": [
+[
+"ה[[תמונה]] הזאת צולמה בחתונה.",
+"This picture was taken at the wedding."
+],
+[
+"שמתי [[תמונה]] של הכלב על המקרר.",
+"I put a picture of the dog on the fridge."
+]
+]
+},
+"sleep#0": {
+"e": [
+[
+"Children's sleep is very important.",
+"השינה של ילדים חשובה מאוד.",
+1
+],
+[
+"Did you have a good sleep?",
+"ישנת טוב?",
+1
+],
+[
+"Lack of sleep can make it hard to focus at work.",
+"חוסר שינה יכול להקשות להתרכז בעבודה.",
+2
+]
+],
+"h": [
+[
+"אחרי [[שינה]] טובה הכול נראה טוב יותר.",
+"After a good sleep everything looks better."
+],
+[
+"ה[[שינה]] שלי הייתה קצרה אתמול.",
+"My sleep was short last night."
+]
+]
+},
+"measure#0": {
+"e": [
+[
+"The nurse measured my height.",
+"האחות מדדה את הגובה שלי.",
+1
+],
+[
+"Use a cup to measure the flour.",
+"תשתמשי בכוס כדי למדוד את הקמח.",
+1
+],
+[
+"The app can measure how many steps you walk each day.",
+"האפליקציה יכולה למדוד כמה צעדים את הולכת כל יום.",
+2
+]
+],
+"h": [
+[
+"הרופא [[מדד]] לי את החום.",
+"The doctor measured my temperature."
+],
+[
+"צריך [[למדוד]] את החלון לפני שקונים וילון.",
+"You need to measure the window before buying a curtain."
+]
+]
+},
+"pass#1": {
+"e": [
+[
+"Can you pass the salt?",
+"את יכולה להעביר את המלח?",
+1
+],
+[
+"She passed the ball to her friend.",
+"היא מסרה את הכדור לחברה שלה.",
+1
+],
+[
+"The teacher asked the students to pass the papers to the back of the class.",
+"המורה ביקשה מהתלמידים להעביר את הדפים לסוף הכיתה.",
+2
+]
+],
+"h": [
+[
+"השחקן [[מסר]] אותו לחלוץ.",
+"The player passed it to the striker."
+],
+[
+"המלצר [[העביר]] את המנות לשולחן הבא.",
+"The waiter passed the dishes to the next table."
+]
+]
+},
+"desert#0": {
+"e": [
+[
+"It is very hot in the desert.",
+"חם מאוד במדבר.",
+1
+],
+[
+"We slept in a tent in the desert.",
+"ישנו באוהל במדבר.",
+1
+],
+[
+"Some animals in the desert can live for weeks without drinking water.",
+"יש חיות במדבר שיכולות לחיות שבועות בלי לשתות מים.",
+2
+]
+],
+"h": [
+[
+"טיילנו ב[[מדבר]] על גמלים.",
+"We traveled in the desert on camels."
+],
+[
+"בלילה ה[[מדבר]] קר מאוד.",
+"At night the desert is very cold."
+]
+]
+},
+"substance#0": {
+"e": [
+[
+"Keep this substance away from children.",
+"תרחיקי את החומר הזה מילדים.",
+1
+],
+[
+"The scientist found a strange substance in the water.",
+"המדען מצא חומר מוזר במים.",
+1
+],
+[
+"The police tested the white substance to see if it was sugar or something else.",
+"המשטרה בדקה את החומר הלבן כדי לראות אם זה סוכר או משהו אחר.",
+2
+]
+],
+"h": [
+[
+"ה[[חומר]] הזה רעיל מאוד.",
+"This substance is very poisonous."
+],
+[
+"מצאנו [[חומר]] דביק על הרצפה.",
+"We found a sticky substance on the floor."
+]
+]
+},
+"subject#3": {
+"e": [
+[
+"History is my best subject.",
+"היסטוריה היא המקצוע הכי טוב שלי.",
+1
+],
+[
+"Let's change the subject.",
+"בואו נחליף נושא.",
+1
+],
+[
+"The subject of the meeting was the new rules for working from home.",
+"הנושא של הפגישה היה החוקים החדשים לעבודה מהבית.",
+2
+]
+],
+"h": [
+[
+"ה[[נושא]] של החיבור הוא החופש הגדול.",
+"The subject of the essay is the summer vacation."
+],
+[
+"הוא תמיד מחליף [[נושא]] כשאני שואלת על זה.",
+"He always changes the subject when I ask about it."
+]
+]
+},
+"private": {
+"e": [
+[
+"This is a private conversation.",
+"זאת שיחה פרטית.",
+1
+],
+[
+"She goes to a private school.",
+"היא הולכת לבית ספר פרטי.",
+1
+],
+[
+"The family keeps their private life away from the cameras.",
+"המשפחה שומרת את החיים הפרטיים שלה הרחק מהמצלמות.",
+2
+]
+],
+"h": [
+[
+"יש לו מורה [[פרטי]] למתמטיקה.",
+"He has a private math teacher."
+],
+[
+"זה עניין [[פרטי]] שלי.",
+"It's my private matter."
+]
+]
+},
+"stand": {
+"e": [
+[
+"We had to stand on the bus.",
+"היינו צריכים לעמוד באוטובוס.",
+1
+],
+[
+"Stand up when the teacher comes in.",
+"תעמדו כשהמורה נכנסת.",
+1
+],
+[
+"The old castle still stands on the hill after eight hundred years.",
+"הטירה הישנה עדיין עומדת על הגבעה אחרי שמונה מאות שנה.",
+2
+]
+],
+"h": [
+[
+"כולם [[עומדים]] כשהשיר מתחיל.",
+"Everyone stands when the song starts."
+],
+[
+"הוא אוהב [[לעמוד]] ליד החלון.",
+"He likes to stand near the window."
+]
+]
+}
+}

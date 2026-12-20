@@ -1,0 +1,727 @@
+{
+"huge": {
+"e": [
+[
+"The dog ate a huge bone.",
+"הכלב אכל עצם ענקית.",
+1
+],
+[
+"There was a huge line at the bank.",
+"היה תור ענק בבנק.",
+1
+],
+[
+"The storm caused huge damage to the farms along the coast.",
+"הסערה גרמה נזק עצום לחוות לאורך החוף.",
+2
+]
+],
+"h": [
+[
+"קיבלתי מתנה [[ענקית]] ליום ההולדת.",
+"I got a huge gift for my birthday."
+],
+[
+"יש בפארק עץ [[עצום]] בן מאות שנים.",
+"There is a huge tree in the park that is hundreds of years old."
+]
+]
+},
+"visit": {
+"e": [
+[
+"My cousins will visit us in summer.",
+"בני הדודים שלי יבקרו אותנו בקיץ.",
+1
+],
+[
+"I want to visit Paris one day.",
+"אני רוצה לבקר בפריז יום אחד.",
+1
+],
+[
+"Thousands of tourists visit the old city during the holidays.",
+"אלפי תיירים מבקרים בעיר העתיקה בזמן החגים.",
+2
+]
+],
+"h": [
+[
+"מחר אנחנו הולכים [[לבקר]] את סבתא בבית החולים.",
+"Tomorrow we are going to visit Grandma in the hospital."
+],
+[
+"הם [[ביקרו]] במוזיאון בשבת.",
+"They visited the museum on Saturday."
+]
+]
+},
+"difference": {
+"e": [
+[
+"Can you see the difference?",
+"את רואה את ההבדל?",
+1
+],
+[
+"There is a big difference in price.",
+"יש הבדל גדול במחיר.",
+1
+],
+[
+"The biggest difference in our new town is the weather.",
+"ההבדל הכי גדול בעיר החדשה שלנו הוא מזג האוויר.",
+2
+]
+],
+"h": [
+[
+"אני לא מרגישה שום [[הבדל]] בטעם.",
+"I don't feel any difference in the taste."
+],
+[
+"יש [[הבדל]] של שעתיים בשעה עם לונדון.",
+"There is a two-hour time difference with London."
+]
+]
+},
+"treatment": {
+"e": [
+[
+"The dog needs treatment at the vet.",
+"הכלב צריך טיפול אצל הווטרינר.",
+1
+],
+[
+"She started a new treatment for her back.",
+"היא התחילה טיפול חדש לגב שלה.",
+1
+],
+[
+"Early treatment can prevent the disease from spreading to other organs.",
+"טיפול מוקדם יכול למנוע מהמחלה להתפשט לאיברים אחרים.",
+2
+]
+],
+"h": [
+[
+"ה[[טיפול]] בשיניים לקח שעה.",
+"The dental treatment took an hour."
+],
+[
+"הוא קיבל [[טיפול]] טוב בבית החולים.",
+"He got good treatment at the hospital."
+]
+]
+},
+"individual": {
+"e": [
+[
+"Each individual gets one ticket.",
+"כל אדם מקבל כרטיס אחד.",
+1
+],
+[
+"The teacher talks to each individual student.",
+"המורה מדברת עם כל תלמיד באופן אישי.",
+1
+],
+[
+"The program helps each individual find a job that suits their skills.",
+"התוכנית עוזרת לכל אדם למצוא עבודה שמתאימה לכישורים שלו.",
+2
+]
+],
+"h": [
+[
+"כל [[יחיד]] בקבוצה צריך למלא טופס.",
+"Each individual in the group must fill out a form."
+],
+[
+"הוא [[אינדיבידואל]] שלא אוהב לעשות מה שכולם עושים.",
+"He is an individual who doesn't like doing what everyone does."
+]
+]
+},
+"wide": {
+"e": [
+[
+"The door is not wide enough for the sofa.",
+"הדלת לא רחבה מספיק בשביל הספה.",
+1
+],
+[
+"She has a wide smile.",
+"יש לה חיוך רחב.",
+1
+],
+[
+"The new road is wide enough for four lanes of traffic.",
+"הכביש החדש רחב מספיק לארבעה נתיבי תנועה.",
+2
+]
+],
+"h": [
+[
+"הרחוב הזה [[רחב]] מאוד.",
+"This street is very wide."
+],
+[
+"קנינו מיטה [[רחבה]] לחדר השינה.",
+"We bought a wide bed for the bedroom."
+]
+]
+},
+"opinion": {
+"e": [
+[
+"In my opinion, the movie was too long.",
+"לדעתי, הסרט היה ארוך מדי.",
+1
+],
+[
+"Everyone has a different opinion.",
+"לכל אחד יש דעה שונה.",
+1
+],
+[
+"The newspaper asked readers for their opinion about the new parking rules.",
+"העיתון ביקש מהקוראים את דעתם על חוקי החנייה החדשים.",
+2
+]
+],
+"h": [
+[
+"אני רוצה לשמוע את ה[[דעה]] שלך על השמלה.",
+"I want to hear your opinion about the dress."
+],
+[
+"יש לו [[דעה]] חזקה על כל דבר.",
+"He has a strong opinion about everything."
+]
+]
+},
+"carry": {
+"e": [
+[
+"We need to carry the boxes upstairs.",
+"אנחנו צריכים לסחוב את הקופסאות למעלה.",
+1
+],
+[
+"She likes to carry a water bottle.",
+"היא אוהבת לסחוב בקבוק מים.",
+1
+],
+[
+"The porters carry heavy bags up the mountain for the tourists.",
+"הסבלים סוחבים תיקים כבדים במעלה ההר בשביל התיירים.",
+2
+]
+],
+"h": [
+[
+"אבא אוהב [[לסחוב]] את הילד על הכתפיים.",
+"Dad likes to carry the child on his shoulders."
+],
+[
+"קשה [[לסחוב]] את המזוודה הזאת.",
+"It's hard to carry this suitcase."
+]
+]
+},
+"effective": {
+"e": [
+[
+"This is an effective way to save money.",
+"זאת דרך יעילה לחסוך כסף.",
+1
+],
+[
+"The new rules were effective.",
+"החוקים החדשים היו אפקטיביים.",
+1
+],
+[
+"Short daily practice is more effective than one long lesson a week.",
+"תרגול קצר כל יום יעיל יותר משיעור ארוך אחד בשבוע.",
+2
+]
+],
+"h": [
+[
+"זאת שיטה [[יעילה]] ללמוד מילים.",
+"This is an effective method to learn words."
+],
+[
+"המשחה הזאת [[יעילה]] נגד יתושים.",
+"This cream is effective against mosquitoes."
+]
+]
+},
+"powerful": {
+"e": [
+[
+"He is a powerful man in the city.",
+"הוא איש רב כוח בעיר.",
+1
+],
+[
+"The storm was very powerful.",
+"הסערה הייתה חזקה מאוד.",
+1
+],
+[
+"A powerful earthquake shook the island early in the morning.",
+"רעידת אדמה חזקה טלטלה את האי מוקדם בבוקר.",
+2
+]
+],
+"h": [
+[
+"לנשיא יש תפקיד [[רב כוח]].",
+"The president has a powerful role."
+],
+[
+"החברה הזאת [[רבת כוח]] בשוק.",
+"This company is powerful in the market."
+]
+]
+},
+"religious": {
+"e": [
+[
+"They celebrate every religious holiday.",
+"הם חוגגים כל חג דתי.",
+1
+],
+[
+"He is not very religious.",
+"הוא לא מאוד דתי.",
+1
+],
+[
+"The city has many religious buildings from different periods of history.",
+"בעיר יש הרבה מבנים דתיים מתקופות שונות בהיסטוריה.",
+2
+]
+],
+"h": [
+[
+"הוא למד בבית ספר [[דתי]].",
+"He studied at a religious school."
+],
+[
+"הם גרים בשכונה [[דתית]].",
+"They live in a religious neighborhood."
+]
+]
+},
+"owner": {
+"e": [
+[
+"The owner of the shop is very kind.",
+"הבעלים של החנות נחמד מאוד.",
+1
+],
+[
+"We found the dog's owner.",
+"מצאנו את הבעלים של הכלב.",
+1
+],
+[
+"The new owner plans to turn the old factory into apartments.",
+"הבעלים החדשים מתכננים להפוך את המפעל הישן לדירות.",
+2
+]
+],
+"h": [
+[
+"ה[[בעלים]] של המסעדה הוא שף מפורסם.",
+"The owner of the restaurant is a famous chef."
+],
+[
+"ה[[בעלים]] של הדירה גר בחו״ל.",
+"The owner of the flat lives abroad."
+]
+]
+},
+"mental": {
+"e": [
+[
+"Stress can cause mental problems.",
+"לחץ יכול לגרום לבעיות נפשיות.",
+1
+],
+[
+"Running helps my mental state.",
+"ריצה עוזרת למצב הנפשי שלי.",
+1
+],
+[
+"Schools are giving more attention to the mental health of students.",
+"בתי ספר נותנים יותר תשומת לב לבריאות הנפשית של התלמידים.",
+2
+]
+],
+"h": [
+[
+"הוא סובל מבעיה [[נפשית]].",
+"He suffers from a mental problem."
+],
+[
+"הרופא שאל על המצב ה[[נפשי]] של המטופל.",
+"The doctor asked about the patient's mental state."
+]
+]
+},
+"adult": {
+"e": [
+[
+"The ticket costs twenty shekels for an adult.",
+"הכרטיס עולה עשרים שקלים למבוגר.",
+1
+],
+[
+"He acts like an adult.",
+"הוא מתנהג כמו מבוגר.",
+1
+],
+[
+"Every child under ten must swim with an adult in the pool.",
+"כל ילד מתחת לגיל עשר חייב לשחות עם מבוגר בבריכה.",
+2
+]
+],
+"h": [
+[
+"ילד צריך ללכת עם [[מבוגר]] לרופא.",
+"A child needs to go to the doctor with an adult."
+],
+[
+"עכשיו הוא [[מבוגר]] וגר לבד.",
+"Now he is an adult and lives alone."
+]
+]
+},
+"decide": {
+"e": [
+[
+"We decided to stay home.",
+"החלטנו להישאר בבית.",
+1
+],
+[
+"You must decide today.",
+"את חייבת להחליט היום.",
+1
+],
+[
+"After a long talk, the family decided to move closer to the grandparents.",
+"אחרי שיחה ארוכה, המשפחה החליטה לעבור לגור קרוב יותר לסבא ולסבתא.",
+2
+]
+],
+"h": [
+[
+"היא [[החליטה]] ללמוד רפואה.",
+"She decided to study medicine."
+],
+[
+"קשה לי [[להחליט]] איזו עוגה לקנות.",
+"It's hard for me to decide which cake to buy."
+]
+]
+},
+"prove": {
+"e": [
+[
+"The photo proves that he was there.",
+"התמונה מוכיחה שהוא היה שם.",
+1
+],
+[
+"She wants to prove that she is right.",
+"היא רוצה להוכיח שהיא צודקת.",
+1
+],
+[
+"The lawyer could not prove that the company had broken the law.",
+"עורך הדין לא הצליח להוכיח שהחברה עברה על החוק.",
+2
+]
+],
+"h": [
+[
+"הוא רצה [[להוכיח]] לכולם שהוא יכול.",
+"He wanted to prove to everyone that he can."
+],
+[
+"הקבלה [[מוכיחה]] ששילמתי.",
+"The receipt proves that I paid."
+]
+]
+},
+"variety": {
+"e": [
+[
+"The menu has a wide variety of dishes.",
+"בתפריט יש מגוון רחב של מנות.",
+1
+],
+[
+"I like variety in my work.",
+"אני אוהבת גיוון בעבודה שלי.",
+1
+],
+[
+"The market offers a variety of spices from all over the world.",
+"השוק מציע מבחר תבלינים מכל העולם.",
+2
+]
+],
+"h": [
+[
+"בחנות יש [[מבחר]] גדול של נעליים.",
+"The store has a big variety of shoes."
+],
+[
+"בגן יש [[מגוון]] של פרחים.",
+"The garden has a variety of flowers."
+]
+]
+},
+"limit": {
+"e": [
+[
+"There is a limit to my patience.",
+"יש גבול לסבלנות שלי.",
+1
+],
+[
+"Please limit your talk to five minutes.",
+"בבקשה תגבילי את ההרצאה שלך לחמש דקות.",
+1
+],
+[
+"Doctors advise parents to limit the time small children spend on screens.",
+"רופאים ממליצים להורים להגביל את הזמן שילדים קטנים מבלים מול מסכים.",
+2
+]
+],
+"h": [
+[
+"יש [[גבול]] לכמה אני יכולה לעבוד.",
+"There is a limit to how much I can work."
+],
+[
+"המעלית יכולה לשאת עד [[גבול]] של שש מאות קילו.",
+"The elevator can carry up to a limit of six hundred kilos."
+]
+]
+},
+"maintain": {
+"e": [
+[
+"It is important to maintain good habits.",
+"חשוב לשמור על הרגלים טובים.",
+1
+],
+[
+"He maintains his garden himself.",
+"הוא מתחזק את הגינה שלו בעצמו.",
+1
+],
+[
+"The city spends a lot of money every year to maintain its parks.",
+"העירייה מוציאה הרבה כסף כל שנה כדי לתחזק את הפארקים שלה.",
+2
+]
+],
+"h": [
+[
+"חשוב [[לשמר]] את הקשר עם חברים ישנים.",
+"It's important to maintain contact with old friends."
+],
+[
+"הם מנסים [[לשמר]] את המסורת המשפחתית.",
+"They try to maintain the family tradition."
+]
+]
+},
+"affect": {
+"e": [
+[
+"Noise affects my sleep.",
+"רעש משפיע על השינה שלי.",
+1
+],
+[
+"The new law will affect everyone.",
+"החוק החדש ישפיע על כולם.",
+1
+],
+[
+"Long hours in front of a screen can affect a child's eyes.",
+"שעות ארוכות מול מסך יכולות להשפיע על העיניים של ילד.",
+2
+]
+],
+"h": [
+[
+"המחלה [[השפיעה]] על כל המשפחה.",
+"The illness affected the whole family."
+],
+[
+"החדשות לא [[השפיעו]] עליו בכלל.",
+"The news didn't affect him at all."
+]
+]
+},
+"importance": {
+"e": [
+[
+"He understands the importance of school.",
+"הוא מבין את החשיבות של בית הספר.",
+1
+],
+[
+"This letter is of great importance.",
+"למכתב הזה יש חשיבות גדולה.",
+1
+],
+[
+"The doctor spoke about the importance of drinking water on hot days.",
+"הרופא דיבר על החשיבות של שתיית מים בימים חמים.",
+2
+]
+],
+"h": [
+[
+"המורה הסבירה את ה[[חשיבות]] של קריאה.",
+"The teacher explained the importance of reading."
+],
+[
+"אין [[חשיבות]] לצבע של הקופסה.",
+"The color of the box is of no importance."
+]
+]
+},
+"encourage": {
+"e": [
+[
+"The coach encouraged the players.",
+"המאמן עודד את השחקנים.",
+1
+],
+[
+"Teachers should encourage questions.",
+"מורים צריכים לעודד שאלות.",
+1
+],
+[
+"The city encourages people to ride bikes by building new bike paths.",
+"העירייה מעודדת אנשים לרכוב על אופניים בעזרת בניית שבילי אופניים חדשים.",
+2
+]
+],
+"h": [
+[
+"הקהל [[עודד]] את הרצים בסוף המרוץ.",
+"The crowd encouraged the runners at the end of the race."
+],
+[
+"חשוב [[לעודד]] ילדים לנסות דברים חדשים.",
+"It is important to encourage children to try new things."
+]
+]
+},
+"fiction": {
+"e": [
+[
+"This story is pure fiction.",
+"הסיפור הזה בדיה מוחלטת.",
+1
+],
+[
+"She writes fiction for teenagers.",
+"היא כותבת ספרות בדיונית לבני נוער.",
+1
+],
+[
+"Some fiction is so realistic that readers think the events really happened.",
+"חלק מהספרות הבדיונית כל כך מציאותי שקוראים חושבים שהאירועים באמת קרו.",
+2
+]
+],
+"h": [
+[
+"הדרקון בספר הוא [[בדיון]], לא אמת.",
+"The dragon in the book is fiction, not fact."
+],
+[
+"אני מעדיפה ספרים אמיתיים על פני [[בדיון]].",
+"I prefer true books to fiction."
+]
+]
+},
+"architecture": {
+"e": [
+[
+"He studies architecture at university.",
+"הוא לומד אדריכלות באוניברסיטה.",
+1
+],
+[
+"The architecture of the new museum is strange.",
+"האדריכלות של המוזיאון החדש מוזרה.",
+1
+],
+[
+"Tourists come to the city mainly to see its modern architecture.",
+"תיירים באים לעיר בעיקר כדי לראות את האדריכלות המודרנית שלה.",
+2
+]
+],
+"h": [
+[
+"היא למדה [[אדריכלות]] באיטליה.",
+"She studied architecture in Italy."
+],
+[
+"ה[[ארכיטקטורה]] של הבניין הזה מיוחדת.",
+"The architecture of this building is special."
+]
+]
+},
+"define": {
+"e": [
+[
+"It is hard to define happiness.",
+"קשה להגדיר אושר.",
+1
+],
+[
+"The rules define who can vote.",
+"החוקים מגדירים מי יכול להצביע.",
+1
+],
+[
+"Scientists still argue about how to define the beginning of life.",
+"מדענים עדיין מתווכחים איך להגדיר את תחילת החיים.",
+2
+]
+],
+"h": [
+[
+"המילון [[מגדיר]] את זה אחרת.",
+"The dictionary defines it differently."
+],
+[
+"החוזה [[מגדיר]] את שעות העבודה.",
+"The contract defines the working hours."
+]
+]
+}
+}

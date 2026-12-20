@@ -1,0 +1,727 @@
+{
+"base": {
+"e": [
+[
+"The soldiers returned to the base.",
+"החיילים חזרו לבסיס.",
+1
+],
+[
+"Rice is the base of this dish.",
+"אורז הוא הבסיס של המנה הזאת.",
+1
+],
+[
+"The company moved its base from London to a smaller city in the north.",
+"החברה העבירה את הבסיס שלה מלונדון לעיר קטנה יותר בצפון.",
+2
+]
+],
+"h": [
+[
+"ה[[בסיס]] של העוגה עשוי מביסקוויטים.",
+"The base of the cake is made of biscuits."
+],
+[
+"הטייס נחת ב[[בסיס]] בדרום.",
+"The pilot landed at the base in the south."
+]
+]
+},
+"growth": {
+"e": [
+[
+"We saw strong growth in sales this year.",
+"ראינו צמיחה חזקה במכירות השנה.",
+1
+],
+[
+"Milk is good for growth.",
+"חלב טוב לגדילה.",
+1
+],
+[
+"The doctor measured the baby's growth during the first year.",
+"הרופא מדד את הגדילה של התינוק במהלך השנה הראשונה.",
+2
+]
+],
+"h": [
+[
+"ה[[צמיחה]] של החברה הפתיעה את כולם.",
+"The company's growth surprised everyone."
+],
+[
+"השמש חשובה ל[[צמיחה]] של הצמחים.",
+"The sun is important for the growth of plants."
+]
+]
+},
+"ability": {
+"e": [
+[
+"He lost the ability to walk after the accident.",
+"הוא איבד את היכולת ללכת אחרי התאונה.",
+1
+],
+[
+"Dogs have a great ability to smell.",
+"לכלבים יש יכולת הרחה מעולה.",
+1
+],
+[
+"Some birds have the ability to find their way home from hundreds of kilometers away.",
+"לחלק מהציפורים יש יכולת למצוא את הדרך הביתה ממאות קילומטרים.",
+2
+]
+],
+"h": [
+[
+"יש לו [[יכולת]] מיוחדת לזכור שמות.",
+"He has a special ability to remember names."
+],
+[
+"התרגילים משפרים את ה[[יכולת]] להתרכז.",
+"The exercises improve the ability to concentrate."
+]
+]
+},
+"search": {
+"e": [
+[
+"I searched my bag for my keys.",
+"חיפשתי את המפתחות בתיק שלי.",
+1
+],
+[
+"Use the search box at the top.",
+"תשתמשי בתיבת החיפוש למעלה.",
+1
+],
+[
+"Volunteers searched the forest for the missing dog for two days.",
+"מתנדבים חיפשו את הכלב שנעלם ביער במשך יומיים.",
+2
+]
+],
+"h": [
+[
+"אחרי [[חיפוש]] ארוך מצאתי את הטבעת.",
+"After a long search I found the ring."
+],
+[
+"אנחנו [[מחפשים]] דירה ליד הים.",
+"We are searching for a flat near the sea."
+]
+]
+},
+"slow": {
+"e": [
+[
+"The internet is slow today.",
+"האינטרנט איטי היום.",
+1
+],
+[
+"Please drive slow near the school.",
+"בבקשה תסעי לאט ליד בית הספר.",
+1
+],
+[
+"Recovery after the operation was slow, but she is walking again.",
+"ההחלמה אחרי הניתוח הייתה איטית, אבל היא שוב הולכת.",
+2
+]
+],
+"h": [
+[
+"המחשב הזה [[איטי]] מאוד.",
+"This computer is very slow."
+],
+[
+"הצב הוא בעל חיים [[איטי]].",
+"The turtle is a slow animal."
+]
+]
+},
+"demand": {
+"e": [
+[
+"The customer demanded his money back.",
+"הלקוח דרש את הכסף שלו בחזרה.",
+1
+],
+[
+"There is a big demand for nurses.",
+"יש דרישה גדולה לאחיות.",
+1
+],
+[
+"Parents demand that the city build a safer crossing near the school.",
+"הורים דורשים שהעירייה תבנה מעבר חצייה בטוח יותר ליד בית הספר.",
+2
+]
+],
+"h": [
+[
+"הלקוח [[דרש]] לדבר עם המנהל.",
+"The customer demanded to speak to the manager."
+],
+[
+"יש [[דרישה]] גבוהה לדירות במרכז.",
+"There is a high demand for flats in the center."
+]
+]
+},
+"raise": {
+"e": [
+[
+"The shop raised its prices.",
+"החנות העלתה את המחירים שלה.",
+1
+],
+[
+"She raised the flag.",
+"היא העלתה את הדגל.",
+1
+],
+[
+"The new law will raise the minimum age for driving a car.",
+"החוק החדש יעלה את הגיל המינימלי לנהיגה במכונית.",
+2
+]
+],
+"h": [
+[
+"בעל הבית [[העלה]] את שכר הדירה.",
+"The landlord raised the rent."
+],
+[
+"המדינה רוצה [[להעלות]] את המיסים.",
+"The state wants to raise taxes."
+]
+]
+},
+"begin/an/un|begin": {
+"e": [
+[
+"Let's begin the lesson.",
+"בואו נתחיל את השיעור.",
+1
+],
+[
+"The show will begin soon.",
+"ההופעה תתחיל בקרוב.",
+1
+],
+[
+"Most students begin to feel nervous a week before the final exam.",
+"רוב התלמידים מתחילים להרגיש לחץ שבוע לפני המבחן הסופי.",
+2
+]
+],
+"h": [
+[
+"המשחק [[מתחיל]] בשמונה בערב.",
+"The game begins at eight in the evening."
+],
+[
+"אני רוצה [[להתחיל]] ללמוד לנגן בפסנתר.",
+"I want to begin learning to play the piano."
+]
+]
+},
+"expert": {
+"e": [
+[
+"Ask an expert before you buy a car.",
+"תשאלי מומחה לפני שאת קונה מכונית.",
+1
+],
+[
+"He is an expert on birds.",
+"הוא מומחה לציפורים.",
+1
+],
+[
+"According to experts, the bridge needs serious repairs within a year.",
+"לפי מומחים, הגשר צריך תיקונים רציניים בתוך שנה.",
+2
+]
+],
+"h": [
+[
+"ה[[מומחה]] אמר שהציור מקורי.",
+"The expert said the painting was original."
+],
+[
+"הם הזמינו [[מומחה]] לבדוק את הגג.",
+"They called an expert to check the roof."
+]
+]
+},
+"recognize": {
+"e": [
+[
+"The dog recognized my voice.",
+"הכלב זיהה את הקול שלי.",
+1
+],
+[
+"Do you recognize this song?",
+"את מזהה את השיר הזה?",
+1
+],
+[
+"The app can recognize faces in old family photos.",
+"האפליקציה יכולה לזהות פנים בתמונות משפחתיות ישנות.",
+2
+]
+],
+"h": [
+[
+"היא [[זיהתה]] את החבר שלה מרחוק.",
+"She recognized her friend from far away."
+],
+[
+"קשה [[לזהות]] את הרחוב אחרי השיפוץ.",
+"It's hard to recognize the street after the renovation."
+]
+]
+},
+"occur": {
+"e": [
+[
+"Earthquakes occur often in Japan.",
+"רעידות אדמה קורות לעתים קרובות ביפן.",
+1
+],
+[
+"The problem occurs every morning.",
+"הבעיה קורית כל בוקר.",
+1
+],
+[
+"Most car accidents occur close to home, on roads that drivers know well.",
+"רוב תאונות הדרכים קורות קרוב לבית, בכבישים שהנהגים מכירים היטב.",
+2
+]
+],
+"h": [
+[
+"שריפות [[מתרחשות]] בעיקר בקיץ.",
+"Fires occur mainly in the summer."
+],
+[
+"התקלה [[קורית]] רק כשיורד גשם.",
+"The fault occurs only when it rains."
+]
+]
+},
+"findings": {
+"e": [
+[
+"The doctor shared the findings with the family.",
+"הרופא שיתף את הממצאים עם המשפחה.",
+1
+],
+[
+"Our findings were clear.",
+"הממצאים שלנו היו ברורים.",
+1
+],
+[
+"The findings show that children who read at home do better at school.",
+"הממצאים מראים שילדים שקוראים בבית מצליחים יותר בבית הספר.",
+2
+]
+],
+"h": [
+[
+"ה[[ממצאים]] של החקירה פורסמו אתמול.",
+"The findings of the investigation were published yesterday."
+],
+[
+"החוקרים הציגו את ה[[ממצאים]] בכנס.",
+"The researchers presented the findings at the conference."
+]
+]
+},
+"experiment": {
+"e": [
+[
+"The children did a fun experiment with water.",
+"הילדים עשו ניסוי כיפי עם מים.",
+1
+],
+[
+"Let's try a small experiment.",
+"בואו ננסה ניסוי קטן.",
+1
+],
+[
+"In the experiment, half of the plants got music and half got silence.",
+"בניסוי, חצי מהצמחים קיבלו מוזיקה וחצי קיבלו שקט.",
+2
+]
+],
+"h": [
+[
+"ה[[ניסוי]] במעבדה הצליח.",
+"The experiment in the lab succeeded."
+],
+[
+"המדענים עשו [[ניסוי]] על עכברים.",
+"The scientists did an experiment on mice."
+]
+]
+},
+"reader": {
+"e": [
+[
+"Every reader will love this book.",
+"כל קורא יאהב את הספר הזה.",
+1
+],
+[
+"My son is a slow reader.",
+"הבן שלי קורא איטי.",
+1
+],
+[
+"The magazine asked its readers to send photos of their pets.",
+"המגזין ביקש מהקוראים שלו לשלוח תמונות של חיות המחמד שלהם.",
+2
+]
+],
+"h": [
+[
+"כל [[קורא]] יכול לשלוח מכתב לעיתון.",
+"Every reader can send a letter to the newspaper."
+],
+[
+"הסופרת ענתה על שאלות של [[קוראים]].",
+"The author answered questions from readers."
+]
+]
+},
+"condition#0": {
+"e": [
+[
+"I'll help you on one condition: you help me tomorrow.",
+"אעזור לך בתנאי אחד: שתעזרי לי מחר.",
+1
+],
+[
+"What are the conditions of the deal?",
+"מה התנאים של העסקה?",
+1
+],
+[
+"The bank agreed to the loan on the condition that we pay it back within a year.",
+"הבנק הסכים להלוואה בתנאי שנחזיר אותה תוך שנה.",
+2
+]
+],
+"h": [
+[
+"אני מסכימה, אבל יש לי [[תנאי]] אחד.",
+"I agree, but I have one condition."
+],
+[
+"ה[[תנאי]] של ההנחה הוא לקנות שני מוצרים.",
+"The condition for the discount is to buy two items."
+]
+]
+},
+"ship#0": {
+"e": [
+[
+"We traveled to Greece by ship.",
+"נסענו ליוון באונייה.",
+1
+],
+[
+"The ship is in the port.",
+"האונייה בנמל.",
+1
+],
+[
+"The old ship carried hundreds of families to a new country.",
+"האונייה הישנה הובילה מאות משפחות למדינה חדשה.",
+2
+]
+],
+"h": [
+[
+"ה[[אונייה]] הפליגה לאי בבוקר.",
+"The ship sailed to the island in the morning."
+],
+[
+"ראינו [[אונייה]] גדולה באופק.",
+"We saw a big ship on the horizon."
+]
+]
+},
+"patient#1": {
+"e": [
+[
+"The patient is sleeping now.",
+"החולה ישן עכשיו.",
+1
+],
+[
+"The nurse gave the patient some water.",
+"האחות נתנה לחולה קצת מים.",
+1
+],
+[
+"The hospital asked every patient to fill out a short form about the service.",
+"בית החולים ביקש מכל חולה למלא טופס קצר על השירות.",
+2
+]
+],
+"h": [
+[
+"ה[[חולה]] קיבל תרופה חדשה.",
+"The patient got a new medicine."
+],
+[
+"הרופאה דיברה עם ה[[חולה]] על הניתוח.",
+"The doctor talked with the patient about the operation."
+]
+]
+},
+"object#1": {
+"e": [
+[
+"The baby put every object in his mouth.",
+"התינוק הכניס כל חפץ לפה.",
+1
+],
+[
+"Don't leave any object on the stairs.",
+"אל תשאירי שום חפץ על המדרגות.",
+1
+],
+[
+"The museum displays everyday objects from the lives of farmers in the past.",
+"המוזיאון מציג חפצים יומיומיים מהחיים של חקלאים בעבר.",
+2
+]
+],
+"h": [
+[
+"הארכיאולוגים מצאו [[פריט]] עתיק במערה.",
+"The archaeologists found an ancient object in the cave."
+],
+[
+"ה[[אובייקט]] שראינו בשמיים היה מטוס.",
+"The object we saw in the sky was a plane."
+]
+]
+},
+"drug#1": {
+"e": [
+[
+"This drug helps with pain.",
+"התרופה הזאת עוזרת נגד כאבים.",
+1
+],
+[
+"Take this drug twice a day.",
+"קחי את התרופה הזאת פעמיים ביום.",
+1
+],
+[
+"Scientists hope this drug will help people with heart disease.",
+"מדענים מקווים שהתרופה הזאת תעזור לאנשים עם מחלות לב.",
+2
+]
+],
+"h": [
+[
+"ה[[תרופה]] גרמה לו לישון כל היום.",
+"The drug made him sleep all day."
+],
+[
+"החברה פיתחה [[תרופה]] לסוכרת.",
+"The company developed a drug for diabetes."
+]
+]
+},
+"scholar#0": {
+"e": [
+[
+"She is a respected scholar of ancient languages.",
+"היא חוקרת מוערכת של שפות עתיקות.",
+1
+],
+[
+"The scholar spoke at the university.",
+"המלומד דיבר באוניברסיטה.",
+1
+],
+[
+"Many scholars believe the old letters were written by the same person.",
+"הרבה חוקרים מאמינים שהמכתבים הישנים נכתבו על ידי אותו אדם.",
+2
+]
+],
+"h": [
+[
+"ה[[מלומד]] כתב ספר על התנ״ך.",
+"The scholar wrote a book about the Bible."
+],
+[
+"היא [[אקדמאית]] שחוקרת שירה עתיקה.",
+"She is a scholar who studies ancient poetry."
+]
+]
+},
+"industry": {
+"e": [
+[
+"The fashion industry is huge.",
+"תעשיית האופנה ענקית.",
+1
+],
+[
+"My father worked in the food industry.",
+"אבא שלי עבד בתעשיית המזון.",
+1
+],
+[
+"The tourism industry suffered heavily when the borders were closed.",
+"תעשיית התיירות נפגעה קשות כשהגבולות נסגרו.",
+2
+]
+],
+"h": [
+[
+"ה[[תעשייה]] באזור הזה מזהמת את הנהר.",
+"The industry in this area pollutes the river."
+],
+[
+"[[תעשיית]] ההייטק משלמת טוב.",
+"The high-tech industry pays well."
+]
+]
+},
+"policy": {
+"e": [
+[
+"The company changed its policy on vacations.",
+"החברה שינתה את המדיניות שלה לגבי חופשות.",
+1
+],
+[
+"What is the store's return policy?",
+"מה מדיניות ההחזרות של החנות?",
+1
+],
+[
+"The government announced a new policy to help young couples buy homes.",
+"הממשלה הודיעה על מדיניות חדשה כדי לעזור לזוגות צעירים לקנות דירות.",
+2
+]
+],
+"h": [
+[
+"ה[[מדיניות]] של החברה לא מאפשרת עבודה מהבית.",
+"The company's policy doesn't allow working from home."
+],
+[
+"ה[[מדיניות]] החדשה תיכנס לתוקף בינואר.",
+"The new policy will start in January."
+]
+]
+},
+"language": {
+"e": [
+[
+"How many languages do you speak?",
+"כמה שפות את מדברת?",
+1
+],
+[
+"Sign language is used by deaf people.",
+"שפת הסימנים משמשת אנשים חירשים.",
+1
+],
+[
+"Children who grow up with two languages often learn a third one easily.",
+"ילדים שגדלים עם שתי שפות לומדים לעתים קרובות שפה שלישית בקלות.",
+2
+]
+],
+"h": [
+[
+"היא לומדת [[שפה]] חדשה באפליקציה.",
+"She is learning a new language with an app."
+],
+[
+"ה[[שפה]] הזאת נכתבת מימין לשמאל.",
+"This language is written from right to left."
+]
+]
+},
+"simply": {
+"e": [
+[
+"Simply press the green button.",
+"פשוט תלחצי על הכפתור הירוק.",
+1
+],
+[
+"He lives simply, without many things.",
+"הוא חי בפשטות, בלי הרבה דברים.",
+1
+],
+[
+"The teacher spoke simply so that even the youngest children understood.",
+"המורה דיברה בפשטות כדי שאפילו הילדים הקטנים ביותר יבינו.",
+2
+]
+],
+"h": [
+[
+"הם חיים [[בפשטות]] בכפר קטן.",
+"They live simply in a small village."
+],
+[
+"הוא כתב את המכתב [[בפשטות]] ובכנות.",
+"He wrote the letter simply and honestly."
+]
+]
+},
+"built": {
+"e": [
+[
+"This house was built in 1920.",
+"הבית הזה נבנה ב־1920.",
+1
+],
+[
+"My dad built a table for the garden.",
+"אבא שלי בנה שולחן לגינה.",
+1
+],
+[
+"The bridge was built by hundreds of workers over ten years.",
+"הגשר נבנה על ידי מאות עובדים במשך עשר שנים.",
+2
+]
+],
+"h": [
+[
+"השכנים [[בנו]] גדר מעץ.",
+"The neighbors built a wooden fence."
+],
+[
+"סבא וסבתא [[בנו]] את הבקתה הזאת בעצמם.",
+"Grandpa and Grandma built this cabin themselves."
+]
+]
+}
+}

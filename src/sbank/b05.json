@@ -1,0 +1,727 @@
+{
+"commercial#0": {
+"e": [
+[
+"They opened a commercial center near the highway.",
+"הם פתחו מרכז מסחרי ליד הכביש המהיר.",
+1
+],
+[
+"This is a commercial street full of offices.",
+"זה רחוב מסחרי מלא משרדים.",
+1
+],
+[
+"The old port became a busy commercial zone with restaurants and stores.",
+"הנמל הישן נהיה אזור מסחרי עמוס עם מסעדות וחנויות.",
+2
+]
+],
+"h": [
+[
+"העירייה בנתה מרכז [[מסחרי]] חדש.",
+"The city built a new commercial center."
+],
+[
+"הוא עובד בבנק [[מסחרי]].",
+"He works at a commercial bank."
+]
+]
+},
+"follow#0": {
+"e": [
+[
+"I follow the news every morning.",
+"אני עוקבת אחרי החדשות כל בוקר.",
+1
+],
+[
+"The dog followed us home.",
+"הכלב עקב אחרינו הביתה.",
+1
+],
+[
+"Millions of people follow the singer on social media.",
+"מיליוני אנשים עוקבים אחרי הזמרת ברשתות החברתיות.",
+2
+]
+],
+"h": [
+[
+"השוטר ניסה [[לעקוב]] אחרי המכונית החשודה.",
+"The officer tried to follow the suspicious car."
+],
+[
+"קשה [[לעקוב]] אחרי העלילה של הסדרה הזאת.",
+"It's hard to follow the plot of this series."
+]
+]
+},
+"event": {
+"e": [
+[
+"The wedding was a lovely event.",
+"החתונה הייתה אירוע מקסים.",
+1
+],
+[
+"We are planning a school event.",
+"אנחנו מתכננים אירוע בבית הספר.",
+1
+],
+[
+"The sports event brought thousands of visitors to the small town.",
+"אירוע הספורט הביא אלפי מבקרים לעיירה הקטנה.",
+2
+]
+],
+"h": [
+[
+"ה[[אירוע]] נמשך עד חצות.",
+"The event lasted until midnight."
+],
+[
+"הם ארגנו [[אירוע]] לכבוד המורה.",
+"They organized an event for the teacher."
+]
+]
+},
+"East": {
+"e": [
+[
+"The wind is coming from the East.",
+"הרוח מגיעה מהמזרח.",
+1
+],
+[
+"We drove to the East of the country.",
+"נסענו למזרח הארץ.",
+1
+],
+[
+"Many spices that we use today first came from the East.",
+"הרבה תבלינים שאנחנו משתמשים בהם היום הגיעו לראשונה מהמזרח.",
+2
+]
+],
+"h": [
+[
+"החלון שלי פונה ל[[מזרח]].",
+"My window faces the East."
+],
+[
+"הם טסו לטיול ארוך ב[[מזרח]] הרחוק.",
+"They flew on a long trip to the Far East."
+]
+]
+},
+"natural": {
+"e": [
+[
+"This juice is completely natural.",
+"המיץ הזה טבעי לגמרי.",
+1
+],
+[
+"It's natural to feel nervous.",
+"זה טבעי להרגיש לחוץ.",
+1
+],
+[
+"The park protects a natural lake where many birds stop in winter.",
+"הפארק שומר על אגם טבעי שהרבה ציפורים עוצרות בו בחורף.",
+2
+]
+],
+"h": [
+[
+"אני משתמשת רק בסבון [[טבעי]].",
+"I use only natural soap."
+],
+[
+"זה [[טבעי]] להתגעגע לבית.",
+"It is natural to miss home."
+]
+]
+},
+"brain": {
+"e": [
+[
+"Fish is good for the brain.",
+"דגים טובים למוח.",
+1
+],
+[
+"Use your brain!",
+"תשתמשי בשכל!",
+1
+],
+[
+"Scientists study how the brain stores memories while we sleep.",
+"מדענים חוקרים איך המוח שומר זיכרונות בזמן שאנחנו ישנים.",
+2
+]
+],
+"h": [
+[
+"ה[[מוח]] צריך הרבה מים.",
+"The brain needs a lot of water."
+],
+[
+"הרופא צילם את ה[[מוח]] שלו.",
+"The doctor scanned his brain."
+]
+]
+},
+"physical": {
+"e": [
+[
+"He has a physical job.",
+"יש לו עבודה פיזית.",
+1
+],
+[
+"She needs physical therapy for her knee.",
+"היא צריכה פיזיותרפיה לברך.",
+1
+],
+[
+"Doctors say that physical activity helps both the body and the mind.",
+"רופאים אומרים שפעילות גופנית עוזרת גם לגוף וגם לנפש.",
+2
+]
+],
+"h": [
+[
+"העבודה במחסן היא עבודה [[פיזית]] קשה.",
+"Work in the warehouse is hard physical work."
+],
+[
+"הוא עושה פעילות [[גופנית]] כל בוקר.",
+"He does physical activity every morning."
+]
+]
+},
+"effort": {
+"e": [
+[
+"Thanks for your effort.",
+"תודה על המאמץ שלך.",
+1
+],
+[
+"She put a lot of effort into the cake.",
+"היא השקיעה הרבה מאמץ בעוגה.",
+1
+],
+[
+"With a little more effort, the team could have won the game.",
+"עם עוד קצת מאמץ, הקבוצה הייתה יכולה לנצח במשחק.",
+2
+]
+],
+"h": [
+[
+"הוא עשה [[מאמץ]] גדול להגיע בזמן.",
+"He made a big effort to arrive on time."
+],
+[
+"כל ה[[מאמץ]] שלה השתלם.",
+"All her effort paid off."
+]
+]
+},
+"largest": {
+"e": [
+[
+"This is the largest room in the house.",
+"זה החדר הגדול ביותר בבית.",
+1
+],
+[
+"He ate the largest piece.",
+"הוא אכל את החתיכה הגדולה ביותר.",
+1
+],
+[
+"The Pacific is the largest ocean on Earth.",
+"האוקיינוס השקט הוא האוקיינוס הגדול ביותר על כדור הארץ.",
+2
+]
+],
+"h": [
+[
+"זה הקניון [[הגדול ביותר]] באזור.",
+"This is the largest mall in the area."
+],
+[
+"הפיל הוא בעל החיים היבשתי [[הגדול ביותר]].",
+"The elephant is the largest land animal."
+]
+]
+},
+"accept": {
+"e": [
+[
+"The shop doesn't accept cards.",
+"החנות לא מקבלת כרטיסי אשראי.",
+1
+],
+[
+"She accepted the job offer.",
+"היא קיבלה את הצעת העבודה.",
+1
+],
+[
+"It took him a long time to accept that his father was sick.",
+"לקח לו הרבה זמן לקבל את זה שאבא שלו חולה.",
+2
+]
+],
+"h": [
+[
+"הוא [[קיבל]] את ההזמנה לחתונה.",
+"He accepted the invitation to the wedding."
+],
+[
+"קשה לי [[לקבל]] את ההחלטה הזאת.",
+"It is hard for me to accept this decision."
+]
+]
+},
+"attempt": {
+"e": [
+[
+"This is my second attempt.",
+"זה הניסיון השני שלי.",
+1
+],
+[
+"Her attempt to bake bread failed.",
+"הניסיון שלה לאפות לחם נכשל.",
+1
+],
+[
+"After several attempts, the climbers finally reached the top of the mountain.",
+"אחרי כמה ניסיונות, המטפסים הגיעו סוף סוף לפסגת ההר.",
+2
+]
+],
+"h": [
+[
+"הוא עבר את המבחן ב[[ניסיון]] הראשון.",
+"He passed the test on his first attempt."
+],
+[
+"ה[[ניסיון]] להציל את הסירה נכשל.",
+"The attempt to save the boat failed."
+]
+]
+},
+"lead, led|lead": {
+"e": [
+[
+"This road leads to the beach.",
+"הדרך הזאת מובילה לחוף.",
+1
+],
+[
+"The guide will lead the group.",
+"המדריך יוביל את הקבוצה.",
+1
+],
+[
+"Too much screen time can lead to problems with sleep.",
+"יותר מדי זמן מסך יכול להוביל לבעיות שינה.",
+2
+]
+],
+"h": [
+[
+"השביל הזה [[מוביל]] לנחל.",
+"This path leads to the stream."
+],
+[
+"היא [[תוביל]] את הצוות בפרויקט החדש.",
+"She will lead the staff in the new project."
+]
+]
+},
+"dangerous": {
+"e": [
+[
+"This road is dangerous at night.",
+"הכביש הזה מסוכן בלילה.",
+1
+],
+[
+"Snakes can be dangerous.",
+"נחשים יכולים להיות מסוכנים.",
+1
+],
+[
+"Climbing without the right equipment is dangerous, even for experts.",
+"טיפוס בלי ציוד מתאים מסוכן, אפילו למומחים.",
+2
+]
+],
+"h": [
+[
+"זה [[מסוכן]] לנסוע מהר בגשם.",
+"It is dangerous to drive fast in the rain."
+],
+[
+"הכלב הזה לא [[מסוכן]], הוא רק נובח.",
+"This dog isn't dangerous, it only barks."
+]
+]
+},
+"unlike": {
+"e": [
+[
+"Unlike his brother, he is quiet.",
+"שלא כמו אחיו, הוא שקט.",
+1
+],
+[
+"This phone is unlike any other.",
+"הטלפון הזה שונה מכל טלפון אחר.",
+1
+],
+[
+"Unlike most cities, this one has no traffic lights at all.",
+"שלא כמו רוב הערים, בעיר הזאת אין רמזורים בכלל.",
+2
+]
+],
+"h": [
+[
+"[[שלא כמו]] אמא שלה, היא שונאת לבשל.",
+"Unlike her mother, she hates cooking."
+],
+[
+"[[שלא כמו]] בקיץ, בחורף החוף ריק.",
+"Unlike in summer, the beach is empty in winter."
+]
+]
+},
+"belief": {
+"e": [
+[
+"He has a strong belief in God.",
+"יש לו אמונה חזקה באלוהים.",
+1
+],
+[
+"It is a common belief.",
+"זאת אמונה נפוצה.",
+1
+],
+[
+"There is an old belief that a black cat brings bad luck.",
+"יש אמונה ישנה שחתול שחור מביא מזל רע.",
+2
+]
+],
+"h": [
+[
+"יש לה [[אמונה]] גדולה בילדים שלה.",
+"She has great belief in her kids."
+],
+[
+"זאת [[אמונה]] עתיקה של העם הזה.",
+"This is an ancient belief of this people."
+]
+]
+},
+"involve": {
+"e": [
+[
+"Don't involve me in your fight.",
+"אל תערבי אותי בריב שלכם.",
+1
+],
+[
+"The teacher involved all the kids in the game.",
+"המורה עירבה את כל הילדים במשחק.",
+1
+],
+[
+"Good managers involve their workers in important decisions.",
+"מנהלים טובים מערבים את העובדים שלהם בהחלטות חשובות.",
+2
+]
+],
+"h": [
+[
+"היא [[עירבה]] את אחיה הקטן בסוד.",
+"She involved her little brother in the secret."
+],
+[
+"הם [[עירבו]] את השכנים בתכנון המסיבה.",
+"They involved the neighbors in planning the party."
+]
+]
+},
+"symptom": {
+"e": [
+[
+"A headache can be a symptom of stress.",
+"כאב ראש יכול להיות סימפטום של לחץ.",
+1
+],
+[
+"What symptoms do you have?",
+"אילו סימפטומים יש לך?",
+1
+],
+[
+"The first symptom of the illness is usually a sore throat.",
+"הסימפטום הראשון של המחלה הוא בדרך כלל כאב גרון.",
+2
+]
+],
+"h": [
+[
+"שיעול הוא [[סימפטום]] נפוץ בחורף.",
+"A cough is a common symptom in winter."
+],
+[
+"הרופא שאל על כל [[סימפטום]] שהיה לי.",
+"The doctor asked about every symptom I had."
+]
+]
+},
+"rare#0": {
+"e": [
+[
+"Snow is rare in our city.",
+"שלג נדיר בעיר שלנו.",
+1
+],
+[
+"She has a rare blood type.",
+"יש לה סוג דם נדיר.",
+1
+],
+[
+"The museum shows a rare coin that is more than two thousand years old.",
+"המוזיאון מציג מטבע נדיר שהוא בן יותר מאלפיים שנה.",
+2
+]
+],
+"h": [
+[
+"זה מקרה [[נדיר]] מאוד.",
+"It is a very rare case."
+],
+[
+"אספן קנה בול [[נדיר]] בהרבה כסף.",
+"A collector bought a rare stamp for a lot of money."
+]
+]
+},
+"flight#1": {
+"e": [
+[
+"The flight was very long.",
+"הטיסה הייתה ארוכה מאוד.",
+1
+],
+[
+"I booked a flight to Rome.",
+"הזמנתי טיסה לרומא.",
+1
+],
+[
+"Because of the storm, our flight was delayed for five hours.",
+"בגלל הסערה, הטיסה שלנו התעכבה בחמש שעות.",
+2
+]
+],
+"h": [
+[
+"ה[[טיסה]] ללונדון בוטלה.",
+"The flight to London was cancelled."
+],
+[
+"ישנתי כל ה[[טיסה]].",
+"I slept the whole flight."
+]
+]
+},
+"present#0": {
+"e": [
+[
+"The students presented their work to the class.",
+"התלמידים הציגו את העבודה שלהם לכיתה.",
+1
+],
+[
+"He will present the new plan.",
+"הוא יציג את התוכנית החדשה.",
+1
+],
+[
+"At the meeting, the manager presented the results of the survey.",
+"בפגישה, המנהל הציג את התוצאות של הסקר.",
+2
+]
+],
+"h": [
+[
+"היא [[הציגה]] את הציורים שלה בגלריה.",
+"She presented her paintings at the gallery."
+],
+[
+"אני רוצה [[להציג]] את הרעיון שלי לחברים.",
+"I want to present my idea to my friends."
+]
+]
+},
+"rapid#0": {
+"e": [
+[
+"He made rapid progress in math.",
+"הוא התקדם מהר מאוד במתמטיקה.",
+1
+],
+[
+"We heard a rapid knock on the door.",
+"שמענו דפיקה מהירה בדלת.",
+1
+],
+[
+"The rapid rise in prices has made life harder for many families.",
+"העלייה המהירה במחירים הקשתה על החיים של הרבה משפחות.",
+2
+]
+],
+"h": [
+[
+"הייתה עלייה [[מהירה]] במספר החולים.",
+"There was a rapid rise in the number of patients."
+],
+[
+"החולה הראה שיפור [[מהיר]].",
+"The patient showed rapid improvement."
+]
+]
+},
+"spend#0": {
+"e": [
+[
+"I spend a lot of time with my kids.",
+"אני מבלה הרבה זמן עם הילדים שלי.",
+1
+],
+[
+"Where did you spend your holiday?",
+"איפה בילית את החופשה שלך?",
+1
+],
+[
+"Teenagers spend many hours every day looking at their phones.",
+"בני נוער מעבירים שעות רבות כל יום בהסתכלות על הטלפון.",
+2
+]
+],
+"h": [
+[
+"אנחנו אוהבים [[לבלות]] את השבת אצל סבתא.",
+"We like to spend Saturday at Grandma's."
+],
+[
+"הוא אוהב [[להעביר]] את הערב בקריאה.",
+"He likes to spend the evening reading."
+]
+]
+},
+"color#1": {
+"e": [
+[
+"Blue is a calm color.",
+"כחול הוא צבע רגוע.",
+1
+],
+[
+"The leaves change color in autumn.",
+"העלים משנים צבע בסתיו.",
+1
+],
+[
+"The artist mixed several colors to get the exact shade of the sea.",
+"האמן ערבב כמה צבעים כדי לקבל בדיוק את הגוון של הים.",
+2
+]
+],
+"h": [
+[
+"איזה [[צבע]] את רוצה לחדר?",
+"What color do you want for the room?"
+],
+[
+"ה[[צבע]] של השמיים השתנה בשקיעה.",
+"The color of the sky changed at sunset."
+]
+]
+},
+"fly#0": {
+"e": [
+[
+"I want to fly a kite.",
+"אני רוצה להעיף עפיפון.",
+1
+],
+[
+"The birds fly over the house every morning.",
+"הציפורים עפות מעל הבית כל בוקר.",
+1
+],
+[
+"Some birds fly thousands of kilometers without stopping to rest.",
+"יש ציפורים שעפות אלפי קילומטרים בלי לעצור לנוח.",
+2
+]
+],
+"h": [
+[
+"הפרפר התחיל [[לעוף]] מפרח לפרח.",
+"The butterfly began to fly from flower to flower."
+],
+[
+"הילד חלם [[לעוף]] כמו ציפור.",
+"The boy dreamed he could fly like a bird."
+]
+]
+},
+"evidence": {
+"e": [
+[
+"There is no evidence against him.",
+"אין שום ראיה נגדו.",
+1
+],
+[
+"The judge looked at the evidence.",
+"השופט הסתכל על הראיות.",
+1
+],
+[
+"Scientists have found evidence that the lake was once much larger.",
+"מדענים מצאו ראיות שהאגם היה פעם הרבה יותר גדול.",
+2
+]
+],
+"h": [
+[
+"אין [[ראיה]] שהוא היה שם.",
+"There is no evidence that he was there."
+],
+[
+"השוטר מצא [[ראיה]] חשובה בחדר.",
+"The officer found an important piece of evidence in the room."
+]
+]
+}
+}

@@ -12,7 +12,7 @@ const AMSRC=['amiram.json','https://cdn.jsdelivr.net/gh/shaniiassulin-art/englis
 let AMD=null,AMDP=null;
 function amLoad(){if(AMD)return Promise.resolve(AMD);if(AMDP)return AMDP;
   AMDP=(async()=>{for(const u of AMSRC){try{const r=await fetch(u+(u==='amiram.json'?'?v='+AMV:''));if(r.ok){AMD=await r.json();return AMD}}catch(e){}}AMDP=null;throw 0})();return AMDP}
-const AMV='3';
+const AMV='4';
 let AMS={a:{},w:{},n:8,nd:{},t:0};try{Object.assign(AMS,JSON.parse(LS.get('dictAm')||'{}'))}catch(e){}
 try{setTimeout(()=>{amFixW&&amFixW();try{wLrUnmark()}catch(e){}try{wLrBack()}catch(e){}try{wR1Release()}catch(e){}try{wLearnedSync()}catch(e){}},0)}catch(e){}
 function amSave(){AMS.t=Date.now();LS.set('dictAm',JSON.stringify(AMS));dirty()}
@@ -102,7 +102,7 @@ async function amTrans(e,sent){const k=e.toLowerCase();const d=dictFind(e);if(d)
 /* the word's meaning in the sentence it was tapped in (also for dictionary words – shown beside the dictionary's meanings, her request) */
 /* Dec 16 (her screenshot: "accounts of historical events" shown as חשבונות though the translation on the page says סיפורים): the Hebrew translation of the sentence
    that is already known (on the page, the book, a fixed one) is given to Gemini, which only finds the word in it */
-function sentHeKnown(sent){const L=String(sent||'').trim().toLowerCase();if(!L)return '';const t=x=>x&&x.h&&/[א-ת]/.test(x.h)?x.h:'';
+function sentHeKnown(sent){const L=String(sent||'').trim().toLowerCase();if(!L)return '';{const b=typeof sbTr==='function'?sbTr(String(sent).trim()):'';if(b)return b}const t=x=>x&&x.h&&/[א-ת]/.test(x.h)?x.h:'';
   let h=t(TRC['m|'+L])||t(TRC[L]);if(h)return h;try{const w=WS&&WS.list&&AMS.w[WS.list[WS.i]];h=sentHe(w,sent);if(h)return h}catch(x){}
   /* a longer sentence that holds it (the page's sentence) */try{const P=[WS&&WS.res,WS&&WS.cur].filter(o=>o&&o.en&&o.he&&o.en.toLowerCase().includes(L));if(P.length&&P[0].en.toLowerCase()===L)return P[0].he}catch(x){}return ''}
 async function amCtxTrans(e,sent,hs){const k=String(e).toLowerCase();sent=String(sent||'').trim();const known=sentHeKnown(sent);
@@ -2868,7 +2868,7 @@ function dSents(w){if(window.DSOFF)return [];const k=wK(w)+'|'+w.h;if(DSC[k])ret
   for(const c of DW){if(!c||c===own||!c.s||seen.has(c.s))continue;const x=EXTRA[c.xid||c.id]||{};if(!x.tr)continue;
     if(!wHas(c.s,w)||wProper(c.s,w))continue;const hb=heBlank(x.tr,w.h);if(!hb)continue;seen.add(c.s);out.push({t:c.s,he:x.tr,heb:hb,id:c.id,src:'dict',lab:'',lvl:sLvl(c.s,'dict')})}
   return DSC[k]=out}
-const wHeOk=w=>{const s=wHeSent(w),c=wCard(w);return !!((s&&!(w.used||[]).includes('he:'+s)&&!wCardSeen(w)&&!heSeenEn(w,c&&c.s))||(w.rvh&&w.rvh.he&&!heSeenEn(w,w.rvh.en))||dSents(w).some(p=>!(w.used||[]).includes(p.t)&&!heSeenEn(w,p.t))||(GKEY()&&(!HEERR[wK(w)]||HEBG[wK(w)])))};
+const wHeOk=w=>{const s=wHeSent(w),c=wCard(w);return !!((s&&!(w.used||[]).includes('he:'+s)&&!wCardSeen(w)&&!heSeenEn(w,c&&c.s))||(w.rvh&&w.rvh.he&&!heSeenEn(w,w.rvh.en))||((sbOf(w)||{}).h||[]).some(x=>!(w.used||[]).includes(x[1])&&!heSeenEn(w,x[1]))||dSents(w).some(p=>!(w.used||[]).includes(p.t)&&!heSeenEn(w,p.t))||(GKEY()&&(!HEERR[wK(w)]||HEBG[wK(w)])))};
 /* the Hebrew sentence of the task. Only the card's own translated example is blanked directly; any other sentence is translated by Gemini,
    which marks the exact Hebrew word(s) for this English word – an exam sentence first (Gemini also says whether the word has this meaning
    there), else a new easy sentence. Returns {he,en,src,lab} | null (being made) | false (none). */
@@ -2901,7 +2901,9 @@ function heFail(k,fg){HEERR[k]=1;if(!fg)HEBG[k]=1;const g=GENWHY[k],RJ=HEWHY[k+'
   HEWHY[k]=g&&!['rejected','verify'].includes(g)?aiWhyText(g):top.length?'ג׳מיני כתב משפטים, אבל הם לא עברו את הבדיקות ('+top.join(', ')+')':g==='verify'?'ג׳מיני כתב משפטים, אבל הבדיקה מצאה שהם לא טבעיים או לא בפירוש הנכון':'ג׳מיני לא ענה'}
 function wHeRev(w){const s=wHeSent(w),c=wCard(w);if(s&&!(w.used||[]).includes('he:'+s)&&!wCardSeen(w)&&!heSeenEn(w,c&&c.s)&&(heGapOk(w,s)||HEERR[wK(w)]||!GKEY())){const o=heOrdered(s,c&&c.s||'',w,'c:'+(c&&c.id));if(o===null)return null;return {he:o,en:c&&c.s||'',src:'dict'}}
   w=wLive(w);/* Dec 2 (her request): Hebrew-sentence tasks never use exam-question sentences (those stay for English sentences) – a stored one is dropped */
-  if(w.rvh&&w.rvh.he&&(!heGapOk(w,w.rvh.he)||MOJI.test(w.rvh.he)||(!(WS&&WS.res)&&heSeenEn(w,w.rvh.en))||(w.rvh.src&&w.rvh.src!=='ai'&&w.rvh.src!=='dict2')))delete w.rvh;if(WS&&WS.cur&&WS.cur.k===wK(w)&&WS.cur.he&&MOJI.test(WS.cur.he))WS.cur=null;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
+  if(w.rvh&&w.rvh.he&&(!heGapOk(w,w.rvh.he)||MOJI.test(w.rvh.he)||(!(WS&&WS.res)&&heSeenEn(w,w.rvh.en))||(w.rvh.src&&w.rvh.src!=='ai'&&w.rvh.src!=='dict2'&&w.rvh.src!=='bank')))delete w.rvh;if(WS&&WS.cur&&WS.cur.k===wK(w)&&WS.cur.he&&MOJI.test(WS.cur.he))WS.cur=null;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
+  {const B=sbOf(w),U=w.used||[];if(B&&B.h)for(const x of B.h){const m=/\[\[([^\]]+)\]\]/.exec(x[0]||'');if(!m)continue;const he=x[0].replace(m[0],'_____').trim();
+    if(U.includes('he:'+he)||U.includes(x[1])||heSeenEn(w,x[1])||wTooSim(w,x[1])||!heGapOk(w,he))continue;const L=wLive(w);L.rvh={he,en:x[1],src:'bank',lab:'',g:1};L.t=amNow();amSave();return L.rvh}}
   /* another card's example sentence in this meaning, blanked – at once (Dec 7) */
   {const U=w.used||[],D=dSents(w).filter(p=>!U.includes(p.t)&&!wTooSim(w,p.t)&&!heSeenEn(w,p.t)&&heGapOk(w,p.heb)&&(p.heb.match(/_{4,}/g)||[]).length===1);
     if(D.length){const p=D.slice().sort((a,b)=>a.t.length-b.t.length)[0],o=heOrdered(p.heb,p.t,w,'c:'+p.id);if(o===null)return null;const L=wLive(w);L.rvh={he:o,en:p.t,src:'dict2',lab:'',g:1};L.t=amNow();amSave();return L.rvh}}
@@ -2951,9 +2953,14 @@ const wHas=(t,w)=>!!blankOut(t,w.e)&&new RegExp('\\b'+w.e.toLowerCase().replace(
 /* the sentence of a review: chosen once per review (kept in w.rv until it is graded), never one she already had */
 const RVP={},RVERR={};
 const wBadSense=(w,r)=>!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he)&&!pPosOk(w,r.en||r.t||''));
-function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en&&(WS.res||!(wProper(cu.en,w)||((wSM(w)||{}).lv===1&&QSRC[cu.src]&&sLvl(cu.en,cu.src)===3)||((wSM(w)||{}).lv>=3&&cu.src!=='ai'&&cu.en!==(wCard(w)||{}).s&&sLvl(cu.en,cu.src)===1)||wBadSense(w,cu)))){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
+/* Dec 20 (her request – "shorten making sentences"): a bank of sentences written ahead and checked (src/sbank/*.json → AMD.sb[card id] =
+   {e:[[en,he,lv]…], h:[[he with [[gap]], en]…]}) – used before the dictionary's other examples and before Gemini, so a sentence shows at once */
+function sbOf(w){if(window.DSOFF||window.SBOFF)return null;const c=wCard(w);return (c&&AMD&&AMD.sb&&AMD.sb[c.id])||null}
+function sbEn(w,used,lv){const B=sbOf(w);if(!B||!B.e)return null;const ok=B.e.filter(x=>x&&x[0]&&!used.has(x[0])&&!wTooSim(w,x[0])&&wHas(x[0],w));if(!ok.length)return null;
+  const pick=ok.filter(x=>(x[2]||1)===lv);const a=pick.length?pick:lv>=2?ok.filter(x=>(x[2]||1)>=2):ok.filter(x=>(x[2]||1)===1);return a.length?a[0]:(lv===1?null:ok[0])}
+function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=sm.tag;const cu=WS&&WS.cur;if(cu&&cu.k===wK(w)&&cu.st===tg&&cu.en&&(WS.res||!(wProper(cu.en,w)||((wSM(w)||{}).lv===1&&QSRC[cu.src]&&sLvl(cu.en,cu.src)===3)||((wSM(w)||{}).lv>=3&&cu.src!=='ai'&&cu.src!=='bank'&&cu.en!==(wCard(w)||{}).s&&sLvl(cu.en,cu.src)===1)||wBadSense(w,cu)))){if(!w.rv||w.rv.en!==cu.en){w.rv={st:cu.st,en:cu.en,he:cu.he||'',src:cu.src,lab:cu.lab}}return w.rv}
   /* a stored sentence that doesn't fit (the word inside a name, or a hard exam sentence in an easy review) is dropped before answering */
-  if(w.rv&&w.rv.st===tg&&w.rv.en&&!(WS&&WS.res)&&(wProper(w.rv.en,w)||(sm.lv===1&&QSRC[w.rv.src]&&sLvl(w.rv.en,w.rv.src)===3)||(sm.lv>=3&&w.rv.src!=='ai'&&w.rv.en!==(wCard(w)||{}).s&&sLvl(w.rv.en,w.rv.src)===1)||wBadSense(w,w.rv))){w.used=[...(w.used||[]),w.rv.en].slice(-24);delete w.rv;if(WS&&WS.cur&&WS.cur.k===wK(w))WS.cur=null;amSave()}
+  if(w.rv&&w.rv.st===tg&&w.rv.en&&!(WS&&WS.res)&&(wProper(w.rv.en,w)||(sm.lv===1&&QSRC[w.rv.src]&&sLvl(w.rv.en,w.rv.src)===3)||(sm.lv>=3&&w.rv.src!=='ai'&&w.rv.src!=='bank'&&w.rv.en!==(wCard(w)||{}).s&&sLvl(w.rv.en,w.rv.src)===1)||wBadSense(w,w.rv))){w.used=[...(w.used||[]),w.rv.en].slice(-24);delete w.rv;if(WS&&WS.cur&&WS.cur.k===wK(w))WS.cur=null;amSave()}
   if(w.rv&&w.rv.st===tg&&w.rv.en){if(WS&&WS.list&&WS.list[WS.i]===wK(w)&&!WS.res)WS.cur=Object.assign({k:wK(w)},w.rv);return w.rv}const k=wK(w),lv=sm.lv;if(RVP[k]||RVERR[k])return null;
   const c=wCard(w),used=new Set([...(w.used||[]),...(w.trs||[]).map(t=>t.en),c&&c.s].filter(Boolean)),dd=dictFind(w.e),multi=dd&&dd.h.length>1,mt=heToks(w.h),P=(sPoolX()||[]).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&wHas(p.t,w)&&!wProper(p.t,w)&&(!multi||(p.he&&pSense(w,p.he))||pPosOk(w,p.t)));
   const ex=P.filter(p=>QSRC[p.src]),at=l=>ex.filter(p=>p.lvl===l),rnd=a=>a[Math.floor(Math.random()*Math.min(a.length,6))];
@@ -2964,6 +2971,7 @@ function wRevSent(w){w=wLive(w);const sm=wSM(w)||{tag:w.st,lv:WLV[w.st]||1},tg=s
   const set=p=>{const L=wLive(w);L.rv={st:tg,en:p.t,he:p.he||'',src:p.src,lab:p.lab||''};L.t=amNow();if(WS&&WS.list&&WS.list[WS.i]===k){WS.cur=Object.assign({k},L.rv);wSave()}if(p.he)TRC[p.t.toLowerCase()]={h:p.he,src:'הספר'};amSave();
     if(!p.he){amTrans(p.t).then(r=>{const L2=wLive(w);if(L2.rv&&L2.rv.en===p.t&&!L2.rv.he){L2.rv.he=r&&r.h||'';amSave();if(S.screen==='amwl')amRedrawKeep()}})}return L.rv};
   for(const a of order)if(a.length)return set(lv===1?rnd(a.slice().sort((x,y)=>x.t.length-y.t.length)):rnd(shuffle(a.slice())));
+  {const b=sbEn(w,used,gl);if(b)return set({t:b[0],he:b[1]||'',src:'bank',lab:''})}
   /* no exam sentence: another card's example in this meaning (easy, checked by its Hebrew translation) – at once, before asking Gemini (Dec 7) */
   {const D=dSents(w).filter(p=>!used.has(p.t)&&!wTooSim(w,p.t)&&(gl<2||p.lvl>=2)),a=D.filter(p=>p.lvl===1);if(D.length)return set(rnd((a.length?a:D).slice().sort((x,y)=>x.t.length-y.t.length)))}
   const any=()=>{/* Dec 3 (her request): an easy review gets an easy sentence even here – level 1 only, else the card's example, else the shortest */const a=P.filter(p=>gl===1?p.lvl===1:Math.abs(p.lvl-gl)<=1);if(a.length)return set(rnd(shuffle(a.slice())));const cs=c&&c.s&&wHas(c.s,w)&&!used.has(c.s)&&!wProper(c.s,w)?{t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''}:null;if(gl===1&&cs)return set(cs);if(P.length)return set(P.slice().sort((x,y)=>x.t.length-y.t.length)[0]);if(cs)return set(cs);/* Dec 9 (her screenshot – a sentence she already had came back): the card's example only when she never had it; otherwise the task falls back instead (wTaskNow) */if(c&&c.s&&wHas(c.s,w)&&![...(w.used||[]),...(w.trs||[]).map(t=>t&&t.en)].includes(c.s))return set({t:c.s,src:'dict',he:(EXTRA[c.xid||c.id]||{}).tr||''});RVERR[k]='לא נמצא משפט חדש למילה הזו.';return null};
@@ -3064,6 +3072,7 @@ function trSent(w){if(wRevNow(w))return wRevSent(w);if(w.trc&&w.trc.en)return w.
   if(TRP[k]||TRERR[k])return null;
   const fillHe=en=>{TRP[k]=1;amTrans(en).then(r=>{delete TRP[k];if(w.trc&&w.trc.en===en&&!w.trc.he){w.trc.he=r&&r.h||'';amSave()}if(S.screen==='amwl')amRedrawKeep()})};
   if(c&&c.s&&!used.includes(c.s)&&blankOut(c.s,w.e)){w.trc={en:c.s,he:x.tr||'',src:'dict'};amSave();if(!x.tr)fillHe(c.s);return w.trc}
+  {const b=sbEn(w,new Set([...used,...(w.used||[])]),1);if(b&&blankOut(b[0],w.e)){w.trc={en:b[0],he:b[1]||'',src:'bank'};amSave();return w.trc}}
   /* then another card's example in this meaning – at once (Dec 7) */
   {const D=dSents(w).filter(p=>!used.includes(p.t)&&!wTooSim(w,p.t)&&blankOut(p.t,w.e));if(D.length){const p=D.slice().sort((a,b)=>a.t.length-b.t.length)[0];w.trc={en:p.t,he:p.he,src:'dict'};amSave();return w.trc}}
   const other=()=>{const P=(sPool()||[]).filter(t=>!used.includes(t)&&blankOut(t,w.e)).sort((a,b)=>a.length-b.length).slice(0,5);const en=P.length?P[Math.floor(Math.random()*P.length)]:(c&&c.s&&blankOut(c.s,w.e)?c.s:'');
@@ -3371,7 +3380,9 @@ async function trSentMean(s,w){const k='m|'+s.toLowerCase();if(TRC[k])return TRC
   if(w&&GKEY()){try{const r=await Promise.race([aiRun('','',null,{prompt:`Translate this English sentence into natural, grammatically correct Israeli Hebrew. In it the word "${w.e}" means "${w.h}" – translate it with that meaning, using the Hebrew word "${String(w.h).split(/[,/;·]/)[0].trim()}" (or a form of it) wherever it sounds natural.\nSentence: «${s}»\nJSON: {"he":"..."}\n${AIHE}`,temp:.1}),new Promise(r=>setTimeout(()=>r(null),20000))]);
     const h=r&&r.j&&String(r.j.he||'').trim();if(h&&/[\u05d0-\u05ea]/.test(h)&&!/[\u0600-\u06ff\u0590-\u05cf\ufb1d-\ufb4f]/.test(h))return TRC[k]={h,src:'ai'}}catch(x){}}
   return amTrans(s)}
-function wTrHtml(s,x,ex,w){if(!s)return '';const fx=TRC[s.toLowerCase()],mx=TRC['m|'+s.toLowerCase()],sh0=sentHe(w,s),sh=sh0&&w&&GKEY()&&!heHasMean(w,sh0)?'':sh0,t=fx&&fx.src==='תוקן'?fx.h:x&&x.tr&&s===ex?x.tr:(sh||(mx&&mx.h)||(w?'':((fx||{}).h||''))),op=WTRO[s]!==false;/* open by default after answering (her request) – she can hide it */
+/* the Hebrew of a bank sentence (written with it, so it is shown as is – never replaced by a Gemini translation) */
+let SBTRM=null;function sbTr(s){if(!s||!AMD||!AMD.sb)return '';if(!SBTRM){SBTRM={};for(const B of Object.values(AMD.sb)){(B.e||[]).forEach(x=>{if(x&&x[0]&&x[1])SBTRM[x[0]]=x[1]})}}return SBTRM[s]||''}
+function wTrHtml(s,x,ex,w){if(!s)return '';const sbt=sbTr(s),fx=TRC[s.toLowerCase()],mx=TRC['m|'+s.toLowerCase()],sh0=sbt||sentHe(w,s),sh=sh0&&w&&GKEY()&&!sbt&&!heHasMean(w,sh0)?'':sh0,t=fx&&fx.src==='תוקן'?fx.h:x&&x.tr&&s===ex?x.tr:(sh||(mx&&mx.h)||(w?'':((fx||{}).h||''))),op=WTRO[s]!==false;/* open by default after answering (her request) – she can hide it */
   return `<div class="center"><button class="trbtn" data-wtr="${esc(s)}"${w?` data-wtrk="${esc(wK(w))}"`:''}>${op?'הסתרת התרגום':'תרגום לעברית'}</button><span class="trans" ${op?'':'hidden'}>${op?(t?esc(t):'⏳ מתרגמת…'):esc(t)}</span>${op&&t&&GKEY()?`<button class="link small-link am-trfix" data-trfix="${esc(s)}">${TRFIXP[s]?'⏳ מתקנת את התרגום…':'⚠️ יש טעות בתרגום? לתקן'}</button>`:''}</div>`}
 /* "⚠️ יש טעות בתרגום" (her report: a Gemini translation with a wrong verb form): Gemini checks and corrects the translation; the fix replaces it everywhere (TRC, the word's sentence, the answered page) */
 const TRFIXP={};

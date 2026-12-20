@@ -1,0 +1,727 @@
+{
+"instrument": {
+"e": [
+[
+"The guitar is my favorite instrument.",
+"הגיטרה היא הכלי האהוב עליי.",
+1
+],
+[
+"The doctor cleaned his instruments.",
+"הרופא ניקה את הכלים שלו.",
+1
+],
+[
+"The orchestra uses more than forty different instruments in this concert.",
+"התזמורת משתמשת ביותר מארבעים כלים שונים בקונצרט הזה.",
+2
+]
+],
+"h": [
+[
+"בחנות מוכרים [[כלי]] נגינה עתיקים.",
+"The shop sells ancient instruments."
+],
+[
+"הטייס בדק כל [[כלי]] במטוס לפני ההמראה.",
+"The pilot checked every instrument in the plane before take-off."
+]
+]
+},
+"oil#0": {
+"e": [
+[
+"The price of oil went up again.",
+"מחיר הנפט עלה שוב.",
+1
+],
+[
+"They found oil under the desert.",
+"הם מצאו נפט מתחת למדבר.",
+1
+],
+[
+"Many countries are trying to use less oil and more solar energy.",
+"מדינות רבות מנסות להשתמש בפחות נפט ויותר באנרגיה סולארית.",
+2
+]
+],
+"h": [
+[
+"השכנה שלנו עובדת בחברת [[נפט]].",
+"Our neighbor works for an oil company."
+],
+[
+"אוניות [[נפט]] גדולות עוברות בתעלה.",
+"Big oil ships pass through the canal."
+]
+]
+},
+"poor#0": {
+"e": [
+[
+"He grew up in a poor family.",
+"הוא גדל במשפחה ענייה.",
+1
+],
+[
+"The poor man asked for some bread.",
+"האיש העני ביקש קצת לחם.",
+1
+],
+[
+"The charity helps poor children get books and clothes for school.",
+"העמותה עוזרת לילדים עניים לקבל ספרים ובגדים לבית הספר.",
+2
+]
+],
+"h": [
+[
+"הם גרו בשכונה [[ענייה]] בעיר.",
+"They lived in a poor neighborhood in the city."
+],
+[
+"האיש ה[[עני]] ישן בפארק.",
+"The poor man slept in the park."
+]
+]
+},
+"military": {
+"e": [
+[
+"My brother is in the military.",
+"אחי בצבא.",
+1
+],
+[
+"They saw a military plane over the sea.",
+"הם ראו מטוס צבאי מעל הים.",
+1
+],
+[
+"The military sent soldiers to help after the flood destroyed the town.",
+"הצבא שלח חיילים לעזור אחרי שהשיטפון הרס את העיירה.",
+2
+]
+],
+"h": [
+[
+"הוא עבר ליד בסיס [[צבאי]].",
+"He passed near a military base."
+],
+[
+"אחותי התגייסה ל[[צבא]] השנה.",
+"My sister joined the military this year."
+]
+]
+},
+"middle": {
+"e": [
+[
+"The baby woke up in the middle of the night.",
+"התינוק התעורר באמצע הלילה.",
+1
+],
+[
+"There is a tree in the middle of the yard.",
+"יש עץ באמצע החצר.",
+1
+],
+[
+"We stopped in the middle of our trip to visit a small village.",
+"עצרנו באמצע הטיול שלנו כדי לבקר בכפר קטן.",
+2
+]
+],
+"h": [
+[
+"הטלפון צלצל ב[[אמצע]] הסרט.",
+"The phone rang in the middle of the movie."
+],
+[
+"השולחן נמצא ב[[אמצע]] המטבח.",
+"The table is in the middle of the kitchen."
+]
+]
+},
+"original": {
+"e": [
+[
+"Her idea was very original.",
+"הרעיון שלה היה מקורי מאוד.",
+1
+],
+[
+"Please send the original letter.",
+"בבקשה תשלחי את המכתב המקורי.",
+1
+],
+[
+"The house still has its original wooden floor from a hundred years ago.",
+"בבית עדיין יש את רצפת העץ המקורית מלפני מאה שנה.",
+2
+]
+],
+"h": [
+[
+"זאת עבודה [[מקורית]] ומעניינת.",
+"It is an original and interesting work."
+],
+[
+"החזרנו את הכיסא למקום ה[[מקורי]] שלו.",
+"We put the chair back in its original place."
+]
+]
+},
+"role": {
+"e": [
+[
+"He got a small role in the school play.",
+"הוא קיבל תפקיד קטן בהצגה של בית הספר.",
+1
+],
+[
+"What is your role in the team?",
+"מה התפקיד שלך בצוות?",
+1
+],
+[
+"Parents play an important role in a child's education.",
+"להורים יש תפקיד חשוב בחינוך של ילד.",
+2
+]
+],
+"h": [
+[
+"ה[[תפקיד]] שלי הוא לענות לטלפון.",
+"My role is to answer the phone."
+],
+[
+"לשינה יש [[תפקיד]] חשוב בבריאות.",
+"Sleep has an important role in health."
+]
+]
+},
+"source": {
+"e": [
+[
+"The river is the main source of water for the village.",
+"הנהר הוא מקור המים העיקרי של הכפר.",
+1
+],
+[
+"What was the source of the noise?",
+"מה היה מקור הרעש?",
+1
+],
+[
+"Journalists must check every source before they publish a story.",
+"עיתונאים חייבים לבדוק כל מקור לפני שהם מפרסמים כתבה.",
+2
+]
+],
+"h": [
+[
+"ביצים הן [[מקור]] טוב לחלבון.",
+"Eggs are a good source of protein."
+],
+[
+"העיתונאי לא גילה את ה[[מקור]] שלו.",
+"The journalist didn't reveal his source."
+]
+]
+},
+"attention": {
+"e": [
+[
+"The baby wants attention.",
+"התינוק רוצה תשומת לב.",
+1
+],
+[
+"Thank you for your attention.",
+"תודה על תשומת הלב שלכם.",
+1
+],
+[
+"The new park got a lot of attention from families in the area.",
+"הפארק החדש קיבל הרבה תשומת לב ממשפחות באזור.",
+2
+]
+],
+"h": [
+[
+"הכלב מחפש [[תשומת לב]] כל הזמן.",
+"The dog looks for attention all the time."
+],
+[
+"הנהג לא נתן [[תשומת לב]] לשלט.",
+"The driver gave no attention to the sign."
+]
+]
+},
+"practice": {
+"e": [
+[
+"I practice the piano every evening.",
+"אני מתרגלת פסנתר כל ערב.",
+1
+],
+[
+"Practice makes you better.",
+"תרגול משפר אותך.",
+1
+],
+[
+"The team needs more practice before the big game on Sunday.",
+"הקבוצה צריכה עוד תרגול לפני המשחק הגדול ביום ראשון.",
+2
+]
+],
+"h": [
+[
+"היא [[מתרגלת]] את השיר לפני ההופעה.",
+"She practices the song before the show."
+],
+[
+"אחרי הרבה [[תרגול]], הוא נוהג טוב.",
+"After a lot of practice, he drives well."
+]
+]
+},
+"addition": {
+"e": [
+[
+"The garden is a lovely addition to the house.",
+"הגינה היא תוספת יפה לבית.",
+1
+],
+[
+"Our family has a new addition – a baby girl!",
+"למשפחה שלנו יש תוספת חדשה – תינוקת!",
+1
+],
+[
+"In addition to the main course, the restaurant serves free bread and salads.",
+"בנוסף למנה העיקרית, המסעדה מגישה לחם וסלטים בחינם.",
+2
+]
+],
+"h": [
+[
+"הכלב הוא [[תוספת]] מתוקה למשפחה.",
+"The dog is a sweet addition to the family."
+],
+[
+"ה[[תוספת]] של מלח שיפרה את הטעם.",
+"The addition of salt improved the taste."
+]
+]
+},
+"particular": {
+"e": [
+[
+"Is there a particular reason you are late?",
+"יש סיבה מיוחדת שאת מאחרת?",
+1
+],
+[
+"He likes this particular brand.",
+"הוא אוהב את המותג המסוים הזה.",
+1
+],
+[
+"The doctor asked if there was a particular food that made the pain worse.",
+"הרופא שאל אם יש מאכל מסוים שמחמיר את הכאב.",
+2
+]
+],
+"h": [
+[
+"יש לה טעם [[מיוחד]] בבגדים.",
+"She has a particular taste in clothes."
+],
+[
+"היא מחפשת ספר [[מיוחד]] לבת שלה.",
+"She is looking for a particular book for her daughter."
+]
+]
+},
+"particularly": {
+"e": [
+[
+"The soup is particularly good today.",
+"המרק טעים במיוחד היום.",
+1
+],
+[
+"I was particularly tired this week.",
+"הייתי עייפה במיוחד השבוע.",
+1
+],
+[
+"The road is particularly dangerous in winter, when it is wet and dark.",
+"הכביש מסוכן במיוחד בחורף, כשהוא רטוב וחשוך.",
+2
+]
+],
+"h": [
+[
+"השיעור היה מעניין [[במיוחד]] היום.",
+"The lesson was particularly interesting today."
+],
+[
+"אני אוהבת פירות, [[בפרט]] תותים.",
+"I love fruit, particularly strawberries."
+]
+]
+},
+"camera": {
+"e": [
+[
+"My phone has a good camera.",
+"לטלפון שלי יש מצלמה טובה.",
+1
+],
+[
+"Smile at the camera!",
+"תחייכי למצלמה!",
+1
+],
+[
+"A small camera above the door shows who is outside.",
+"מצלמה קטנה מעל הדלת מראה מי נמצא בחוץ.",
+2
+]
+],
+"h": [
+[
+"שכחתי את ה[[מצלמה]] בבית.",
+"I forgot the camera at home."
+],
+[
+"יש [[מצלמה]] בכניסה לבניין.",
+"There is a camera at the entrance to the building."
+]
+]
+},
+"environment": {
+"e": [
+[
+"Plastic bags are bad for the environment.",
+"שקיות פלסטיק רעות לסביבה.",
+1
+],
+[
+"Children need a safe environment.",
+"ילדים צריכים סביבה בטוחה.",
+1
+],
+[
+"The new factory must follow strict rules to protect the local environment.",
+"המפעל החדש חייב לשמור על חוקים מחמירים כדי להגן על הסביבה המקומית.",
+2
+]
+],
+"h": [
+[
+"אנחנו ממחזרים כדי לעזור ל[[סביבה]].",
+"We recycle to help the environment."
+],
+[
+"המשרד החדש הוא [[סביבה]] נעימה לעבודה.",
+"The new office is a pleasant environment to work in."
+]
+]
+},
+"impossible": {
+"e": [
+[
+"It's impossible to sleep with this noise.",
+"אי אפשר לישון עם הרעש הזה.",
+1
+],
+[
+"Nothing is impossible.",
+"שום דבר אינו בלתי אפשרי.",
+1
+],
+[
+"Without a map, it was almost impossible to find the small village.",
+"בלי מפה, היה כמעט בלתי אפשרי למצוא את הכפר הקטן.",
+2
+]
+],
+"h": [
+[
+"זה [[בלתי אפשרי]] להגיע לשם ברגל.",
+"It is impossible to get there on foot."
+],
+[
+"המשימה הזאת נראית [[בלתי אפשרית]].",
+"This task seems impossible."
+]
+]
+},
+"reduce": {
+"e": [
+[
+"Please reduce your speed.",
+"בבקשה תפחיתי את המהירות.",
+1
+],
+[
+"Walking can reduce stress.",
+"הליכה יכולה להפחית לחץ.",
+1
+],
+[
+"The city wants to reduce traffic by building more bike lanes.",
+"העירייה רוצה להפחית את התנועה בעזרת בניית עוד שבילי אופניים.",
+2
+]
+],
+"h": [
+[
+"הרופא אמר לי [[להפחית]] את הסוכר.",
+"The doctor told me to reduce sugar."
+],
+[
+"החברה רוצה [[להפחית]] את מספר העובדים.",
+"The company wants to reduce the number of workers."
+]
+]
+},
+"nuclear": {
+"e": [
+[
+"They are against nuclear weapons.",
+"הם נגד נשק גרעיני.",
+1
+],
+[
+"They closed the old nuclear plant.",
+"הם סגרו את הכור הגרעיני הישן.",
+1
+],
+[
+"Some countries use nuclear energy to produce cleaner electricity.",
+"כמה מדינות משתמשות באנרגיה גרעינית כדי לייצר חשמל נקי יותר.",
+2
+]
+],
+"h": [
+[
+"יש כור [[גרעיני]] במדבר.",
+"There is a nuclear reactor in the desert."
+],
+[
+"העולם מפחד ממלחמה [[גרעינית]].",
+"The world is afraid of a nuclear war."
+]
+]
+},
+"shape": {
+"e": [
+[
+"The cloud has the shape of a rabbit.",
+"לענן יש צורה של ארנב.",
+1
+],
+[
+"What shape is the table?",
+"באיזו צורה השולחן?",
+1
+],
+[
+"The children cut paper into different shapes to decorate the classroom.",
+"הילדים גזרו נייר לצורות שונות כדי לקשט את הכיתה.",
+2
+]
+],
+"h": [
+[
+"העוגיות היו ב[[צורה]] של כוכבים.",
+"The cookies were in the shape of stars."
+],
+[
+"לבריכה יש [[צורה]] של עיגול.",
+"The pool has the shape of a circle."
+]
+]
+},
+"behavior": {
+"e": [
+[
+"The teacher praised his good behavior.",
+"המורה שיבחה את ההתנהגות הטובה שלו.",
+1
+],
+[
+"Her behavior changed after the move.",
+"ההתנהגות שלה השתנתה אחרי המעבר.",
+1
+],
+[
+"Scientists study the behavior of birds before a big storm.",
+"מדענים חוקרים את ההתנהגות של ציפורים לפני סערה גדולה.",
+2
+]
+],
+"h": [
+[
+"ה[[התנהגות]] של הכלב השתפרה מאוד.",
+"The dog's behavior improved a lot."
+],
+[
+"ההורים דיברו עם המורה על ה[[התנהגות]] שלו.",
+"The parents talked to the teacher about his behavior."
+]
+]
+},
+"begin/an/un|begun": {
+"e": [
+[
+"The rain has begun.",
+"הגשם התחיל.",
+1
+],
+[
+"Work on the new road has begun.",
+"העבודה על הכביש החדש התחילה.",
+1
+],
+[
+"By the time we arrived, the meeting had begun without us.",
+"עד שהגענו, הפגישה התחילה בלעדינו.",
+2
+]
+],
+"h": [
+[
+"שנת הלימודים [[התחילה]].",
+"The school year has begun."
+],
+[
+"החגיגה בדיוק [[התחילה]].",
+"The party has just begun."
+]
+]
+},
+"represent": {
+"e": [
+[
+"She will represent our school in the competition.",
+"היא תייצג את בית הספר שלנו בתחרות.",
+1
+],
+[
+"The dove represents peace.",
+"היונה מייצגת שלום.",
+1
+],
+[
+"The lawyer represents a family that lost its home in the fire.",
+"עורך הדין מייצג משפחה שאיבדה את הבית שלה בשריפה.",
+2
+]
+],
+"h": [
+[
+"הוא [[ייצג]] את ישראל באולימפיאדה.",
+"He represented Israel at the Olympics."
+],
+[
+"הנקודה הכחולה במפה [[מייצגת]] אגם.",
+"The blue dot on the map represents a lake."
+]
+]
+},
+"rapidly": {
+"e": [
+[
+"The water rose rapidly.",
+"המים עלו במהירות.",
+1
+],
+[
+"Prices are rising rapidly.",
+"המחירים עולים במהירות.",
+1
+],
+[
+"The fire spread rapidly because of the strong wind and dry grass.",
+"השריפה התפשטה במהירות בגלל הרוח החזקה והעשב היבש.",
+2
+]
+],
+"h": [
+[
+"הילד גדל [[במהירות]].",
+"The child grew rapidly."
+],
+[
+"החדשות התפשטו [[במהירות]] ברשת.",
+"The news spread rapidly online."
+]
+]
+},
+"remarkable": {
+"e": [
+[
+"She has a remarkable memory.",
+"יש לה זיכרון יוצא דופן.",
+1
+],
+[
+"The view from the top is remarkable.",
+"הנוף מהפסגה יוצא דופן.",
+1
+],
+[
+"It is remarkable that the old tree survived the storm.",
+"זה ראוי לציון שהעץ הישן שרד את הסערה.",
+2
+]
+],
+"h": [
+[
+"זה הישג [[ראוי לציון]].",
+"It is a remarkable achievement."
+],
+[
+"יש לו כישרון [[יוצא דופן]] לציור.",
+"He has a remarkable talent for drawing."
+]
+]
+},
+"frequent": {
+"e": [
+[
+"We have frequent power cuts.",
+"יש לנו הפסקות חשמל תדירות.",
+1
+],
+[
+"Rain is frequent here in winter.",
+"גשם שכיח כאן בחורף.",
+1
+],
+[
+"Frequent breaks during long drives can prevent accidents.",
+"הפסקות תכופות בזמן נסיעות ארוכות יכולות למנוע תאונות.",
+2
+]
+],
+"h": [
+[
+"יש אוטובוסים [[תדירים]] לעיר.",
+"There are frequent buses to the city."
+],
+[
+"כאבי ראש הם תופעה [[שכיחה]] אצלו.",
+"Headaches are a frequent problem for him."
+]
+]
+}
+}

@@ -10,6 +10,9 @@ _am = __import__("json").loads((src / "amiram.json").read_text(encoding="utf-8")
 _am["xp"] = {}
 for f in sorted((src / "amxpl").glob("*.json")) if (src / "amxpl").exists() else []:
     _am["xp"].update(__import__("json").loads(f.read_text(encoding="utf-8")))
+_am["sb"] = {}
+for f in sorted((src / "sbank").glob("*.json")) if (src / "sbank").exists() else []:
+    _am["sb"].update(__import__("json").loads(f.read_text(encoding="utf-8")))
 _am["mf"] = __import__("json").loads((src / "mfreq.json").read_text(encoding="utf-8")) if (src / "mfreq.json").exists() else {}
 (Path(__file__).parent / "amiram.json").write_text(__import__("json").dumps(_am, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 import sys as _s; _s.path.insert(0, str(Path(__file__).parent / "tools")); from audio_util import fnv as _fnv

@@ -1,0 +1,727 @@
+{
+"continue": {
+"e": [
+[
+"The rain continued all night.",
+"הגשם המשיך כל הלילה.",
+1
+],
+[
+"We will continue after lunch.",
+"נמשיך אחרי ארוחת הצהריים.",
+1
+],
+[
+"Despite the heavy snow, the workers continued to build the new road.",
+"למרות השלג הכבד, העובדים המשיכו לבנות את הכביש החדש.",
+2
+]
+],
+"h": [
+[
+"אחרי ההפסקה [[המשכנו]] לעבוד.",
+"After the break we continued working."
+],
+[
+"אם [[תמשיכי]] להתאמן, תשתפרי.",
+"If you continue to practise, you will improve."
+]
+]
+},
+"listen": {
+"e": [
+[
+"He never listens to me.",
+"הוא אף פעם לא מקשיב לי.",
+1
+],
+[
+"I like to listen to the rain.",
+"אני אוהבת להקשיב לגשם.",
+1
+],
+[
+"Good teachers listen carefully before they give advice to a student.",
+"מורים טובים מקשיבים בתשומת לב לפני שהם נותנים עצה לתלמיד.",
+2
+]
+],
+"h": [
+[
+"הילדים [[הקשיבו]] לסיפור בשקט.",
+"The children listened to the story quietly."
+],
+[
+"תמיד [[תקשיבי]] לרופא שלך.",
+"Always listen to your doctor."
+]
+]
+},
+"population": {
+"e": [
+[
+"China has a huge population.",
+"לסין יש אוכלוסייה עצומה.",
+1
+],
+[
+"The population of our village is small.",
+"האוכלוסייה של הכפר שלנו קטנה.",
+1
+],
+[
+"Most of the country's population lives near the coast.",
+"רוב האוכלוסייה של המדינה גרה ליד החוף.",
+2
+]
+],
+"h": [
+[
+"ה[[אוכלוסייה]] ביפן מזדקנת.",
+"Japan's population is getting older."
+],
+[
+"ה[[אוכלוסייה]] של הצבים בים קטנה בכל שנה.",
+"The turtle population in the sea gets smaller every year."
+]
+]
+},
+"machine": {
+"e": [
+[
+"This machine makes ice.",
+"המכונה הזאת מייצרת קרח.",
+1
+],
+[
+"The machine at the station sells tickets.",
+"המכונה בתחנה מוכרת כרטיסים.",
+1
+],
+[
+"Today, a single machine can do the work of ten people in a factory.",
+"היום מכונה אחת יכולה לעשות את העבודה של עשרה אנשים במפעל.",
+2
+]
+],
+"h": [
+[
+"ה[[מכונה]] בחדר הכושר לא עובדת.",
+"The machine in the gym isn't working."
+],
+[
+"קנינו [[מכונת]] קפה חדשה.",
+"We bought a new coffee machine."
+]
+]
+},
+"species": {
+"e": [
+[
+"There are many species of fish in the lake.",
+"יש הרבה מינים של דגים באגם.",
+1
+],
+[
+"This species lives only in Africa.",
+"המין הזה חי רק באפריקה.",
+1
+],
+[
+"Scientists discovered a new species of frog in the rainforest last year.",
+"מדענים גילו בשנה שעברה מין חדש של צפרדע ביער הגשם.",
+2
+]
+],
+"h": [
+[
+"ה[[מין]] הזה של קוף כמעט נעלם.",
+"This species of monkey has almost disappeared."
+],
+[
+"באי חיים כמה [[מינים]] של לטאות.",
+"Several species of lizards live on the island."
+]
+]
+},
+"generation": {
+"e": [
+[
+"The younger generation loves video games.",
+"הדור הצעיר אוהב משחקי וידאו.",
+1
+],
+[
+"Three generations live in this house.",
+"שלושה דורות גרים בבית הזה.",
+1
+],
+[
+"The recipe has been passed down from one generation to the next.",
+"המתכון עבר מדור לדור.",
+2
+]
+],
+"h": [
+[
+"ה[[דור]] של סבא שלי עבד קשה מאוד.",
+"My grandfather's generation worked very hard."
+],
+[
+"שלושה [[דורות]] ישבו סביב השולחן.",
+"Three generations sat around the table."
+]
+]
+},
+"mention": {
+"e": [
+[
+"He mentioned your name.",
+"הוא הזכיר את השם שלך.",
+1
+],
+[
+"Don't mention the party to Dan.",
+"אל תזכירי את המסיבה לדן.",
+1
+],
+[
+"The report mentions several problems with the new hospital building.",
+"הדוח מזכיר כמה בעיות בבניין החדש של בית החולים.",
+2
+]
+],
+"h": [
+[
+"הוא [[הזכיר]] את אמא שלו בנאום.",
+"He mentioned his mother in the speech."
+],
+[
+"אל [[תזכירי]] את המבחן, אני לחוצה.",
+"Don't mention the exam, I'm stressed."
+]
+]
+},
+"writer": {
+"e": [
+[
+"My brother wants to be a writer.",
+"אחי רוצה להיות סופר.",
+1
+],
+[
+"The writer lives in a small village.",
+"הסופר גר בכפר קטן.",
+1
+],
+[
+"The writer spent years traveling before she wrote her first book.",
+"הסופרת טיילה שנים לפני שכתבה את הספר הראשון שלה.",
+2
+]
+],
+"h": [
+[
+"ה[[סופר]] חתם על הספרים בחנות.",
+"The writer signed the books in the shop."
+],
+[
+"היא [[סופרת]] ידועה בצרפת.",
+"She is a well-known writer in France."
+]
+]
+},
+"giant": {
+"e": [
+[
+"We ate a giant pizza.",
+"אכלנו פיצה ענקית.",
+1
+],
+[
+"A giant wave hit the boat.",
+"גל ענק פגע בסירה.",
+1
+],
+[
+"The company built a giant store outside the city.",
+"החברה בנתה חנות ענקית מחוץ לעיר.",
+2
+]
+],
+"h": [
+[
+"בגן יש עץ [[ענק]].",
+"There is a giant tree in the park."
+],
+[
+"ראינו צב [[ענק]] בגן החיות.",
+"We saw a giant turtle at the zoo."
+]
+]
+},
+"refer": {
+"e": [
+[
+"The note refers to the meeting on Monday.",
+"הפתק מתייחס לפגישה ביום שני.",
+1
+],
+[
+"Which song does he refer to?",
+"לאיזה שיר הוא מתייחס?",
+1
+],
+[
+"In his speech, the mayor refers to the problems with the city's buses.",
+"בנאום שלו, ראש העיר מתייחס לבעיות של האוטובוסים בעיר.",
+2
+]
+],
+"h": [
+[
+"המנהל [[מתייחס]] לתלונה שלי במכתב.",
+"The manager refers to my complaint in the letter."
+],
+[
+"כשהיא אומרת 'האיש ההוא', היא [[מתייחסת]] לבוס שלה.",
+"When she says 'that man', she refers to her boss."
+]
+]
+},
+"infection": {
+"e": [
+[
+"The cut got an infection.",
+"לחתך נכנס זיהום.",
+1
+],
+[
+"She is taking pills for an infection.",
+"היא לוקחת כדורים בגלל זיהום.",
+1
+],
+[
+"Washing a wound with clean water can prevent a dangerous infection.",
+"שטיפת פצע במים נקיים יכולה למנוע זיהום מסוכן.",
+2
+]
+],
+"h": [
+[
+"הרופא אמר שיש לי [[זיהום]] בגרון.",
+"The doctor said I have a throat infection."
+],
+[
+"ה[[זיהום]] עבר אחרי שבוע של תרופות.",
+"The infection went away after a week of medicine."
+]
+]
+},
+"colony": {
+"e": [
+[
+"They built a small colony by the river.",
+"הם בנו מושבה קטנה ליד הנהר.",
+1
+],
+[
+"The colony became a free country.",
+"המושבה נהייתה מדינה עצמאית.",
+1
+],
+[
+"The first settlers of the colony grew wheat and raised sheep.",
+"המתיישבים הראשונים של המושבה גידלו חיטה וגידלו כבשים.",
+2
+]
+],
+"h": [
+[
+"האי היה [[מושבה]] של ספרד.",
+"The island was a colony of Spain."
+],
+[
+"ה[[מושבה]] קיבלה עצמאות לפני מאה שנה.",
+"The colony became independent a hundred years ago."
+]
+]
+},
+"publish": {
+"e": [
+[
+"The website published my photo.",
+"האתר פרסם את התמונה שלי.",
+1
+],
+[
+"She publishes a blog about cooking.",
+"היא מפרסמת בלוג על בישול.",
+1
+],
+[
+"The magazine publishes stories by young writers every month.",
+"המגזין מפרסם סיפורים של כותבים צעירים כל חודש.",
+2
+]
+],
+"h": [
+[
+"העיתון [[פרסם]] כתבה על בית הספר שלנו.",
+"The newspaper published an article about our school."
+],
+[
+"היא [[הוציאה לאור]] את הספר הראשון שלה בגיל עשרים.",
+"She published her first book at the age of twenty."
+]
+]
+},
+"whale": {
+"e": [
+[
+"We saw a whale from the boat.",
+"ראינו לוויתן מהסירה.",
+1
+],
+[
+"The whale jumped out of the water.",
+"הלוויתן קפץ מהמים.",
+1
+],
+[
+"The blue whale is the largest animal that has ever lived.",
+"הלוויתן הכחול הוא בעל החיים הגדול ביותר שחי אי פעם.",
+2
+]
+],
+"h": [
+[
+"[[לוויתן]] שחה ליד החוף.",
+"A whale swam near the shore."
+],
+[
+"ה[[לוויתן]] נשם והוציא מים מהגב.",
+"The whale breathed and blew water from its back."
+]
+]
+},
+"invent": {
+"e": [
+[
+"He invented a new toy.",
+"הוא המציא צעצוע חדש.",
+1
+],
+[
+"She invented a story about a dragon.",
+"היא המציאה סיפור על דרקון.",
+1
+],
+[
+"A young student invented a cheap machine that cleans water.",
+"סטודנט צעיר המציא מכונה זולה שמנקה מים.",
+2
+]
+],
+"h": [
+[
+"הילד [[המציא]] שפה סודית עם חבר שלו.",
+"The boy invented a secret language with his friend."
+],
+[
+"הוא [[המציא]] תירוץ כדי לא ללכת לבית הספר.",
+"He invented an excuse so he wouldn't go to school."
+]
+]
+},
+"earth#1": {
+"e": [
+[
+"We must protect the Earth.",
+"אנחנו חייבים להגן על כדור הארץ.",
+1
+],
+[
+"The Earth is round.",
+"כדור הארץ עגול.",
+1
+],
+[
+"Seen from space, the Earth looks like a small blue ball.",
+"מהחלל, כדור הארץ נראה כמו כדור כחול קטן.",
+2
+]
+],
+"h": [
+[
+"ה[[כדור הארץ]] מסתובב כל יום.",
+"The Earth turns every day."
+],
+[
+"האסטרונאוט צילם את [[כדור הארץ]] מהחלל.",
+"The astronaut photographed the Earth from space."
+]
+]
+},
+"title": {
+"e": [
+[
+"I don't like the title of this song.",
+"אני לא אוהבת את השם של השיר הזה.",
+1
+],
+[
+"Write a title for your story.",
+"תכתבי כותרת לסיפור שלך.",
+1
+],
+[
+"The title of the article made many readers want to read it.",
+"הכותרת של הכתבה גרמה להרבה קוראים לרצות לקרוא אותה.",
+2
+]
+],
+"h": [
+[
+"ה[[כותרת]] של העיתון הייתה על הבחירות.",
+"The newspaper's title was about the election."
+],
+[
+"תבחרי [[כותרת]] קצרה לחיבור.",
+"Choose a short title for the essay."
+]
+]
+},
+"agree": {
+"e": [
+[
+"Do you agree with the plan?",
+"את מסכימה עם התוכנית?",
+1
+],
+[
+"My parents agreed to buy me a dog.",
+"ההורים שלי הסכימו לקנות לי כלב.",
+1
+],
+[
+"Most doctors agree that walking every day is good for the heart.",
+"רוב הרופאים מסכימים שהליכה כל יום טובה ללב.",
+2
+]
+],
+"h": [
+[
+"כולם [[הסכימו]] ללכת לים.",
+"Everyone agreed to go to the beach."
+],
+[
+"אני לא [[מסכימה]] עם ההחלטה של המנהל.",
+"I don't agree with the manager's decision."
+]
+]
+},
+"realize": {
+"e": [
+[
+"She realized that she had lost her keys.",
+"היא הבינה שהיא איבדה את המפתחות שלה.",
+1
+],
+[
+"I realized my mistake the next day.",
+"הבנתי את הטעות שלי למחרת.",
+1
+],
+[
+"When he got to the airport, he realized that his passport was at home.",
+"כשהוא הגיע לשדה התעופה, הוא הבין שהדרכון שלו בבית.",
+2
+]
+],
+"h": [
+[
+"פתאום [[הבנתי]] שהשארתי את הטלפון באוטובוס.",
+"Suddenly I realized that I had left my phone on the bus."
+],
+[
+"היא [[הבינה]] שהיא טעתה בדרך.",
+"She realized she had taken the wrong way."
+]
+]
+},
+"beauty": {
+"e": [
+[
+"I love the beauty of the desert.",
+"אני אוהבת את היופי של המדבר.",
+1
+],
+[
+"Her beauty is natural.",
+"היופי שלה טבעי.",
+1
+],
+[
+"Tourists come from all over the world to see the beauty of the old town.",
+"תיירים מגיעים מכל העולם לראות את היופי של העיר העתיקה.",
+2
+]
+],
+"h": [
+[
+"ה[[יופי]] של השקיעה הפתיע אותנו.",
+"The beauty of the sunset surprised us."
+],
+[
+"העיר מפורסמת ב[[יופי]] של הגנים שלה.",
+"The city is famous for the beauty of its gardens."
+]
+]
+},
+"perform": {
+"e": [
+[
+"The children performed a short play.",
+"הילדים הציגו הצגה קצרה.",
+1
+],
+[
+"The magician performed a trick for the kids.",
+"הקוסם ביצע קסם בשביל הילדים.",
+1
+],
+[
+"The dancers performed in front of thousands of people at the festival.",
+"הרקדנים הופיעו מול אלפי אנשים בפסטיבל.",
+2
+]
+],
+"h": [
+[
+"הרופא [[ביצע]] את הניתוח בהצלחה.",
+"The doctor performed the operation successfully."
+],
+[
+"התלמידים [[הציגו]] הצגה על החג.",
+"The students performed a play about the holiday."
+]
+]
+},
+"painting": {
+"e": [
+[
+"This painting is very old.",
+"הציור הזה ישן מאוד.",
+1
+],
+[
+"My son made a painting of our dog.",
+"הבן שלי צייר ציור של הכלב שלנו.",
+1
+],
+[
+"The museum bought a famous painting for millions of dollars.",
+"המוזיאון קנה ציור מפורסם במיליוני דולרים.",
+2
+]
+],
+"h": [
+[
+"קנינו [[ציור]] של ים לסלון.",
+"We bought a painting of the sea for the living room."
+],
+[
+"ה[[ציור]] הזה שווה הרבה כסף.",
+"This painting is worth a lot of money."
+]
+]
+},
+"decade": {
+"e": [
+[
+"Prices went up a lot in the last decade.",
+"המחירים עלו הרבה בעשור האחרון.",
+1
+],
+[
+"We met a decade ago.",
+"נפגשנו לפני עשור.",
+1
+],
+[
+"In the past decade, more people have started working from home.",
+"בעשור האחרון, יותר אנשים התחילו לעבוד מהבית.",
+2
+]
+],
+"h": [
+[
+"הם נשואים כבר [[עשור]].",
+"They have been married for a decade."
+],
+[
+"הבניין הזה עומד ריק כבר [[עשור]].",
+"This building has been empty for a decade."
+]
+]
+},
+"illness": {
+"e": [
+[
+"Her illness lasted two weeks.",
+"המחלה שלה נמשכה שבועיים.",
+1
+],
+[
+"He died after a long illness.",
+"הוא מת אחרי מחלה ארוכה.",
+1
+],
+[
+"A healthy diet can protect you from many kinds of illness.",
+"תזונה בריאה יכולה להגן עלייך מהרבה סוגי מחלות.",
+2
+]
+],
+"h": [
+[
+"אחרי ה[[מחלה]] הוא חזר לעבודה.",
+"After the illness he went back to work."
+],
+[
+"ה[[מחלה]] של סבתא החמירה בחורף.",
+"Grandma's illness got worse in the winter."
+]
+]
+},
+"medieval": {
+"e": [
+[
+"We walked through a medieval town.",
+"הלכנו בעיר מימי הביניים.",
+1
+],
+[
+"He reads books about medieval knights.",
+"הוא קורא ספרים על אבירים מימי הביניים.",
+1
+],
+[
+"Many medieval churches in Europe took more than a hundred years to build.",
+"הרבה כנסיות מימי הביניים באירופה נבנו במשך יותר ממאה שנים.",
+2
+]
+],
+"h": [
+[
+"ראינו חרבות [[מתקופת ימי הביניים]] במוזיאון.",
+"We saw medieval swords in the museum."
+],
+[
+"הכפר [[מימי הביניים]] עדיין שמור היטב.",
+"The medieval village is still well preserved."
+]
+]
+}
+}

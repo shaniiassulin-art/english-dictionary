@@ -1,0 +1,727 @@
+{
+"envelope": {
+"e": [
+[
+"I wrote her address on the envelope.",
+"כתבתי את הכתובת שלה על המעטפה.",
+1
+],
+[
+"The envelope was empty.",
+"המעטפה הייתה ריקה.",
+1
+],
+[
+"She opened the envelope slowly and found a check inside.",
+"היא פתחה את המעטפה לאט ומצאה בפנים צ׳ק.",
+2
+]
+],
+"h": [
+[
+"הדבקתי בול על ה[[מעטפה]].",
+"I stuck a stamp on the envelope."
+],
+[
+"סבא נתן לי [[מעטפה]] עם כסף ליום ההולדת.",
+"Grandpa gave me an envelope with money for my birthday."
+]
+]
+},
+"fast#1": {
+"e": [
+[
+"This train is very fast.",
+"הרכבת הזאת מהירה מאוד.",
+1
+],
+[
+"My new laptop is really fast.",
+"המחשב הנייד החדש שלי ממש מהיר.",
+1
+],
+[
+"The cheetah is a fast hunter, but it gets tired quickly.",
+"הברדלס הוא צייד מהיר, אבל הוא מתעייף מהר.",
+2
+]
+],
+"h": [
+[
+"יש לנו אינטרנט [[מהיר]] בבית.",
+"We have fast internet at home."
+],
+[
+"זאת הייתה נסיעה [[מהירה]] לעיר.",
+"It was a fast drive to the city."
+]
+]
+},
+"compare": {
+"e": [
+[
+"Don't compare yourself to your sister.",
+"אל תשווי את עצמך לאחותך.",
+1
+],
+[
+"We compared the prices in three shops.",
+"השווינו את המחירים בשלוש חנויות.",
+1
+],
+[
+"When you compare the two cities, the smaller one has cleaner streets.",
+"כשמשווים בין שתי הערים, לקטנה יש רחובות נקיים יותר.",
+2
+]
+],
+"h": [
+[
+"המורה [[השוותה]] את התשובה שלי לספר.",
+"The teacher compared my answer to the book."
+],
+[
+"אל [[תשווה]] אותי לאחי הגדול.",
+"Don't compare me to my big brother."
+]
+]
+},
+"intellectual": {
+"e": [
+[
+"Chess is an intellectual game.",
+"שחמט הוא משחק אינטלקטואלי.",
+1
+],
+[
+"She enjoys intellectual conversations.",
+"היא נהנית משיחות אינטלקטואליות.",
+1
+],
+[
+"The course offers an intellectual challenge for students who love philosophy.",
+"הקורס מציע אתגר אינטלקטואלי לסטודנטים שאוהבים פילוסופיה.",
+2
+]
+],
+"h": [
+[
+"זה ספר [[אינטלקטואלי]] וקשה לקריאה.",
+"It is an intellectual book that is hard to read."
+],
+[
+"היא אוהבת שיחות [[אינטלקטואליות]] על פילוסופיה.",
+"She likes intellectual talks about philosophy."
+]
+]
+},
+"culture": {
+"e": [
+[
+"Food is a big part of our culture.",
+"אוכל הוא חלק גדול מהתרבות שלנו.",
+1
+],
+[
+"Japan has a very rich culture.",
+"ליפן יש תרבות עשירה מאוד.",
+1
+],
+[
+"Moving to a new country means getting used to a different culture.",
+"מעבר למדינה חדשה פירושו להתרגל לתרבות אחרת.",
+2
+]
+],
+"h": [
+[
+"ה[[תרבות]] היפנית מעניינת אותי מאוד.",
+"Japanese culture interests me a lot."
+],
+[
+"מוזיקה היא חלק חשוב מה[[תרבות]] שלנו.",
+"Music is an important part of our culture."
+]
+]
+},
+"influence": {
+"e": [
+[
+"The weather can influence my mood.",
+"מזג האוויר יכול להשפיע על מצב הרוח שלי.",
+1
+],
+[
+"Friends have a strong influence on teenagers.",
+"לחברים יש השפעה חזקה על בני נוער.",
+1
+],
+[
+"Television has a great influence on what young people want to buy.",
+"לטלוויזיה יש השפעה גדולה על מה שצעירים רוצים לקנות.",
+2
+]
+],
+"h": [
+[
+"למורה הזאת הייתה [[השפעה]] גדולה על החיים שלי.",
+"This teacher had a great influence on my life."
+],
+[
+"הירח [[משפיע]] על הים.",
+"The moon influences the sea."
+]
+]
+},
+"inferred": {
+"e": [
+[
+"From her smile, I inferred that she passed.",
+"מהחיוך שלה הסקתי שהיא עברה.",
+1
+],
+[
+"The teacher inferred that nobody had read the book.",
+"המורה הסיקה שאף אחד לא קרא את הספר.",
+1
+],
+[
+"From the empty streets, the tourists inferred that the shops were closed for the holiday.",
+"מהרחובות הריקים, התיירים הסיקו שהחנויות סגורות בגלל החג.",
+2
+]
+],
+"h": [
+[
+"מהעננים השחורים אני [[הסקתי]] שירד גשם.",
+"From the dark clouds, I inferred that it would rain."
+],
+[
+"הרופא [[הסיק]] מהבדיקות שהכול בסדר.",
+"The doctor inferred from the tests that everything was fine."
+]
+]
+},
+"historian": {
+"e": [
+[
+"My uncle is a historian.",
+"הדוד שלי היסטוריון.",
+1
+],
+[
+"The historian studies old letters.",
+"ההיסטוריונית חוקרת מכתבים ישנים.",
+1
+],
+[
+"According to one historian, the city was built by farmers, not soldiers.",
+"לפי היסטוריון אחד, העיר נבנתה על ידי חקלאים ולא על ידי חיילים.",
+2
+]
+],
+"h": [
+[
+"ה[[היסטוריון]] הסביר לנו על העיר העתיקה.",
+"The historian told us about the ancient city."
+],
+[
+"היא רוצה להיות [[היסטוריונית]] ולחקור את ימי הביניים.",
+"She wants to be a historian and study the Middle Ages."
+]
+]
+},
+"rodent": {
+"e": [
+[
+"My son wants a rodent as a pet.",
+"הבן שלי רוצה מכרסם בתור חיית מחמד.",
+1
+],
+[
+"A rodent ate the bread in the kitchen.",
+"מכרסם אכל את הלחם במטבח.",
+1
+],
+[
+"Rabbits were once thought to be rodents, but they belong to a different group.",
+"פעם חשבו שארנבים הם מכרסמים, אבל הם שייכים לקבוצה אחרת.",
+2
+]
+],
+"h": [
+[
+"ה[[מכרסם]] חפר בור בגינה.",
+"The rodent dug a hole in the garden."
+],
+[
+"החתול תפס [[מכרסם]] ליד המחסן.",
+"The cat caught a rodent near the shed."
+]
+]
+},
+"science": {
+"e": [
+[
+"My daughter wants to study science.",
+"הבת שלי רוצה ללמוד מדעים.",
+1
+],
+[
+"Science helps us understand the world.",
+"המדע עוזר לנו להבין את העולם.",
+1
+],
+[
+"Modern science has found ways to grow food with very little water.",
+"המדע המודרני מצא דרכים לגדל אוכל עם מעט מאוד מים.",
+2
+]
+],
+"h": [
+[
+"ה[[מדע]] עוזר לרופאים למצוא תרופות.",
+"Science helps doctors find medicines."
+],
+[
+"הוא כותב ספרים על [[מדע]] לילדים.",
+"He writes books about science for kids."
+]
+]
+},
+"author": {
+"e": [
+[
+"The author signed my copy at the fair.",
+"הסופרת חתמה על העותק שלי ביריד.",
+1
+],
+[
+"He is my favorite author.",
+"הוא הסופר האהוב עליי.",
+1
+],
+[
+"The author spent ten years writing her first novel.",
+"הסופרת השקיעה עשר שנים בכתיבת הרומן הראשון שלה.",
+2
+]
+],
+"h": [
+[
+"ה[[סופר]] הגיע לספרייה לפגוש ילדים.",
+"The author came to the library to meet children."
+],
+[
+"מי ה[[מחבר]] של השיר הזה?",
+"Who is the author of this poem?"
+]
+]
+},
+"plant": {
+"e": [
+[
+"We will plant a tree in the yard.",
+"אנחנו נשתול עץ בחצר.",
+1
+],
+[
+"This plant needs a lot of sun.",
+"הצמח הזה צריך הרבה שמש.",
+1
+],
+[
+"Some desert plants can live for months without any rain.",
+"כמה צמחי מדבר יכולים לחיות חודשים בלי גשם בכלל.",
+2
+]
+],
+"h": [
+[
+"קניתי [[עציץ]] קטן לחדר שלי.",
+"I bought a small plant for my room."
+],
+[
+"בבוקר אנחנו [[נשתול]] פרחים בגינה.",
+"In the morning we will plant flowers in the garden."
+]
+]
+},
+"star": {
+"e": [
+[
+"Look at that star in the sky!",
+"תסתכלי על הכוכב ההוא בשמיים!",
+1
+],
+[
+"She is the star of the show.",
+"היא הכוכבת של ההופעה.",
+1
+],
+[
+"The young actor will star in a new movie about space.",
+"השחקן הצעיר יככב בסרט חדש על החלל.",
+2
+]
+],
+"h": [
+[
+"בלילה ראינו [[כוכב]] נופל.",
+"At night we saw a falling star."
+],
+[
+"הזמר הזה הוא [[כוכב]] גדול בארץ.",
+"This singer is a big star in Israel."
+]
+]
+},
+"serious": {
+"e": [
+[
+"Why are you so serious today?",
+"למה את כל כך רצינית היום?",
+1
+],
+[
+"He had a serious accident.",
+"הייתה לו תאונה חמורה.",
+1
+],
+[
+"Doctors say that lack of sleep can cause serious health problems.",
+"רופאים אומרים שחוסר שינה יכול לגרום לבעיות בריאות חמורות.",
+2
+]
+],
+"h": [
+[
+"זאת טעות [[חמורה]] ואסור לחזור עליה.",
+"This is a serious mistake and must not happen again."
+],
+[
+"הוא איש [[רציני]] שלא אוהב בדיחות.",
+"He is a serious man who doesn't like jokes."
+]
+]
+},
+"begin/an/un|began": {
+"e": [
+[
+"It began to rain.",
+"התחיל לרדת גשם.",
+1
+],
+[
+"She began her new job on Monday.",
+"היא התחילה את העבודה החדשה שלה ביום שני.",
+1
+],
+[
+"The concert began late because the singer was stuck in traffic.",
+"הקונצרט התחיל באיחור כי הזמר נתקע בפקק.",
+2
+]
+],
+"h": [
+[
+"הסרט [[התחיל]] לפני חמש דקות.",
+"The movie began five minutes ago."
+],
+[
+"הילד [[התחיל]] לבכות כשאמא יצאה.",
+"The child began to cry when Mom left."
+]
+]
+},
+"planet": {
+"e": [
+[
+"We live on a beautiful planet.",
+"אנחנו חיים על כוכב לכת יפה.",
+1
+],
+[
+"Which planet is closest to the sun?",
+"איזה כוכב לכת הכי קרוב לשמש?",
+1
+],
+[
+"Scientists believe that one cold planet may have water under its ice.",
+"מדענים מאמינים שבכוכב לכת קר אחד יש אולי מים מתחת לקרח.",
+2
+]
+],
+"h": [
+[
+"צדק הוא ה[[כוכב הלכת]] הגדול ביותר.",
+"Jupiter is the largest planet."
+],
+[
+"אנחנו צריכים לשמור על ה[[כוכב]] שלנו נקי.",
+"We need to keep our planet clean."
+]
+]
+},
+"bee": {
+"e": [
+[
+"There is a bee on your shirt!",
+"יש דבורה על החולצה שלך!",
+1
+],
+[
+"The bee flew from flower to flower.",
+"הדבורה עפה מפרח לפרח.",
+1
+],
+[
+"Without bees, many fruits and vegetables would not grow.",
+"בלי דבורים, הרבה פירות וירקות לא היו גדלים.",
+2
+]
+],
+"h": [
+[
+"[[דבורה]] נכנסה לחדר דרך החלון.",
+"A bee came into the room through the window."
+],
+[
+"ה[[דבורה]] הכינה דבש כל הקיץ.",
+"The bee made honey all summer."
+]
+]
+},
+"cigarette": {
+"e": [
+[
+"Smoking is not allowed here, so please throw that cigarette away.",
+"אסור לעשן כאן, אז בבקשה תזרוק את הסיגריה הזאת.",
+1
+],
+[
+"She smoked one cigarette after lunch.",
+"היא עישנה סיגריה אחת אחרי ארוחת הצהריים.",
+1
+],
+[
+"One cigarette may seem harmless, but the habit damages the lungs over time.",
+"סיגריה אחת אולי נראית לא מזיקה, אבל ההרגל פוגע בריאות עם הזמן.",
+2
+]
+],
+"h": [
+[
+"הוא הדליק [[סיגריה]] ליד החלון.",
+"He lit a cigarette near the window."
+],
+[
+"מצאנו בול של [[סיגריה]] על החוף.",
+"We found a cigarette butt on the beach."
+]
+]
+},
+"fingerprint": {
+"e": [
+[
+"My phone opens with my fingerprint.",
+"הטלפון שלי נפתח עם טביעת האצבע שלי.",
+1
+],
+[
+"There is a fingerprint on the glass.",
+"יש טביעת אצבע על הכוס.",
+1
+],
+[
+"Every person has a fingerprint that is different from everyone else's.",
+"לכל אדם יש טביעת אצבע ששונה מזו של כל האחרים.",
+2
+]
+],
+"h": [
+[
+"ניקיתי [[טביעת אצבע]] מהמסך.",
+"I cleaned a fingerprint off the screen."
+],
+[
+"הגנב לבש כפפות ולכן לא השאיר [[טביעת אצבע]].",
+"The thief wore gloves, so he left no fingerprint."
+]
+]
+},
+"famous": {
+"e": [
+[
+"This restaurant is famous for its pizza.",
+"המסעדה הזאת מפורסמת בגלל הפיצה שלה.",
+1
+],
+[
+"He wants to be famous one day.",
+"הוא רוצה להיות מפורסם יום אחד.",
+1
+],
+[
+"The town became famous after a popular TV series was filmed there.",
+"העיירה נהייתה מפורסמת אחרי שצילמו שם סדרת טלוויזיה פופולרית.",
+2
+]
+],
+"h": [
+[
+"ראינו שחקן [[מפורסם]] בבית הקפה.",
+"We saw a famous actor in the café."
+],
+[
+"העיר הזאת [[מפורסמת]] בגלל השוק שלה.",
+"This city is famous for its market."
+]
+]
+},
+"guide": {
+"e": [
+[
+"A local man guided us up the mountain.",
+"איש מקומי הדריך אותנו במעלה ההר.",
+1
+],
+[
+"The nurse will guide you to the right room.",
+"האחות תכוון אותך לחדר הנכון.",
+1
+],
+[
+"Experienced divers guide beginners during their first dive in the sea.",
+"צוללים מנוסים מדריכים מתחילים בצלילה הראשונה שלהם בים.",
+2
+]
+],
+"h": [
+[
+"הוא [[הדריך]] את הקבוצה בשבילי היער.",
+"He guided the group along the forest paths."
+],
+[
+"היא [[תדריך]] את העובדים החדשים בשבוע הראשון.",
+"She will guide the new workers in the first week."
+]
+]
+},
+"literature": {
+"e": [
+[
+"I read a lot of literature in high school.",
+"קראתי הרבה ספרות בתיכון.",
+1
+],
+[
+"Russian literature is famous all over the world.",
+"הספרות הרוסית מפורסמת בכל העולם.",
+1
+],
+[
+"Children's literature often teaches important lessons through simple stories.",
+"ספרות ילדים מלמדת לעתים קרובות לקחים חשובים דרך סיפורים פשוטים.",
+2
+]
+],
+"h": [
+[
+"המבחן ב[[ספרות]] היה קשה מאוד.",
+"The literature exam was very hard."
+],
+[
+"היא אוהבת [[ספרות]] צרפתית.",
+"She loves French literature."
+]
+]
+},
+"replace": {
+"e": [
+[
+"Can you replace the light bulb?",
+"את יכולה להחליף את הנורה?",
+1
+],
+[
+"They replaced the broken door.",
+"הם החליפו את הדלת השבורה.",
+1
+],
+[
+"Many companies want to replace paper forms with simple online systems.",
+"חברות רבות רוצות להחליף טפסי נייר במערכות מקוונות פשוטות.",
+2
+]
+],
+"h": [
+[
+"צריך [[להחליף]] את הסוללה בשעון.",
+"We need to replace the battery in the clock."
+],
+[
+"המאמן [[החליף]] את השחקן הפצוע.",
+"The coach replaced the injured player."
+]
+]
+},
+"parent": {
+"e": [
+[
+"A parent must sign this form.",
+"הורה חייב לחתום על הטופס הזה.",
+1
+],
+[
+"Each parent got a letter from the school.",
+"כל הורה קיבל מכתב מבית הספר.",
+1
+],
+[
+"Being a parent is hard work, but it brings a lot of joy.",
+"להיות הורה זאת עבודה קשה, אבל זה מביא הרבה שמחה.",
+2
+]
+],
+"h": [
+[
+"כל [[הורה]] מוזמן לאסיפה ביום שלישי.",
+"Every parent is invited to the meeting on Tuesday."
+],
+[
+"רק [[הורה]] אחד יכול להיכנס לחדר.",
+"Only one parent can come into the room."
+]
+]
+},
+"treat#0": {
+"e": [
+[
+"Don't treat me like a child.",
+"אל תתייחס אליי כמו לילד.",
+1
+],
+[
+"She treats her workers fairly.",
+"היא מתייחסת לעובדים שלה בהגינות.",
+1
+],
+[
+"The hotel staff treated every guest as if they were a member of the family.",
+"צוות המלון התייחס לכל אורח כאילו היה בן משפחה.",
+2
+]
+],
+"h": [
+[
+"המלצר [[התייחס]] אלינו בכבוד.",
+"The waiter treated us with respect."
+],
+[
+"הוא [[התייחס]] לכלב שלו כמו לחבר.",
+"He treated his dog like a friend."
+]
+]
+}
+}

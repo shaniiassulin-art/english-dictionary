@@ -1,0 +1,723 @@
+{
+"gamble": {
+"e": [
+[
+"My uncle likes to gamble on horse races.",
+"הדוד שלי אוהב להמר על מרוצי סוסים.",
+1
+],
+[
+"He gambled and lost everything.",
+"הוא הימר והפסיד הכול.",
+1
+],
+[
+"Some people gamble online every night and hide it from their families.",
+"יש אנשים שמהמרים באינטרנט כל לילה ומסתירים את זה מהמשפחות שלהם.",
+2
+]
+],
+"h": [
+[
+"אחי [[הימר]] על הקבוצה שלו בגמר.",
+"My brother gambled on his team in the final."
+],
+[
+"סבא שלי אף פעם לא [[הימר]] בקלפים.",
+"My grandfather never gambled at cards."
+]
+]
+},
+"spontaneous": {
+"e": [
+[
+"We took a spontaneous trip to the beach.",
+"יצאנו לטיול ספונטני לים.",
+1
+],
+[
+"Her laugh was spontaneous.",
+"הצחוק שלה היה ספונטני.",
+1
+],
+[
+"The children gave a spontaneous cheer when the teacher brought a cake.",
+"הילדים הריעו באופן ספונטני כשהמורה הביאה עוגה.",
+2
+]
+],
+"h": [
+[
+"זאת הייתה החלטה [[ללא מחשבה]], אבל היא הצליחה.",
+"It was a spontaneous decision, but it worked out."
+],
+[
+"הוא קנה את הכלב [[ללא מחשבה]], ברגע אחד.",
+"He bought the dog in one spontaneous moment."
+]
+]
+},
+"certain#0": {
+"e": [
+[
+"I only eat certain kinds of fish.",
+"אני אוכלת רק סוגים מסוימים של דגים.",
+1
+],
+[
+"The shop closes at a certain hour.",
+"החנות נסגרת בשעה מסוימת.",
+1
+],
+[
+"Certain plants grow better in the shade than in direct sun.",
+"צמחים מסוימים גדלים טוב יותר בצל מאשר בשמש ישירה.",
+2
+]
+],
+"h": [
+[
+"יש שירים [[מסוימים]] שמזכירים לי את הילדות.",
+"Certain songs remind me of my childhood."
+],
+[
+"הרופא אמר לי להימנע ממאכלים [[מסוימים]].",
+"The doctor told me to avoid certain foods."
+]
+]
+},
+"value": {
+"e": [
+[
+"I value your help.",
+"אני מעריכה את העזרה שלך.",
+1
+],
+[
+"The value of the house went up.",
+"הערך של הבית עלה.",
+1
+],
+[
+"Many families value time together more than expensive gifts.",
+"הרבה משפחות מעריכות זמן ביחד יותר ממתנות יקרות.",
+2
+]
+],
+"h": [
+[
+"ה[[ערך]] של המטבע הזה גבוה מאוד.",
+"The value of this coin is very high."
+],
+[
+"אני [[מעריכה]] את הכנות שלך.",
+"I value your honesty."
+]
+]
+},
+"seem": {
+"e": [
+[
+"The test seemed easy.",
+"המבחן נראה קל.",
+1
+],
+[
+"He seems nice.",
+"הוא נראה נחמד.",
+1
+],
+[
+"At first the plan seemed simple, but it took us months to finish it.",
+"בהתחלה התוכנית נראתה פשוטה, אבל לקח לנו חודשים לסיים אותה.",
+2
+]
+],
+"h": [
+[
+"זה [[דומה ל]]חלום.",
+"It seems like a dream."
+]
+]
+},
+"difficult": {
+"e": [
+[
+"The road up the mountain is difficult.",
+"הדרך במעלה ההר קשה.",
+1
+],
+[
+"It is difficult to sleep in this heat.",
+"קשה לישון בחום הזה.",
+1
+],
+[
+"Learning a new language as an adult can be difficult but rewarding.",
+"ללמוד שפה חדשה בתור מבוגר יכול להיות קשה אבל משתלם.",
+2
+]
+],
+"h": [
+[
+"היה [[קשה]] למצוא חנייה בעיר.",
+"It was difficult to find parking in the city."
+],
+[
+"השאלה האחרונה הייתה [[קשה]] מאוד.",
+"The last question was very difficult."
+]
+]
+},
+"despite": {
+"e": [
+[
+"We had fun despite the rain.",
+"נהנינו למרות הגשם.",
+1
+],
+[
+"Despite his age, he runs every day.",
+"למרות הגיל שלו, הוא רץ כל יום.",
+1
+],
+[
+"Despite years of practice, she still gets nervous before every concert.",
+"למרות שנים של תרגול, היא עדיין נלחצת לפני כל קונצרט.",
+2
+]
+],
+"h": [
+[
+"[[למרות]] הרעש, התינוק ישן.",
+"Despite the noise, the baby slept."
+],
+[
+"הוא הגיע לעבודה [[למרות]] החום.",
+"He came to work despite the heat."
+]
+]
+},
+"throughout": {
+"e": [
+[
+"The shop is open throughout the week.",
+"החנות פתוחה במשך כל השבוע.",
+1
+],
+[
+"Music played throughout the party.",
+"מוזיקה התנגנה במשך כל המסיבה.",
+1
+],
+[
+"The singer became famous throughout the country after one song.",
+"הזמר נהיה מפורסם בכל המדינה אחרי שיר אחד.",
+2
+]
+],
+"h": [
+[
+"התינוק בכה [[במשך]] כל הטיסה.",
+"The baby cried throughout the flight."
+],
+[
+"יש פרחים [[בכל]] הגינה.",
+"There are flowers throughout the garden."
+]
+]
+},
+"nature": {
+"e": [
+[
+"We spent the weekend in nature.",
+"בילינו את סוף השבוע בטבע.",
+1
+],
+[
+"Nature is full of colors in spring.",
+"הטבע מלא צבעים באביב.",
+1
+],
+[
+"Children who play in nature often feel calmer and happier.",
+"ילדים שמשחקים בטבע מרגישים לעתים קרובות רגועים ושמחים יותר.",
+2
+]
+],
+"h": [
+[
+"אנחנו אוהבים לטייל ב[[טבע]] בשבת.",
+"We like hiking in nature on Saturday."
+],
+[
+"צריך לשמור על ה[[טבע]] נקי.",
+"We need to keep nature clean."
+]
+]
+},
+"leader": {
+"e": [
+[
+"Every team needs a good leader.",
+"כל קבוצה צריכה מנהיג טוב.",
+1
+],
+[
+"The leader gave a long speech.",
+"המנהיג נשא נאום ארוך.",
+1
+],
+[
+"The new leader promised to build more schools and hospitals.",
+"המנהיג החדש הבטיח לבנות עוד בתי ספר ובתי חולים.",
+2
+]
+],
+"h": [
+[
+"ה[[מנהיג]] של המדינה ביקר בעיר שלנו.",
+"The country's leader visited our city."
+],
+[
+"היא [[מנהיגה]] טבעית בכיתה.",
+"She is a natural leader in the class."
+]
+]
+},
+"patients": {
+"e": [
+[
+"The nurse checks on her patients every hour.",
+"האחות בודקת את המטופלים שלה כל שעה.",
+1
+],
+[
+"The patients waited in the hall.",
+"המטופלים חיכו במסדרון.",
+1
+],
+[
+"The new clinic helps patients who cannot travel to the city.",
+"המרפאה החדשה עוזרת למטופלים שלא יכולים לנסוע לעיר.",
+2
+]
+],
+"h": [
+[
+"ה[[מטופלים]] קיבלו ארוחת בוקר בשבע.",
+"The patients got breakfast at seven."
+],
+[
+"הרופאה מכירה את כל ה[[מטופלים]] שלה בשם.",
+"The doctor knows all her patients by name."
+]
+]
+},
+"reality": {
+"e": [
+[
+"The reality is that we need more money.",
+"המציאות היא שאנחנו צריכים יותר כסף.",
+1
+],
+[
+"He lives far from reality.",
+"הוא חי רחוק מהמציאות.",
+1
+],
+[
+"Moving abroad sounded exciting, but the reality was lonely and hard.",
+"מעבר לחו״ל נשמע מרגש, אבל המציאות הייתה בודדה וקשה.",
+2
+]
+],
+"h": [
+[
+"ה[[מציאות]] הייתה קשה יותר ממה שחשבתי.",
+"The reality was harder than I thought."
+],
+[
+"החלום שלה נהיה [[מציאות]].",
+"Her dream became reality."
+]
+]
+},
+"nation": {
+"e": [
+[
+"The nation celebrated its birthday.",
+"האומה חגגה את יום ההולדת שלה.",
+1
+],
+[
+"He spoke to the nation on TV.",
+"הוא דיבר אל האומה בטלוויזיה.",
+1
+],
+[
+"After the war, the small nation worked hard to rebuild its cities.",
+"אחרי המלחמה, האומה הקטנה עבדה קשה כדי לבנות מחדש את הערים שלה.",
+2
+]
+],
+"h": [
+[
+"כל ה[[אומה]] בכתה כשהזמר מת.",
+"The whole nation cried when the singer died."
+],
+[
+"ה[[אומה]] בחרה מנהיג חדש.",
+"The nation chose a new leader."
+]
+]
+},
+"theory": {
+"e": [
+[
+"This is only a theory.",
+"זאת רק תיאוריה.",
+1
+],
+[
+"Her theory was correct.",
+"התיאוריה שלה הייתה נכונה.",
+1
+],
+[
+"Scientists tested the theory with a simple experiment in the lab.",
+"מדענים בדקו את התיאוריה בעזרת ניסוי פשוט במעבדה.",
+2
+]
+],
+"h": [
+[
+"ה[[תיאוריה]] שלו התבררה כנכונה.",
+"His theory turned out to be right."
+],
+[
+"למדנו [[תיאוריה]] חדשה בשיעור פיזיקה.",
+"We learned a new theory in physics class."
+]
+]
+},
+"stone": {
+"e": [
+[
+"He threw a stone into the lake.",
+"הוא זרק אבן לאגם.",
+1
+],
+[
+"There is a stone in my shoe.",
+"יש אבן בנעל שלי.",
+1
+],
+[
+"The ancient people built their houses from heavy stone blocks.",
+"האנשים הקדומים בנו את הבתים שלהם מגושי אבן כבדים.",
+2
+]
+],
+"h": [
+[
+"הילד מצא [[אבן]] יפה על החוף.",
+"The boy found a pretty stone on the beach."
+],
+[
+"הבית הישן בנוי מ[[אבן]] לבנה.",
+"The old house is built of white stone."
+]
+]
+},
+"improve": {
+"e": [
+[
+"Your writing has improved a lot.",
+"הכתיבה שלך השתפרה מאוד.",
+1
+],
+[
+"Sleep can improve your memory.",
+"שינה יכולה לשפר את הזיכרון שלך.",
+1
+],
+[
+"The city wants to improve public transport by adding more trains.",
+"העירייה רוצה לשפר את התחבורה הציבורית בעזרת הוספת רכבות.",
+2
+]
+],
+"h": [
+[
+"הוא מתאמן כל יום כדי [[לשפר]] את הריצה שלו.",
+"He trains every day to improve his running."
+],
+[
+"המורה רוצה [[לשפר]] את הציונים בכיתה.",
+"The teacher wants to improve the grades in the class."
+]
+]
+},
+"hundred": {
+"e": [
+[
+"My grandmother is almost a hundred.",
+"סבתא שלי כמעט בת מאה.",
+1
+],
+[
+"I have a hundred photos from the trip.",
+"יש לי מאה תמונות מהטיול.",
+1
+],
+[
+"A hundred volunteers came to clean the beach after the storm.",
+"מאה מתנדבים באו לנקות את החוף אחרי הסערה.",
+2
+]
+],
+"h": [
+[
+"בכיתה יש [[מאה]] ספרים.",
+"There are a hundred books in the classroom."
+],
+[
+"המכונית נסעה [[מאה]] קילומטר בשעה.",
+"The car went a hundred kilometers an hour."
+]
+]
+},
+"smoke": {
+"e": [
+[
+"I can see smoke from the window.",
+"אני רואה עשן מהחלון.",
+1
+],
+[
+"My father doesn't smoke any more.",
+"אבא שלי כבר לא מעשן.",
+1
+],
+[
+"Black smoke rose from the factory and covered the whole valley.",
+"עשן שחור עלה מהמפעל וכיסה את כל העמק.",
+2
+]
+],
+"h": [
+[
+"ה[[עשן]] מהמנגל נכנס לבית.",
+"The smoke from the grill came into the house."
+],
+[
+"אסור [[לעשן]] בבית החולים.",
+"It is forbidden to smoke in the hospital."
+]
+]
+},
+"thousand": {
+"e": [
+[
+"A thousand birds flew over the lake.",
+"אלף ציפורים עפו מעל האגם.",
+1
+],
+[
+"This bike costs a thousand dollars.",
+"האופניים האלה עולים אלף דולר.",
+1
+],
+[
+"More than a thousand fans waited outside the stadium for the players.",
+"יותר מאלף אוהדים חיכו מחוץ לאצטדיון לשחקנים.",
+2
+]
+],
+"h": [
+[
+"בחתונה היו כמעט [[אלף]] אורחים.",
+"There were almost a thousand guests at the wedding."
+],
+[
+"הספר הזה ארוך – יש בו [[אלף]] עמודים.",
+"This book is long – it has a thousand pages."
+]
+]
+},
+"mainly": {
+"e": [
+[
+"I eat mainly vegetables.",
+"אני אוכלת בעיקר ירקות.",
+1
+],
+[
+"The visitors were mainly tourists.",
+"המבקרים היו בעיקר תיירים.",
+1
+],
+[
+"The city's money comes mainly from tourism and small businesses.",
+"הכסף של העיר מגיע בעיקר מתיירות ומעסקים קטנים.",
+2
+]
+],
+"h": [
+[
+"אנחנו נוסעים [[בעיקר]] באוטובוס.",
+"We travel mainly by bus."
+],
+[
+"הקהל היה [[בעיקר]] נשים.",
+"The audience was mainly women."
+]
+]
+},
+"extreme": {
+"e": [
+[
+"Her reaction was extreme.",
+"התגובה שלה הייתה קיצונית.",
+1
+],
+[
+"He likes extreme sports.",
+"הוא אוהב ספורט קיצוני.",
+1
+],
+[
+"Extreme weather, such as floods and heat waves, is becoming more common.",
+"מזג אוויר קיצוני, כמו שיטפונות וגלי חום, נעשה נפוץ יותר.",
+2
+]
+],
+"h": [
+[
+"יש לו דעות [[קיצוניות]] על פוליטיקה.",
+"He has extreme views about politics."
+],
+[
+"בקיץ יש באזור הזה חום [[קיצוני]].",
+"In the summer there is extreme heat in this area."
+]
+]
+},
+"bacteria": {
+"e": [
+[
+"Wash the fruit to remove bacteria.",
+"תשטפי את הפרי כדי להוריד חיידקים.",
+1
+],
+[
+"Bacteria grow fast in warm food.",
+"חיידקים גדלים מהר באוכל חם.",
+1
+],
+[
+"Not all bacteria are bad – some help our body digest food.",
+"לא כל החיידקים רעים – חלקם עוזרים לגוף שלנו לעכל אוכל.",
+2
+]
+],
+"h": [
+[
+"ה[[חיידקים]] האלה גורמים לכאב בטן.",
+"These bacteria cause stomach pain."
+],
+[
+"סבון הורג [[חיידקים]] על הידיים.",
+"Soap kills bacteria on the hands."
+]
+]
+},
+"preserve": {
+"e": [
+[
+"Salt helps preserve fish.",
+"מלח עוזר לשמר דגים.",
+1
+],
+[
+"They preserve fruit in jars.",
+"הם משמרים פירות בצנצנות.",
+1
+],
+[
+"The village works hard to preserve its customs and songs.",
+"הכפר עובד קשה כדי לשמר את המנהגים והשירים שלו.",
+2
+]
+],
+"h": [
+[
+"סבתא [[משמרת]] לימונים במלח.",
+"Grandma preserves lemons in salt."
+],
+[
+"המוזיאון [[משמר]] בגדים עתיקים.",
+"The museum preserves ancient clothes."
+]
+]
+},
+"characteristic": {
+"e": [
+[
+"Patience is a characteristic of good teachers.",
+"סבלנות היא מאפיין של מורים טובים.",
+1
+],
+[
+"Each city has its own characteristic.",
+"לכל עיר יש מאפיין משלה.",
+1
+],
+[
+"One characteristic of this plant is that it closes its leaves at night.",
+"מאפיין אחד של הצמח הזה הוא שהוא סוגר את העלים שלו בלילה.",
+2
+]
+],
+"h": [
+[
+"[[מאפיין]] בולט של החתול הזה הוא העיניים הכחולות.",
+"A clear characteristic of this cat is its blue eyes."
+],
+[
+"סקרנות היא [[מאפיין]] של ילדים קטנים.",
+"Curiosity is a characteristic of young children."
+]
+]
+},
+"die": {
+"e": [
+[
+"My old dog died last year.",
+"הכלב הזקן שלי מת בשנה שעברה.",
+1
+],
+[
+"Fish die quickly out of the sea.",
+"דגים מתים מהר מחוץ לים.",
+1
+],
+[
+"Many trees in the forest died because of the long dry summer.",
+"הרבה עצים ביער מתו בגלל הקיץ היבש והארוך.",
+2
+]
+],
+"h": [
+[
+"הפרחים [[מתו]] כי שכחתי להשקות אותם.",
+"The flowers died because I forgot to water them."
+],
+[
+"סבא של חבר שלי [[מת]] בשבוע שעבר.",
+"My friend's grandfather died last week."
+]
+]
+}
+}

@@ -1,0 +1,727 @@
+{
+"spider": {
+"e": [
+[
+"There is a big spider in the bathroom!",
+"יש עכביש גדול באמבטיה!",
+1
+],
+[
+"My sister is afraid of spiders.",
+"אחותי מפחדת מעכבישים.",
+1
+],
+[
+"Most spiders are harmless and help us by eating flies and mosquitoes.",
+"רוב העכבישים לא מזיקים ועוזרים לנו בכך שהם אוכלים זבובים ויתושים.",
+2
+]
+],
+"h": [
+[
+"[[עכביש]] קטן הלך על הקיר.",
+"A small spider walked on the wall."
+],
+[
+"הילד צעק כשראה [[עכביש]] במיטה.",
+"The boy screamed when he saw a spider in the bed."
+]
+]
+},
+"creature": {
+"e": [
+[
+"The movie is about a creature from space.",
+"הסרט הוא על יצור מהחלל.",
+1
+],
+[
+"A small creature was hiding under the rock.",
+"יצור קטן התחבא מתחת לסלע.",
+1
+],
+[
+"Some deep-sea creatures can make their own light in the dark water.",
+"כמה יצורים ממעמקי הים יכולים לייצר אור משלהם במים החשוכים.",
+2
+]
+],
+"h": [
+[
+"ראינו [[יצור]] מוזר ליד האגם.",
+"We saw a strange creature near the lake."
+],
+[
+"הכלב הוא [[יצור]] נאמן.",
+"The dog is a loyal creature."
+]
+]
+},
+"phenomenon": {
+"e": [
+[
+"The northern lights are a natural phenomenon.",
+"הזוהר הצפוני הוא תופעה טבעית.",
+1
+],
+[
+"This phenomenon happens every spring.",
+"התופעה הזאת קורית כל אביב.",
+1
+],
+[
+"Scientists are trying to explain the phenomenon of birds flying in perfect lines.",
+"מדענים מנסים להסביר את התופעה של ציפורים שעפות בשורות מושלמות.",
+2
+]
+],
+"h": [
+[
+"זאת [[תופעה]] מוכרת אצל ילדים קטנים.",
+"It is a familiar phenomenon in young children."
+],
+[
+"ה[[תופעה]] הזאת מופיעה רק בקיץ.",
+"This phenomenon appears only in summer."
+]
+]
+},
+"architect": {
+"e": [
+[
+"My sister is an architect.",
+"אחותי ארכיטקטית.",
+1
+],
+[
+"The architect drew a plan of the house.",
+"הארכיטקט שרטט תוכנית של הבית.",
+1
+],
+[
+"The architect wanted the building to use as much natural light as possible.",
+"הארכיטקט רצה שהבניין ינצל כמה שיותר אור טבעי.",
+2
+]
+],
+"h": [
+[
+"ה[[ארכיטקט]] בחר חלונות גדולים לסלון.",
+"The architect chose big windows for the living room."
+],
+[
+"היא [[ארכיטקטית]] שבונה בתים מעץ.",
+"She is an architect who builds houses from wood."
+]
+]
+},
+"orbit": {
+"e": [
+[
+"Many satellites orbit high above us.",
+"הרבה לוויינים חגים גבוה מעלינו.",
+1
+],
+[
+"The planets orbit the sun.",
+"כוכבי הלכת חגים סביב השמש.",
+1
+],
+[
+"The new telescope will orbit far above the ground.",
+"הטלסקופ החדש יחוג הרחק מעל הקרקע.",
+2
+]
+],
+"h": [
+[
+"תחנת החלל [[חגה]] סביב כדור הארץ כל תשעים דקות.",
+"The space station orbits every ninety minutes."
+],
+[
+"סלעים קטנים [[מסתובבים]] סביב כוכב הלכת בטבעת.",
+"Small rocks orbit the planet in a ring."
+]
+]
+},
+"pioneer": {
+"e": [
+[
+"He was a pioneer of flight.",
+"הוא היה חלוץ התעופה.",
+1
+],
+[
+"The pioneers built the first houses here.",
+"החלוצים בנו כאן את הבתים הראשונים.",
+1
+],
+[
+"The company was a pioneer in selling books online.",
+"החברה הייתה חלוצה במכירת ספרים באינטרנט.",
+2
+]
+],
+"h": [
+[
+"ה[[חלוצים]] הגיעו לארץ לפני מאה שנה.",
+"The pioneers came to the country a hundred years ago."
+],
+[
+"הוא היה [[חלוץ]] בתחום של מכוניות חשמליות.",
+"He was a pioneer in the field of electric cars."
+]
+]
+},
+"prehistoric": {
+"e": [
+[
+"We saw prehistoric paintings in a cave.",
+"ראינו ציורים פרה־היסטוריים במערה.",
+1
+],
+[
+"Dinosaurs are prehistoric animals.",
+"דינוזאורים הם בעלי חיים פרה־היסטוריים.",
+1
+],
+[
+"The museum shows how prehistoric people made fire and cooked their food.",
+"המוזיאון מראה איך אנשים פרה־היסטוריים הדליקו אש ובישלו את האוכל שלהם.",
+2
+]
+],
+"h": [
+[
+"הארכיאולוגים חפרו וגילו כפר [[קדמון]] ליד הנהר.",
+"The archaeologists dug up a prehistoric village near the river."
+],
+[
+"לפני אלפי שנים חיו כאן ציידים [[קדמונים]].",
+"Thousands of years ago, prehistoric hunters lived here."
+]
+]
+},
+"relatively#1": {
+"e": [
+[
+"The flat is relatively cheap.",
+"הדירה זולה באופן יחסי.",
+1
+],
+[
+"It was relatively quiet today.",
+"היה שקט באופן יחסי היום.",
+1
+],
+[
+"For such a big city, the streets are relatively clean and safe.",
+"לעיר כל כך גדולה, הרחובות נקיים ובטוחים באופן יחסי.",
+2
+]
+],
+"h": [
+[
+"הנסיעה הייתה קצרה [[באופן יחסי]].",
+"The drive was relatively short."
+],
+[
+"החורף השנה היה חם [[באופן יחסי]].",
+"This winter was relatively warm."
+]
+]
+},
+"present#3": {
+"e": [
+[
+"Was your father present at the meeting?",
+"אבא שלך היה נוכח בפגישה?",
+1
+],
+[
+"Only ten people were present.",
+"רק עשרה אנשים היו נוכחים.",
+1
+],
+[
+"A doctor must be present at every game in case a player is hurt.",
+"רופא חייב להיות נוכח בכל משחק למקרה שמישהו ייפצע.",
+2
+]
+],
+"h": [
+[
+"כל המשפחה הייתה [[נוכחת]] בחתונה.",
+"The whole family was present at the wedding."
+],
+[
+"המורה לא הייתה [[נוכחת]] בשיעור.",
+"The teacher was not present in the lesson."
+]
+]
+},
+"appear#0": {
+"e": [
+[
+"A cat appeared at the door.",
+"חתול הופיע בדלת.",
+1
+],
+[
+"Her name appears on the list.",
+"השם שלה מופיע ברשימה.",
+1
+],
+[
+"The singer will appear on a TV show next week to talk about her new album.",
+"הזמרת תופיע בתוכנית טלוויזיה בשבוע הבא כדי לדבר על האלבום החדש שלה.",
+2
+]
+],
+"h": [
+[
+"הכוכבים [[הופיעו]] אחרי השקיעה.",
+"The stars appeared after sunset."
+],
+[
+"פתאום [[הופיע]] כלב מאחורי הבית.",
+"Suddenly a dog appeared behind the house."
+]
+]
+},
+"complete#1": {
+"e": [
+[
+"I need one more day to complete the work.",
+"אני צריכה עוד יום אחד כדי להשלים את העבודה.",
+1
+],
+[
+"She completed the race in one hour.",
+"היא השלימה את המרוץ בשעה אחת.",
+1
+],
+[
+"Students must complete all the tasks before they can get their diploma.",
+"תלמידים חייבים להשלים את כל המשימות לפני שהם יכולים לקבל את התעודה.",
+2
+]
+],
+"h": [
+[
+"הוא [[השלים]] את התואר שלו השנה.",
+"He completed his degree this year."
+],
+[
+"צריך [[להשלים]] את כל השאלות עד מחר.",
+"We need to complete all the questions by tomorrow."
+]
+]
+},
+"custom#0": {
+"e": [
+[
+"In Japan, it is a custom to take off your shoes.",
+"ביפן נהוג להוריד את הנעליים.",
+1
+],
+[
+"This custom is very old.",
+"המנהג הזה עתיק מאוד.",
+1
+],
+[
+"Every family has its own customs for celebrating the holidays.",
+"לכל משפחה יש מנהגים משלה לחגיגת החגים.",
+2
+]
+],
+"h": [
+[
+"יש לנו [[מנהג]] לאכול תפוח בדבש בראש השנה.",
+"We have a custom of eating apple in honey on New Year."
+],
+[
+"ה[[מנהג]] הזה עבר במשפחה מדור לדור.",
+"This custom passed down in the family from generation to generation."
+]
+]
+},
+"church": {
+"e": [
+[
+"The church is on the hill.",
+"הכנסייה נמצאת על הגבעה.",
+1
+],
+[
+"They go to church every Sunday.",
+"הם הולכים לכנסייה כל יום ראשון.",
+1
+],
+[
+"The old church in the village has beautiful windows made of colored glass.",
+"לכנסייה הישנה בכפר יש חלונות יפים מזכוכית צבעונית.",
+2
+]
+],
+"h": [
+[
+"ה[[כנסייה]] בעיר העתיקה פתוחה למבקרים.",
+"The church in the old city is open to visitors."
+],
+[
+"פעמוני ה[[כנסייה]] צלצלו בבוקר.",
+"The church bells rang in the morning."
+]
+]
+},
+"usually": {
+"e": [
+[
+"We usually eat dinner at eight.",
+"בדרך כלל אנחנו אוכלים ארוחת ערב בשמונה.",
+1
+],
+[
+"The bus is usually on time.",
+"האוטובוס בדרך כלל מגיע בזמן.",
+1
+],
+[
+"People usually feel more tired in winter, when the days are short.",
+"אנשים בדרך כלל מרגישים עייפים יותר בחורף, כשהימים קצרים.",
+2
+]
+],
+"h": [
+[
+"[[בדרך כלל]] אני הולכת לעבודה ברגל.",
+"I usually walk to work."
+],
+[
+"בשבת הם [[בדרך כלל]] נוסעים לים.",
+"On Saturday they usually go to the beach."
+]
+]
+},
+"relationship": {
+"e": [
+[
+"My relationship with my brother is very close.",
+"מערכת היחסים שלי עם אחי מאוד קרובה.",
+1
+],
+[
+"Their relationship ended last year.",
+"מערכת היחסים שלהם הסתיימה בשנה שעברה.",
+1
+],
+[
+"A strong relationship between teachers and parents helps children succeed.",
+"מערכת יחסים חזקה בין מורים להורים עוזרת לילדים להצליח.",
+2
+]
+],
+"h": [
+[
+"יש לה [[מערכת יחסים]] חמה עם הבוס שלה.",
+"She has a warm relationship with her boss."
+],
+[
+"ה[[מערכת יחסים]] שלהם נמשכה עשר שנים.",
+"Their relationship lasted ten years."
+]
+]
+},
+"design#1": {
+"e": [
+[
+"He designed his own house.",
+"הוא תכנן את הבית שלו בעצמו.",
+1
+],
+[
+"She wants to design shoes.",
+"היא רוצה לעצב נעליים.",
+1
+],
+[
+"Engineers designed the bridge to survive strong earthquakes.",
+"מהנדסים תכננו את הגשר כך שישרוד רעידות אדמה חזקות.",
+2
+]
+],
+"h": [
+[
+"היא [[עיצבה]] את השמלה של הכלה.",
+"She designed the bride's dress."
+],
+[
+"המהנדס [[תכנן]] את הבניין החדש.",
+"The engineer designed the new building."
+]
+]
+},
+"mark": {
+"e": [
+[
+"I marked the date on the calendar.",
+"סימנתי את התאריך בלוח השנה.",
+1
+],
+[
+"Mark your bag with your name.",
+"תסמני את התיק שלך בשם שלך.",
+1
+],
+[
+"The teacher marked every mistake in red so that we could fix them.",
+"המורה סימנה כל טעות באדום כדי שנוכל לתקן אותן.",
+2
+]
+],
+"h": [
+[
+"[[סימנתי]] את המקום במפה.",
+"I marked the place on the map."
+],
+[
+"המורה [[סימנה]] את הטעויות בעיפרון.",
+"The teacher marked the mistakes in pencil."
+]
+]
+},
+"described": {
+"e": [
+[
+"The hotel was described as quiet.",
+"המלון תואר כשקט.",
+1
+],
+[
+"The trip was described in the newspaper.",
+"הטיול תואר בעיתון.",
+1
+],
+[
+"In the article, the market was described as the heart of the town.",
+"בכתבה, השוק תואר כלב של העיר.",
+2
+]
+],
+"h": [
+[
+"הכפר [[מתואר]] בספר כמקום קסום.",
+"The village is described in the book as a magical place."
+],
+[
+"הגנב [[מתואר]] כנער עם כובע אדום.",
+"The thief is described as a teenager with a red hat."
+]
+]
+},
+"clean": {
+"e": [
+[
+"Please clean the kitchen.",
+"בבקשה תנקי את המטבח.",
+1
+],
+[
+"The water in the lake is clean.",
+"המים באגם נקיים.",
+1
+],
+[
+"After the storm, volunteers helped clean the streets of the small town.",
+"אחרי הסערה, מתנדבים עזרו לנקות את הרחובות של העיירה הקטנה.",
+2
+]
+],
+"h": [
+[
+"הבית [[נקי]] לכבוד החג.",
+"The house is clean for the holiday."
+],
+[
+"צריך [[לנקות]] את החלונות.",
+"We need to clean the windows."
+]
+]
+},
+"heavy": {
+"e": [
+[
+"My bag is heavy.",
+"התיק שלי כבד.",
+1
+],
+[
+"There was heavy rain last night.",
+"היה גשם כבד אתמול בלילה.",
+1
+],
+[
+"Heavy traffic made us an hour late for the wedding.",
+"תנועה כבדה גרמה לנו לאחר בשעה לחתונה.",
+2
+]
+],
+"h": [
+[
+"המזוודה הייתה [[כבדה]] אחרי הקניות.",
+"The suitcase was heavy after the shopping trip."
+],
+[
+"השולחן [[כבד]], צריך שני אנשים להרים אותו.",
+"The table is heavy; two people are needed to lift it."
+]
+]
+},
+"beach": {
+"e": [
+[
+"We had a picnic on the beach.",
+"עשינו פיקניק על חוף הים.",
+1
+],
+[
+"The beach was full of people.",
+"החוף היה מלא אנשים.",
+1
+],
+[
+"Volunteers clean the beach every month to protect the sea turtles.",
+"מתנדבים מנקים את החוף כל חודש כדי להגן על צבי הים.",
+2
+]
+],
+"h": [
+[
+"ב[[חוף הים]] יש הרבה צדפים.",
+"There are many shells on the beach."
+],
+[
+"הלכנו לאורך [[חוף הים]] בשקיעה.",
+"We walked along the beach at sunset."
+]
+]
+},
+"necessary": {
+"e": [
+[
+"Is it necessary to bring a passport?",
+"צריך להביא דרכון?",
+1
+],
+[
+"Sleep is necessary for children.",
+"שינה הכרחית לילדים.",
+1
+],
+[
+"It is necessary to book a table at the restaurant on weekends.",
+"הכרחי להזמין שולחן במסעדה בסופי שבוע.",
+2
+]
+],
+"h": [
+[
+"זה לא [[הכרחי]] לבוא מוקדם.",
+"It is not necessary to come early."
+],
+[
+"ויטמינים [[הכרחיים]] לבריאות.",
+"Vitamins are necessary for health."
+]
+]
+},
+"crime": {
+"e": [
+[
+"There is little crime in our town.",
+"יש מעט פשיעה בעיר שלנו.",
+1
+],
+[
+"The police solved the crime.",
+"המשטרה פענחה את הפשע.",
+1
+],
+[
+"The number of crimes in the city dropped after more street lights were added.",
+"מספר הפשעים בעיר ירד אחרי שהוסיפו עוד פנסי רחוב.",
+2
+]
+],
+"h": [
+[
+"ה[[פשע]] קרה באמצע הלילה.",
+"The crime happened in the middle of the night."
+],
+[
+"הוא נשלח לכלא בגלל [[פשע]] חמור.",
+"He was sent to prison for a serious crime."
+]
+]
+},
+"eventually": {
+"e": [
+[
+"We eventually got home at midnight.",
+"לבסוף הגענו הביתה בחצות.",
+1
+],
+[
+"She eventually said yes.",
+"לבסוף היא אמרה כן.",
+1
+],
+[
+"After many failed attempts, the team eventually won the cup.",
+"אחרי ניסיונות רבים שנכשלו, הקבוצה זכתה לבסוף בגביע.",
+2
+]
+],
+"h": [
+[
+"[[לבסוף]] הגשם נפסק.",
+"Eventually the rain stopped."
+],
+[
+"הם [[לבסוף]] הסכימו למכור את הבית.",
+"They eventually agreed to sell the house."
+]
+]
+},
+"responsible": {
+"e": [
+[
+"Who is responsible for this mess?",
+"מי אחראי לבלגן הזה?",
+1
+],
+[
+"She is a very responsible girl.",
+"היא ילדה מאוד אחראית.",
+1
+],
+[
+"The driver was responsible for the accident because he was on his phone.",
+"הנהג היה אחראי לתאונה כי הוא היה בטלפון.",
+2
+]
+],
+"h": [
+[
+"מי [[אחראי]] על המפתחות?",
+"Who is responsible for the keys?"
+],
+[
+"היא [[אחראית]] על הצוות החדש.",
+"She is responsible for the new team."
+]
+]
+}
+}
