@@ -10,7 +10,7 @@ with sync_playwright() as p:
     d=r.request.post_data or ''
     if 'strict native-English editor' in d:j={"ok":True}
     elif ('Write ONE English sentence' in d or 'Write English sentence' in d):
-      L.append('EASY' if 'Level: EASY' in d else 'HARD' if 'Level: HARD' in d else 'MED');j={"en":"I keep my case of pens on the desk." ,"he":"אני שומרת את קלמר העטים שלי על השולחן.","w_he":"קלמר"}
+      L.append('EASY' if 'Level: EASY' in d else 'HARD' if 'Level: HARD' in d else 'MED');j={"en":"I keep my case of pens on the desk." ,"he":"אני שומרת את קלמר העטים שלי על השולחן."}
     else:j={}
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
