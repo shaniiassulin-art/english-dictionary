@@ -2293,7 +2293,7 @@ function amMerge(a,b){a=a||{};b=b||{};const o={a:{},w:{},n:(b.t||0)>(a.t||0)?b.n
   for(const f of ['ls','hc','rd','ex','wpa','uw']){o[f]={};for(const s of [a[f]||{},b[f]||{}])for(const k in s){const v=s[k],w=o[f][k],tv=Array.isArray(v)?v[1]:v&&v.t||v,tw=Array.isArray(w)?w[1]:w&&w.t||w;if(w===undefined||(tv||0)>(tw||0))o[f][k]=v}}
   if(o.ar)for(const k in o.ex)if((o.ex[k].t||0)<=o.ar)delete o.ex[k];
   /* the open learning round / question session, so another device goes on from the same place (newest wins) */
-  {const x=a.rp,y=b.rp,nx=(x&&x.p||[]).length,ny=(y&&y.p||[]).length;const v=!x?y:!y?x:ny>nx||(ny===nx&&(y.t||0)>(x.t||0))?y:x;if(v)o.rp=v}
+  {const x=a.rp,y=b.rp;const v=!x?y:!y?x:(y.t||0)>(x.t||0)?y:x;if(v)o.rp=v}
   o.ss={};for(const f of ['ws','aq','fp']){const x=(a.ss||{})[f],y=(b.ss||{})[f];const v=!x?y:!y?x:(y[1]||0)>(x[1]||0)?y:x;if(v)o.ss[f]=v}
   return o}
 /* stored words keep their review number in the path they were made in (w.pv: none/1 = full path of 6 reviews, 2 = without the translation reviews);
@@ -3701,44 +3701,49 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();
    One growing story with every word she started learning (round 1 done, st ≥ 1); every other word easy. Each time words were added to learning
    a new paragraph is written (Gemini) with the words not in it yet – kept in AMS.rp = {p:[{en,he,ws:[keys],t}],t} (synced). Words are tappable
    (meaning / learn), the learning words are highlighted, each paragraph has 🔊 and "תרגום לעברית", and each word can go back to learning. */
-const rpWords=()=>Object.entries(AMS.w||{}).filter(([k,w])=>w&&w.e&&(w.st||0)>=1&&!/\s/.test(String(w.e).trim())).map(([k,w])=>({k,e:w.e,h:w.h}));
+/* Dec 20 (her request – one short passage, not a growing story): the passage holds the 8 words she worked on most recently that aren't learned yet;
+   a new passage replaces the old one only when she asks for it (or when there is none / an old multi-paragraph story) */
+const RPN=8,wLastT=w=>Math.max(+(w.t||0),...((w.log||[]).map(r=>+r[0]||0)),+(w.add||0));
+const rpWords=()=>Object.entries(AMS.w||{}).filter(([k,w])=>w&&w.e&&(w.st||0)>=1&&(w.st||0)<WMAST&&!/\s/.test(String(w.e).trim())).sort((a,b)=>wLastT(b[1])-wLastT(a[1])).slice(0,RPN).map(([k,w])=>({k,e:w.e,h:w.h}));
 const rpIn=()=>new Set(((AMS.rp&&AMS.rp.p)||[]).flatMap(p=>p.ws||[]));
 const rpMissing=()=>{const S0=rpIn();return rpWords().filter(x=>!S0.has(x.k))};
 let RPP=0,RPERR='';
-async function rpUpdate(fg){if(RPP||!GKEY())return;const miss=rpMissing();if(!miss.length)return;RPP=1;RPERR='';if(fg&&S.screen==='amrp')amRedrawKeep();
-  try{for(let i=0;i<miss.length;i+=12){const ch=miss.slice(i,i+12),P=(AMS.rp&&AMS.rp.p)||[],prev=P.length?P[P.length-1].en:'';
-      const pr=`Write ONE paragraph (70–130 words) of a simple, pleasant everyday story for a Hebrew-speaking learner of English.${prev?` It continues this story (same characters, a new event): «${prev}»`:''}
+const rpNeed=()=>{const P=(AMS.rp&&AMS.rp.p)||[];return P.length!==1};
+async function rpUpdate(fg,force){if(RPP||!GKEY())return;if(!force&&!rpNeed())return;const all=rpWords();if(!all.length)return;RPP=1;RPERR='';if(fg&&S.screen==='amrp')amRedrawKeep();
+  try{{const ch=all;
+      const pr=`Write ONE short reading passage (60–100 words, one paragraph) – a simple, pleasant everyday story – for a Hebrew-speaking learner of English.
 It must use EVERY one of these words, each in exactly the given meaning (a form like -s / -ed / -ing is fine): ${ch.map(x=>`"${x.e}" = ${x.h}`).join('; ')}.
 Every OTHER word must be very easy (CEFR A1–A2), short sentences, natural English. Use the words in natural collocations a native speaker would really say.
 Then translate the paragraph into natural, correct Israeli Hebrew.
 JSON: {"en":"the paragraph","he":"its Hebrew translation"}
 ${AIHE}`;
       const r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.7,max:1500,bg:!fg}),new Promise(z=>setTimeout(()=>z(null),45000))]);
-      const en=r&&r.j&&String(r.j.en||'').trim(),he=r&&r.j&&String(r.j.he||'').trim();if(!en){RPERR='לא הצלחתי לכתוב את הקטע עכשיו – נסי שוב בעוד רגע';break}
-      const ws=ch.filter(x=>wHas(en,{e:x.e})).map(x=>x.k);if(!ws.length){RPERR='לא הצלחתי לכתוב את הקטע עכשיו – נסי שוב בעוד רגע';break}
-      AMS.rp=AMS.rp||{p:[]};AMS.rp.p=(AMS.rp.p||[]).concat({en,he,ws,t:amNow()});AMS.rp.t=amNow();amSave();if(S.screen==='amrp')amRedrawKeep()}}
+      const en=r&&r.j&&String(r.j.en||'').trim(),he=r&&r.j&&String(r.j.he||'').trim();
+      const ws=en?ch.filter(x=>wHas(en,{e:x.e})).map(x=>x.k):[];if(!en||!ws.length)RPERR='לא הצלחתי לכתוב את הקטע עכשיו – נסי שוב בעוד רגע';
+      else{AMS.rp={p:[{en,he,ws,t:amNow()}],t:amNow()};RPTR[0]=false;amSave();if(S.screen==='amrp')amRedrawKeep()}}}
   catch(e){RPERR='לא הצלחתי לכתוב את הקטע עכשיו – נסי שוב בעוד רגע'}
   RPP=0;if(S.screen==='amrp')amRedrawKeep()}
 const RPTR={};
 function rpHtml(p){const ks=new Set();(p.ws||[]).forEach(k=>{const w=AMS.w[k];if(w)wForms(String(w.e).toLowerCase()).forEach(f=>ks.add(f))});
   return tapEn(p.en).replace(/<span class="tw( db)?" data-tw="([^"]+)">/g,(m,db,x)=>ks.has(x.toLowerCase())?`<span class="tw rpw${db||''}" data-tw="${x}">`:m)}
-function amReadPass(){if(!AMD)return amLoading();const P=(AMS.rp&&AMS.rp.p)||[],miss=rpMissing(),all=rpWords(),inS=rpIn();
-  if(miss.length&&!RPP&&!RPERR&&GKEY())setTimeout(()=>rpUpdate(1),0);
+function amReadPass(){if(!AMD)return amLoading();const P0=(AMS.rp&&AMS.rp.p)||[],P=P0.length===1?P0:[],miss=rpMissing(),all=rpWords(),inS=rpIn();
+  if(rpNeed()&&all.length&&!RPP&&!RPERR&&GKEY())setTimeout(()=>rpUpdate(1),0);
   const wl=all.filter(x=>inS.has(x.k));
   app.innerHTML=`<div class="screen am-scr">
     ${amNav('am','המסע')}
     <div class="am-title"><div><h2>📖 קטע הקריאה שלך</h2><p>${wl.length} מילים מהלמידה בתוך הקטע</p></div></div>
-    <p class="xhelp">קטע אחד שהולך וגדל: כל המילים שהתחלת ללמוד נמצאות בו (מודגשות), ושאר המילים קלות. כל פעם שנכנסות מילים חדשות ללמידה נוספת לקטע פסקה חדשה איתן. לחיצה על מילה – הפירוש שלה (ואפשר להוסיף אותה ללמידה). 🔊 משמיע את הפסקה, ו"תרגום לעברית" מראה את התרגום שלה.</p>
+    <p class="xhelp">קטע קצר אחד עם ${RPN} המילים שעבדת עליהן לאחרונה (מודגשות); שאר המילים קלות. "✨ קטע חדש" כותב קטע אחר במקומו, עם המילים של עכשיו. לחיצה על מילה – הפירוש שלה (ואפשר להוסיף אותה ללמידה). 🔊 משמיע את הפסקה, ו"תרגום לעברית" מראה את התרגום שלה.</p>
     ${!P.length&&!RPP&&!all.length?'<div class="am-box"><p class="center" style="margin:0">עוד אין מילים שהתחלת ללמוד. אחרי הסבב הראשון של המילים החדשות – הקטע ייכתב כאן.</p></div>':''}
-    ${P.map((p,i)=>`<div class="am-card"><p class="hint" style="margin:0">פסקה ${i+1}</p><div class="ctx am-trs am-rp" dir="ltr">${SAYB(p.en,'sm inl')}${rpHtml(p)}</div>
+    ${P.map((p,i)=>`<div class="am-card"><div class="ctx am-trs am-rp" dir="ltr">${SAYB(p.en,'sm inl')}${rpHtml(p)}</div>
       <div class="center"><button class="trbtn" data-rptr="${i}">${RPTR[i]?'הסתרת התרגום':'תרגום לעברית'}</button><span class="trans" ${RPTR[i]?'':'hidden'}>${esc(p.he||'')}</span></div></div>`).join('')}
-    ${RPP?`<p class="hint center">⏳ כותבת פסקה עם ${miss.length} מילים חדשות…</p>`:RPERR?`<p class="hint center">${esc(RPERR)}</p><button class="btn secondary" id="rpRetry">🔄 לנסות שוב</button>`:miss.length&&!GKEY()?'<p class="hint center">כדי להוסיף מילים לקטע צריך את הבדיקה החכמה (Gemini).</p>':''}
-    ${wl.length?`<div class="am-box"><h4>המילים בקטע</h4>${wl.map(x=>{const w=AMS.w[x.k],c=String(x.k).startsWith('c:')&&W[String(x.k).slice(2)];return `<div class="am-wl"><b dir="ltr">${esc(x.e)}</b> · <span>${esc(x.h||'')}</span>${c?`<button class="am-sb" data-rpback="${esc(c.id)}">↩ להחזיר ללמידה</button>`:''}</div>`}).join('')}</div>`:''}
+    ${RPP?`<p class="hint center">⏳ כותבת קטע קריאה…</p>`:P.length&&GKEY()?`<button class="btn secondary" id="rpNew">✨ קטע חדש${miss.length?` – עם ${miss.length} מילים חדשות`:''}</button>${RPERR?`<p class="hint center">${esc(RPERR)}</p>`:''}`:RPERR?`<p class="hint center">${esc(RPERR)}</p><button class="btn secondary" id="rpRetry">🔄 לנסות שוב</button>`:miss.length&&!GKEY()?'<p class="hint center">כדי להוסיף מילים לקטע צריך את הבדיקה החכמה (Gemini).</p>':''}
+    ${wl.length?`<div class="am-box"><h4>המילים בקטע</h4>${wl.map(x=>{const w=AMS.w[x.k],c=(String(x.k).startsWith('c:')&&W[String(x.k).slice(2)])||(w&&wCard(w));/* Dec 20 (her question – why only some words had the button): words saved by an older version have no card key – their card is found by wCard; a word still in its learning rounds says so instead of a button */
+      const lrn=w&&lrOf(w)<5;return `<div class="am-wl"><b dir="ltr">${esc(x.e)}</b> · <span>${esc(x.h||'')}</span>${lrn?'<span class="hint" style="margin:0"> · 📖 בלמידה עכשיו</span>':c?`<button class="am-sb" data-rpback="${esc(c.id)}">↩ להחזיר ללמידה</button>`:''}</div>`}).join('')}</div>`:''}
   </div>`;
   amBindNav();
   app.querySelectorAll('[data-rptr]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rptr;RPTR[i]=!RPTR[i];const sp=b.nextElementSibling;b.textContent=RPTR[i]?'הסתרת התרגום':'תרגום לעברית';if(sp)sp.hidden=!RPTR[i]});
   app.querySelectorAll('[data-rpback]').forEach(b=>b.onclick=()=>{const c=W[b.dataset.rpback];if(!c)return;amKnowMean(c,false);amToast('✓ המילה חזרה ללמידה – היא תילמד שוב בקבוצת המילים החדשות הבאה');amRedrawKeep()});
-  const rr=$('rpRetry');if(rr)rr.onclick=()=>{RPERR='';rpUpdate(1)}}
+  const rr=$('rpRetry');if(rr)rr.onclick=()=>{RPERR='';rpUpdate(1,1)};const rn=$('rpNew');if(rn)rn.onclick=()=>{RPERR='';rpUpdate(1,1)}}
 /* the intro page of a block: why now, what happens, then start */
 function amBlock(){if(!AMD)return amLoading();const x=jrBlock(S.jb);if(!x)return go({screen:'am'});const [i,t,sub,why,fx]=JBx(x);
   let body='';

@@ -16,9 +16,9 @@ with sync_playwright() as p:
   r=pg.evaluate("""()=>{const w={e:'order',h:'מסדר דתי'};return [pSense(w,'הם עמדו בסדר הנכון'),pSense(w,'הוא הצטרף למסדר דתי'),pSense({e:'last',h:'אחרון'},'הפגישה נמשכה שעתיים'),pSense({e:'last',h:'אחרון'},'זה העמוד האחרון')]}""")
   print('pSense',r);assert r==[False,True,False,True]
   # reading passage
-  pg.evaluate("""()=>{AMS.w={};const c=DW.find(c=>c.e==='conduct'),s=DW.find(c=>c.e==='survey');[c,s].forEach(x=>{const k='c:'+x.id;AMS.w[k]={k,e:x.e,h:x.h[0],st:1,lr:2,pv:2,due:0,log:[],t:1}});delete AMS.rp;amSave();go({screen:'amrp'})}""")
+  pg.evaluate("""()=>{AMS.w={};const c=DW.find(c=>c.e==='conduct'),s=DW.find(c=>c.e==='survey');[c,s].forEach(x=>{const k='c:'+x.id;AMS.w[k]={k,e:x.e,h:x.h[0],st:1,lr:5,pv:2,due:0,log:[],t:1}});delete AMS.rp;amSave();go({screen:'amrp'})}""")
   pg.wait_for_timeout(2500);t=pg.inner_text('.screen');print(t[:500])
-  assert 'פסקה 1' in t and pg.locator('.tw.rpw').count()>=2
+  assert pg.locator('.tw.rpw').count()>=2
   pg.locator('[data-rptr]').first.click();pg.wait_for_timeout(300);assert 'לדנה' in pg.inner_text('.screen')
   pg.locator('[data-rpback]').first.click();pg.wait_for_timeout(500)
   assert pg.evaluate("Object.values(AMS.w).filter(w=>w.st>=1).length")==1
