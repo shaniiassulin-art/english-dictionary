@@ -2560,7 +2560,9 @@ function wFreqMap(){if(WFQ||!AMD)return WFQ;const tc=new Map();let all='';
   Object.values(AMD.q||{}).forEach(q=>{if(!['sc','rs','rc'].includes(q.t))return;add(q.q);(q.o||[]).forEach(add)});
   Object.values(AMD.x||{}).forEach(x=>add((x.l||[]).join(' ')));
   WFQ={tc,all:' '+all.toLowerCase().replace(/[^a-z']+/g,' ').replace(/\s+/g,' ')+' ',m:new Map()};return WFQ}
-function wForms(w){const f=new Set([w,w+'s',w+'es',w+'ed',w+'d',w+'ing',w+'ly',w+'er',w+'est']);if(/e$/.test(w))f.add(w.slice(0,-1)+'ing');
+/* Dec 20 (her screenshot: rat = עכברוש got the sentence "participants rated…" and the option "accordinged"): a short word with one vowel and a final
+   consonant doubles it (rat → ratted, not rated – that is rate), and -d only after e */
+function wForms(w){const cvc=/^[^aeiou]*[aeiou][bdgklmnprtv]$/.test(w)&&w.length<=4;const f=new Set([w,w+'s',w+'es',w+'ly']);if(!cvc)[w+'ed',w+'ing',w+'er',w+'est'].forEach(x=>f.add(x));if(/e$/.test(w)){f.add(w+'d');f.add(w.slice(0,-1)+'ing');f.add(w+'r');f.add(w+'st')}
   if(/[^aeiou]y$/.test(w)){const b=w.slice(0,-1);['ies','ied','ier','iest','ily'].forEach(x=>f.add(b+x))}
   if(/[^aeiou][aeiou][bdgkmnprt]$/.test(w)){const d=w+w.slice(-1);f.add(d+'ed');f.add(d+'ing');f.add(d+'er')}return f}
 function wFreq(e){const F=wFreqMap();if(!F)return 0;e=String(e||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();if(!e)return 0;
@@ -2646,7 +2648,7 @@ function lev(a,b){a=a.toLowerCase();b=b.toLowerCase();const d=[...Array(b.length
 /* Dec 16 (her request – "in the reviews every option must fit the sentence grammatically"): the options are shown in the form the word has in the sentence
    (published → included, performing → conducting…), like the exam; the value of each option stays its dictionary word */
 let IRRINV=null;
-function wTok(s,e){if(!s||!e)return '';const st=e.toLowerCase().slice(0,Math.max(3,e.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const m=new RegExp('\\b'+st+'[a-z]*','i').exec(s);if(m)return m[0];
+function wTok(s,e){if(!s||!e)return '';const st=e.toLowerCase().slice(0,Math.max(3,e.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');{const r=new RegExp('\\b'+st+'[a-z]*','gi');let m;while((m=r.exec(s)))if(wFormMatch(m[0],e))return m[0]}
   const lo=e.toLowerCase();const m2=String(s).match(/[A-Za-z]+/g)||[];return m2.find(x=>IRR[x.toLowerCase()]===lo)||''}
 function wFormKind(tok,e){tok=String(tok||'').toLowerCase();e=String(e||'').toLowerCase();if(!tok||tok===e||/\s/.test(e))return '';
   if(IRR[tok]===e){const L=Object.keys(IRR).filter(f=>IRR[f]===e);return L.length>1&&tok===L[L.length-1]?'en':'ed'}
@@ -2660,10 +2662,20 @@ function wInfl(o,kind){if(!kind)return o;const ws=String(o).split(' ');let v=ws[
   else if(kind==='s')v=/(s|x|z|ch|sh)$/.test(v)?v+'es':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':v+'s';
   else if(kind==='ly')v=/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ily':/le$/.test(v)?v.slice(0,-1)+'y':v+'ly';
   ws[0]=v;return ws.join(' ')}
+/* Dec 20 (her screenshot: "accordinged"): an option put into the sentence's form must be a real English word – a form no word list knows
+   (AUDX = every word recorded, the dictionary, irregular forms) is never shown; that option is banned for this word and another is drawn */
+const wRealW=x=>{x=String(x||'').toLowerCase();return /\s/.test(x)||AUDX.has(x)||WORDSET.has(x)||!!IRR[x]||(()=>{const d=dictFind(x);return !!d&&d.e.toLowerCase()===x})()};
+function wFormFix(w,en){if(!en)return;const k=wK(w);for(let n=0;n<12;n++){const LB=wOptLab(w,en,1),O=wOpts(w),bad=O.filter(o=>o!==w.e&&LB(o).toLowerCase()!==o.toLowerCase()&&!wRealW(LB(o))).map(o=>o.toLowerCase());if(!bad.length)return;
+  WS.optBan=WS.optBan||{};WS.optBan[k]=[...new Set((WS.optBan[k]||[]).concat(bad))];delete WS.opts[k]}}
 /* the label of every option for this sentence: the answer as it is written in the sentence, the others in the same form */
-function wOptLab(w,en){const tok=wTok(en,w.e),me=w.e.toLowerCase();let kind=wFormKind(tok,w.e);if(kind==='ed'&&tok){const pre=(String(en).slice(0,String(en).indexOf(tok)).match(/([A-Za-z']+)\W*$/)||[])[1];if(/^(have|has|had|having|been|be|is|are|was|were|being|am|get|gets|got|'ve|'s)$/i.test(pre||''))kind='en'}return o=>String(o).toLowerCase()===me&&kind?tok.toLowerCase():wInfl(o,kind)}
+function wOptLab(w,en,raw){const tok=wTok(en,w.e),me=w.e.toLowerCase();let kind=wFormKind(tok,w.e);if(kind==='ed'&&tok){const pre=(String(en).slice(0,String(en).indexOf(tok)).match(/([A-Za-z']+)\W*$/)||[])[1];if(/^(have|has|had|having|been|be|is|are|was|were|being|am|get|gets|got|'ve|'s)$/i.test(pre||''))kind='en'}return o=>{if(String(o).toLowerCase()===me&&kind)return tok.toLowerCase();const v=wInfl(o,kind);return raw||v===o||wRealW(v)?v:o}}
+/* a word in a sentence counts as the word only when it is one of its forms (wForms / irregular), or – for words of 6+ letters – shares its stem
+   (decide → decided / decision); a short word's stem alone matched other words (rat → rated / rather) */
+function wFormMatch(tok,e){tok=String(tok||'').toLowerCase();e=String(e||'').toLowerCase();if(!tok||!e)return false;if(/\s/.test(e))return true;
+  if(tok===e||wForms(e).has(tok)||IRR[tok]===e)return true;return e.length>=6&&tok.startsWith(e.slice(0,e.length-2))}
 function blankOut(s,e){if(!s)return '';const st=e.toLowerCase().slice(0,Math.max(3,e.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const r=new RegExp('\\b'+st+'[a-z]*','i');return r.test(s)?s.replace(r,m=>'_'.repeat(Math.max(4,m.length))):''}
+  const r=new RegExp('\\b'+st+'[a-z]*','gi');let hit=null,m;while((m=r.exec(s))){if(wFormMatch(m[0],e)){hit=m;break}}
+  if(!hit)return '';return s.slice(0,hit.index)+'_'.repeat(Math.max(4,hit[0].length))+s.slice(hit.index+hit[0].length)}
 
 /* ---------- Gemini helpers ---------- */
 function aiNeedKey(){return GKEY()?'':'<p class="hint">כדי לקבל הסבר חכם צריך להפעיל את הבדיקה החכמה (מפתח ג׳מיני) בעמוד המשפטים.</p>'}
@@ -5212,10 +5224,11 @@ function sPoolX(){if(SPOOLX||!AMD)return SPOOLX;const out=[],seen=new Set(),set=
 /* the word only inside a name ("the Guide Horse Foundation"): capitalised in mid-sentence while the word itself is lower-case (Dec 2, her screenshot) */
 const wProper=(t,w)=>{const e=String(w.e||'');if(!/^[a-z]/.test(e))return false;const re=new RegExp('\\b'+e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','gi');let m,n=0,pr=0;
   while((m=re.exec(t))){n++;const pre=t.slice(0,m.index).trimEnd();if(/^[A-Z]/.test(m[0])&&pre&&!/[.!?:"“”(–-]$/.test(pre))pr++}return n>0&&pr===n};
-const wHas=(t,w)=>!!blankOut(t,w.e)&&new RegExp('\\b'+w.e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','i').test(t);
+const wHas=(t,w)=>!!blankOut(t,w.e)&&(/\s/.test(w.e)?new RegExp('\\b'+w.e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','i').test(t):(String(t).match(/[A-Za-z']+/g)||[]).some(x=>wFormMatch(x.replace(/'s$/,''),w.e)&&(x.toLowerCase()===w.e.toLowerCase()||wForms(w.e.toLowerCase()).has(x.toLowerCase())||IRR[x.toLowerCase()]===w.e.toLowerCase())));
 /* the sentence of a review: chosen once per review (kept in w.rv until it is graded), never one she already had */
 const RVP={},RVERR={};
-const wBadSense=(w,r)=>!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he)&&!pPosOk(w,r.en||r.t||''));
+/* Dec 20: a stored sentence where the word isn't really there (rat in "rated") is dropped too */
+const wBadSense=(w,r)=>!!(r&&r.en&&!/\s/.test(w.e)&&!wHas(r.en,w))||!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he)&&!pPosOk(w,r.en||r.t||''));
 /* Dec 20 (her request – "shorten making sentences"): a bank of sentences written ahead and checked (src/sbank/*.json → AMD.sb[card id] =
    {e:[[en,he,lv]…], h:[[he with [[gap]], en]…]}) – used before the dictionary's other examples and before Gemini, so a sentence shows at once */
 function sbOf(w){if(window.DSOFF||window.SBOFF)return null;const c=wCard(w);return (c&&AMD&&AMD.sb&&AMD.sb[c.id])||null}
@@ -5584,6 +5597,7 @@ function amWordLearn0(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wA
         <div class="${task==='hecl'?'m':'ctx'}" data-task="${task}" ${task==='hecl'?'':'dir="ltr"'} style="font-size:1.15rem;color:var(--ink);line-height:1.6;${task==='hecl'?'font-weight:600':''}">${task==='hecl'?heGapHtml(heS,w.e,!!res):res?SAYB(mcF,'sm inl')+mcFilled(mcF,mcS):SAYB(mcS,'sm inl')+tapEn(mcS).replace(/_{4,}/,'<span class="am-gap">&nbsp;?&nbsp;</span>')}</div>${task==='mc'?srcLab(rvS):task==='hecl'?srcLab(heR):''}${task==='mc'&&res?wTrHtml(mcF,x,ex,w):''}</div>`;
       /* Dec 2 (her screenshot: which vs who in an English sentence): no two options with the same Hebrew meaning in any choice task */
       if(!res&&(task==='hecl'||task==='mc'))heClashFix(w);
+      if(!res)wFormFix(w,task==='hecl'?(heR&&heR.en||''):mcF);
       const O=res&&res.opts&&res.opts.length?res.opts:wOpts(w);
       const oSent=task==='hecl'?heS:mcS,oWait=!res&&oSent&&!optOk(w,oSent);if(oWait)optCheck(w,oSent,task==='hecl',task==='hecl'&&heR?heR.en:'');
       if(oWait){h+=`<div class="am-card"><p class="hint center" style="margin:0">⏳ מכינה תשובות שרק אחת מהן מתאימה…</p></div></div>`;app.innerHTML=h;$('bk').onclick=()=>{wSave();go({screen:WS.from||'amw'})};wPrevBind();return}
