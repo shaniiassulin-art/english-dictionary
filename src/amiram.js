@@ -1088,8 +1088,7 @@ html.noscroll .dhome,html.noscroll .dpage{min-height:0!important}
 .dlv.fit{grid-template-rows:repeat(5,minmax(0,1fr))}.dlv .dtile{padding:6px 10px;gap:3px;min-height:0;overflow:hidden}.dlv .dt-n{width:24px;height:24px;font-size:.8rem}.dlv .dtile b{font-size:.86rem}.dlv .dtile small{font-size:.7rem}.dlv .dtile .dt-t small{overflow:hidden;text-overflow:ellipsis;line-height:1.2}.dlv .dtile b{line-height:1.25}.dlv .dtile .kbar{margin:0}.dlv .dtile b{flex:none;white-space:nowrap!important}.dlv.tight .dtile{padding:4px 10px}.dlv.tight .dt-t{flex-direction:row;align-items:baseline;gap:6px}.dlv.tight .kk{display:none}.dlv.tight .dt-n{width:22px;height:22px;font-size:.75rem}.dpage .cat-panel{gap:4px;flex-direction:row!important;flex-wrap:nowrap!important}.dpage .jh-hero{gap:8px!important;padding-top:12px!important;padding-bottom:12px!important}.dpage .jh-hero h2{margin:0;font-size:1.3rem}.dpage .cat-row{width:auto!important;flex:0 1 auto!important}.dpage .cat-row .btn{min-height:30px!important;padding:3px 8px!important;font-size:.72rem!important;white-space:nowrap}
 /* history: the answered page as she saw it – read only, speakers still play */
 .am-histsnap{display:flex;flex-direction:column;gap:12px}.am-histsnap .am-badsent{display:none}
-.am-histsnap button:not([data-amsay]),.am-histsnap [role=button]:not([data-amsay]),.am-histsnap a,.am-histsnap summary{pointer-events:none}
-.am-histsnap .am-opt{cursor:default}.am-histsnap [data-amsay],.am-histsnap button[data-path],.am-histsnap button[data-rpl]{pointer-events:auto;cursor:pointer}
+.am-histsnap .am-opt{cursor:pointer}
 /* even spacing inside a question card (Nov 30, her request): one gap between every line – no margins, no padding around text links (a bigger tap area without moving anything) */
 .am-card{gap:14px}
 .am-card>*{margin-top:0!important;margin-bottom:0!important}
@@ -3220,7 +3219,18 @@ function wHistPage(){const H=WS.hist||[],v=Math.max(0,Math.min(WS.view,H.length-
   const hb=$('hBad');if(hb)hb.onclick=()=>{const W=AMS.w[it.k];if(!W)return;const ens=bsEn?[bsEn]:[],hes=bsHe?['he:'+bsHe]:[];
     W.used=(W.used||[]).filter(x=>!ens.includes(x)&&!hes.includes(x)).concat(ens,hes).slice(-30);if(bsEn)W.bads=(W.bads||[]).concat(bsEn).slice(-12);
     if(W.rv&&W.rv.en===bsEn)delete W.rv;if(W.rvh&&W.rvh.he===bsHe)delete W.rvh;W.t=amNow();r.badS=1;amSave();wSave();amToast('תודה – המשפט הזה לא יחזור למילה הזו');draw()};
-  app.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{wSave();go({screen:'ampath',pfrom:'amwl'})})}
+  app.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{wSave();go({screen:'ampath',pfrom:'amwl'})});wHistBind(w,r)}
+/* Dec 20 (her request – "on the previous word every button stays active"): the buttons inside the answered page's snapshot work again –
+   translation open / close (made with the word's meaning when missing), its "לתקן" (delegated), options and the highlighted word open
+   their meaning popup (never a new answer), the example sentence button, speakers, the path / reviews links, questions about the feedback */
+function wHistBind(w,r){const sn=app.querySelector('.am-histsnap');if(!sn)return;
+  sn.querySelectorAll('[data-wtr]').forEach(b=>b.onclick=()=>{const s=b.dataset.wtr;WTRO[s]=WTRO[s]===false;const sp=b.nextElementSibling;b.textContent=WTRO[s]?'הסתרת התרגום':'תרגום לעברית';if(sp)sp.hidden=!WTRO[s];
+    if(WTRO[s]&&sp&&(!sp.textContent.trim()||/מתרגמת/.test(sp.textContent))){sp.textContent='⏳ מתרגמת…';trSentMean(s,AMS.w[b.dataset.wtrk]||w).then(x=>{if(sp.isConnected){sp.textContent=x&&x.h?x.h:'לא הצלחתי לתרגם עכשיו';trFixAdd(sp,x)}})}});
+  sn.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const sp=b.nextElementSibling;if(!sp)return;sp.hidden=!sp.hidden;b.textContent=sp.hidden?'תרגום לעברית':'הסתרת התרגום'});
+  sn.querySelectorAll('[data-wmc]').forEach(b=>b.onclick=ev=>{if(ev.target.closest('[data-amsay]'))return;ev.preventDefault();amPop(b.dataset.wmc,'','',r.en||'')});
+  sn.querySelectorAll('.am-nw').forEach(b=>b.onclick=ev=>{ev.preventDefault();amPop(w.e,'','',r.en||'')});
+  sn.querySelectorAll('[data-e2hs]').forEach(b=>b.onclick=()=>{const t=b.dataset.e2hs;if(!t)return;const d=document.createElement('div');d.className='sentence';d.innerHTML=`<button class="spk sm" data-amsay="${esc(t)}" aria-label="השמעת המשפט">${SPK}</button><div class="scol"><span dir="ltr">${highlight(t,w.e)}</span>${wTrHtml(t,null,'',w)}</div>`;b.replaceWith(d);wHistBind(w,r)});
+}
 /* a "בדיקת היום" session opened before Dec 9 may hold other due words – the ones not answered yet that didn't finish learning today are left to the morning review */
 function wRev2Prune(){if(!WS||WS.mode!=='rev'||!WS.jr||WS.res||WS.p2)return;const x=jrBlock(WS.jr);if(!x||x.k!=='rev2')return;WS.p2=1;const head=WS.list.slice(0,WS.i),rest=WS.list.slice(WS.i).filter(k=>(WS.re||[]).includes(k)||wLrnToday(AMS.w[k]));if(rest.length!==WS.list.length-WS.i){WS.list=head.concat(rest);wSave()}}
 function amWordLearn0(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wAutoTick,60);setTimeout(()=>{try{wPrepAll()}catch(e){}},30);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
@@ -3313,7 +3323,7 @@ function amWordLearn0(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wA
     else if(task==='en2he'){/* laid out like the dictionary quiz (her request): the word + speaker, the example sentence opens on tap
       (its translation only after answering), the other meanings; the card stays after answering */
       const so=WS.e2hS===wK(w)+'|'+WS.i;
-      const sent=!ctx?'':so?`<div class="sentence"><button class="spk sm" data-amsay="${esc(ctx)}" aria-label="השמעת המשפט">${SPK}</button><div class="scol"><span dir="ltr">${highlight(ctx,w.e)}</span>${res&&!res.pend?wTrHtml(ctx,x,ex,w):''}</div></div>`:`<button class="link" id="e2hSent" style="align-self:center">הצגת משפט לדוגמה</button>`;
+      const sent=!ctx?'':so?`<div class="sentence"><button class="spk sm" data-amsay="${esc(ctx)}" aria-label="השמעת המשפט">${SPK}</button><div class="scol"><span dir="ltr">${highlight(ctx,w.e)}</span>${res&&!res.pend?wTrHtml(ctx,x,ex,w):''}</div></div>`:`<button class="link" id="e2hSent" data-e2hs="${esc(ctx)}" style="align-self:center">הצגת משפט לדוגמה</button>`;
       const om=wOtherMeanings(w);
       h+=`<div class="am-card e2h"><div class="word"><span class="w">${esc(w.e)}</span><button class="spk" data-amsay="${esc(w.e)}" aria-label="השמעת המילה">${SPK}</button></div>${sent}${othersBox(w,!res)}</div>`;}
     else if(task==='cloze'){const s=blankOut(wCtx(w),w.e);h+=`<div class="am-card"><p class="hint center" style="margin:0">איזו מילה חסרה? (${esc(w.h)})</p><div class="ctx" dir="ltr" style="font-size:1.15rem;color:var(--ink)">${s?SAYB(s,'sm inl')+tapEn(s):'_____'}</div>${s&&res?wTrHtml(wCtx(w),x,ex,w):''}</div>`}
@@ -3603,7 +3613,7 @@ function trCheck(w,v,t,key){
 /* the answered page as she saw it, for "→ למילה הקודמת" (Nov 16, her request): saved on this device only (localStorage dictWsHistH, last 40) */
 let WHH=null,WHHS=null;const whh=()=>{if(!WHH){try{WHH=JSON.parse(localStorage.getItem('dictWsHistH')||'{}')||{}}catch(e){WHH={}}WHHS=pObj('wshist',WHH,'dictWsHistH',40)}return WHH};setTimeout(whh,0);
 function wSnap(){const sc=app.querySelector('.screen');if(!sc)return '';const c=sc.cloneNode(true);
-  c.querySelectorAll('.nav,.am-cta,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,#wGive,.am-hist-nav').forEach(e=>e.remove());
+  c.querySelectorAll('.nav,.am-cta,.am-wnav,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,#wGive,.am-hist-nav').forEach(e=>e.remove());
   c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('input,textarea,select').forEach(e=>e.setAttribute('disabled',''));return c.innerHTML}
 /* Dec 16 (her request): in the reviews she can skip a word and answer others, then come back to it ("⏭ לדלג"); skipped words wait in WS.skip
    (moved to the end of the list) and show as chips to go back to at any time; leaving the reviews and coming back starts with the skipped words, then the rest */
