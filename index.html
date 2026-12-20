@@ -5254,8 +5254,8 @@ const OPTERR={};
 function optOk(w,sent){return !GKEY()||!sent||!!OPTERR[optKey(w,sent)]||OPTV[optKey(w,sent)]===(WS.opts&&WS.opts[wK(w)]||[]).join('|')}
 async function optCheck(w,sent,isHe,enS){const k=wK(w),key=optKey(w,sent);if(OPTP[key]||optOk(w,sent))return;OPTP[key]=1;const t0=Date.now();
   let fail=0;const done=()=>{if(fail)OPTERR[key]=1;else OPTV[key]=(WS.opts[k]||[]).join('|');OPTVS.save();delete OPTP[key];wSave();if(S.screen==='amwl'&&WS.list[WS.i]===k&&!WS.res)amLateRedraw?setTimeout(()=>{if(S.screen==='amwl'&&WS.list[WS.i]===k&&!WS.res)amRedrawKeep()},50):0};
-  const tm=setTimeout(()=>{if(OPTP[key])done()},12000);
-  for(let n=0;n<3;n++){const O=wOpts(w),wrong=O.filter(o=>o!==w.e);
+  const tm=setTimeout(()=>{if(OPTP[key])done()},6000);/* Dec 20 (her report – making the options took long): at most 6 s (was 12); a wrong answer that fits is still counted right afterwards (wAltCheck) */
+  for(let n=0;n<2;n++){const O0=wOpts(w),wrong0=O0.filter(o=>o!==w.e),extra=wOpts(w,8).filter(o=>!wrong0.some(x=>x.toLowerCase()===o.toLowerCase())).slice(0,4),wrong=wrong0.concat(extra),O=[w.e,...wrong];/* Dec 20: spare options are checked in the same request, so a fitting option is replaced without asking again */
     /* Dec 9 (her request – no "my answer fits too" button; never two sensible answers): an English sentence is judged BLIND – the options in random order,
        without saying which is the answer – so the model doesn't lean towards the answer; every option that makes a correct, sensible sentence is reported */
     const en0=enS||(WS.shown&&WS.shown.k===k?WS.shown.en:'')||'',LB=wOptLab(w,en0),back={};O.forEach(o=>back[LB(o).toLowerCase()]=o.toLowerCase());
@@ -5264,11 +5264,13 @@ async function optCheck(w,sent,isHe,enS){const k=wK(w),key=optKey(w,sent);if(OPT
        the English original with the gap (would the option make a natural sentence there?) and the Hebrew sentence (could the option be the hidden Hebrew word?) */
     const pr=isHe?heBlindPr(sent,enS?blankOut(enS,w.e):'',mix)
       :`Sentence with a gap: «${sent}»\nOptions: ${JSON.stringify(mix)}.\nYou do NOT know which option the teacher intended. Put EACH option into the gap and read the whole sentence. List every option that gives a grammatical, natural and sensible English sentence that a native speaker could really say – even if it means something different (e.g. "She didn't ___ her plans": mention, change, share, cancel all work; perform does not sound natural). Synonyms, a more general / more specific word (rodent for rat), nouns of the same family (illness / infection / disease) and connectors that work (once / when / however) all count. When you are not sure an option works – list it.\nAlso list in "gram" every option that is NOT grammatically correct in the gap (wrong part of speech, wrong form, needs another preposition) – on the exam all options fit the sentence grammatically and only one fits the meaning.\nJSON: {"fit":["..."],"gram":["..."]}`;
-    let r=null;try{r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1}),new Promise(z=>setTimeout(()=>z(null),9000))])}catch(e){}
+    let r=null;try{r=await Promise.race([aiRun('','',null,{prompt:pr,temp:.1,hedge:2500}),new Promise(z=>setTimeout(()=>z(null),5500))])}catch(e){}
     if(!OPTP[key])return clearTimeout(tm);
     const arr=r&&r.j&&(Array.isArray(r.j.fit)?r.j.fit:Array.isArray(r.j.also_fit)?r.j.also_fit:null),gr=r&&r.j&&Array.isArray(r.j.gram)?r.j.gram:[],bad=arr?arr.concat(gr).map(x=>String(x).toLowerCase().trim()).map(x=>back[x]||x).filter(x=>wrong.some(o=>o.toLowerCase()===x)):null;
-    if(!bad){if(!n)fail=1;break}if(!bad.length||Date.now()-t0>11000)break;
-    WS.optBan=WS.optBan||{};WS.optBan[k]=[...new Set((WS.optBan[k]||[]).concat(bad))];delete WS.opts[k]}
+    if(!bad){if(!n)fail=1;break}
+    if(bad.length){WS.optBan=WS.optBan||{};WS.optBan[k]=[...new Set((WS.optBan[k]||[]).concat(bad))]}
+    const good=wrong.filter(o=>!bad.includes(o.toLowerCase()));if(good.length>=3){if(wrong0.some(o=>bad.includes(o.toLowerCase())))WS.opts[k]=shuffle([w.e,...good.slice(0,3)]);break}
+    delete WS.opts[k];if(Date.now()-t0>5000)break}
   clearTimeout(tm);done()}
 /* in a Hebrew sentence she sees only Hebrew, so a wrong option with the same Hebrew meaning as the answer fits too (Dec 2, her screenshot:
    "זה הבית ___ קניתי" – which and who are both אשר / ש-): such options are banned for this word and drawn again, before any Gemini check */
@@ -5279,21 +5281,21 @@ function heClash(w,e){const A=heToks(w.h),P=new Set(hePh(w.h));
 function heClashFix(w){const k=wK(w);for(let n=0;n<4;n++){const O=wOpts(w),bad=O.filter(o=>o!==w.e&&heClash(w,o)).map(o=>o.toLowerCase());if(!bad.length)return;
   WS.optBan=WS.optBan||{};WS.optBan[k]=[...new Set((WS.optBan[k]||[]).concat(bad))];delete WS.opts[k]}}
 const SUBC=new Set(['once','when','whenever','while','whilst','after','before','until','till','since','as','as soon as','as long as','if','unless','because','although','though','even though','even if','however','whatever','whoever','wherever','whereas','so that','in case','provided','providing','now that','by the time','where','whether','why','how','what','who','which','that','lest']);
-function wOpts(w){WS.opts=WS.opts||{};const k=wK(w);if(WS.opts[k])return WS.opts[k];const me=w.e.toLowerCase(),pick=[],seen=new Set([me]);
+function wOpts(w,nx){WS.opts=WS.opts||{};const k=wK(w);if(!nx&&WS.opts[k])return WS.opts[k];const me=w.e.toLowerCase(),pick=[],seen=new Set([me]);
   /* every option is the same part of speech as the answer, like in the exam (her request); other parts of speech only when there aren't enough */
   const ps=wPos(w.e,w.h),E2H=wE2H(),all=e=>(E2H[String(e).toLowerCase()]||[]),
     ok=(e,h,m)=>m===2||(m===1?wPos(e,h)===ps:wPos(e,h)===ps&&all(e).every(hh=>wPos(e,hh)===ps));/* m 0: every meaning of the word is that part of speech · 1: this meaning · 2: any */
   /* Dec 9 (her screenshot: "___ you paint this wall" – however and once both fit): when the answer opens a clause (once / when / however / although…),
      no other clause-opener is an option – any of them makes a correct sentence; such as / than / despite… are used instead */
   const sub=SUBC.has(me);
-  const ban=(WS.optBan&&WS.optBan[k])||[];const tryAdd=(e,h,m)=>{const x=String(e||'').toLowerCase();if(pick.length<3&&x&&!seen.has(x)&&!ban.includes(x)&&!(sub&&SUBC.has(x))&&!x.includes(me)&&!me.includes(x)&&!/\d| - /.test(x)&&ok(e,h,m)){seen.add(x);pick.push(e)}};
+  const ban=(WS.optBan&&WS.optBan[k])||[];const NP=nx||3,tryAdd=(e,h,m)=>{const x=String(e||'').toLowerCase();if(pick.length<NP&&x&&!seen.has(x)&&!ban.includes(x)&&!(sub&&SUBC.has(x))&&!x.includes(me)&&!me.includes(x)&&!/\d| - /.test(x)&&ok(e,h,m)){seen.add(x);pick.push(e)}};
   const c=wCard(w),lv=c?c.l:3,src=[shuffle(WS.list.map(x=>AMS.w[x]).filter(Boolean).map(x=>[x.e,x.h])),shuffle(Object.values(AMS.w).map(x=>[x.e,x.h])),shuffle(DW.filter(x=>Math.abs(x.l-lv)<=1).map(x=>[x.e,x.h[0]])),shuffle(DW.map(x=>[x.e,x.h[0]]))];
   /* Dec 2 (her request): options only from the current group (the round's / session's words) – a word from another group gives the answer away;
      other words only when the group is too small to give 3 */
   const grp=shuffle([...new Set([...(WS.all||[]),...(WS.list||[])])].map(x=>AMS.w[x]).filter(Boolean).map(x=>[x.e,x.h]));
   for(const m of [0,1,2])grp.forEach(([e,h])=>tryAdd(e,h,m));
   for(const m of [0,1,2])for(const L of src.slice(1))L.forEach(([e,h])=>tryAdd(e,h,m));
-  return WS.opts[k]=shuffle([w.e,...pick])}
+  if(nx)return pick;return WS.opts[k]=shuffle([w.e,...pick])}
 /* ================= learning new words – 4 rounds, each one for all the words before the next =================
    1 תרגום משפט (an easy English sentence with the new word – tap it for the meaning – translate, feedback, the right translation)
    2 הפירוש בעברית = the dictionary quiz itself on the round's cards (key 'JW…')   3 משפט בעברית (choose the English word)   4 משפט באנגלית (choose)
@@ -5306,16 +5308,20 @@ const TRP={},TRERR={};
 /* Dec 7 (her request – making sentences took too long): the whole round is prepared in the background from the moment it opens – each word's sentence (translation / English / Hebrew) and the check that only one option fits – one word after another, starting with the word on screen, so a word is usually ready before she gets to it */
 let WPREP=0;const WPDONE=new Set();
 const wPoll=async f=>{for(let n=0;n<70;n++){let r;try{r=f()}catch(e){return null}if(r!==null&&r!==undefined)return r;await new Promise(z=>setTimeout(z,500))}return null};
+/* Dec 20 (her report – the sentence's translation took long after answering): the Hebrew translation with the word's meaning is made while she is still answering */
+function trPre(w,s){try{if(!s||!w||!GKEY()||sbTr(s)||TRC['m|'+s.toLowerCase()])return;const c=wCard(w),x=c?EXTRA[c.xid||c.id]||{}:{};if(c&&x.tr&&s===c.s)return;const sh=sentHe(w,s);if(sh&&heHasMean(w,sh))return;trSentMean(s,w).catch(()=>{})}catch(e){}}
 async function wPrep1(w){let task;try{task=wTaskNow(w)}catch(e){return}const k=wK(w);
-  if(task==='tr'){await wPoll(()=>{const v=trSent(w);return v||(TRERR[k]?false:null)});return}
-  if(task==='mc'&&wRevNow(w)){const r=await wPoll(()=>{const v=wRevSent(w);return v||(RVERR[k]?false:null)});
+  if(task==='tr'){const r=await wPoll(()=>{const v=trSent(w);return v||(TRERR[k]?false:null)});if(r&&r.en&&!r.he)trPre(w,r.en);return}
+  if(task==='mc'&&wRevNow(w)){const r=await wPoll(()=>{const v=wRevSent(w);return v||(RVERR[k]?false:null)});if(r&&r.en)trPre(w,r.en);
     if(r&&r.en&&WS&&!(WS.list[WS.i]===k&&WS.res)){try{heClashFix(w);const s=blankOut(r.en,w.e);if(s)await optCheck(w,s,false,'')}catch(e){}}return}
   if(task==='hecl'){const r=await wPoll(()=>wHeRev(w));if(r&&r.he&&WS&&!(WS.list[WS.i]===k&&WS.res)){try{heClashFix(w);await optCheck(w,r.he,true,r.en||'')}catch(e){}}}}
 async function wPrepAll(){if(WPREP||!GKEY()||!WS||!WS.list)return;WPREP=1;const t0=WS.t0;try{
-  const bk=t0+'|'+(WS.mode||'')+'|'+(WS.phase||'')+'|'+(WS.step||'')+'|batch';if(!WPDONE.has(bk)){WPDONE.add(bk);await wBatchPrep()}
-  for(let g=0;g<200;g++){if(!WS||WS.t0!==t0||!WS.list||S.screen!=='amwl')break;const L=WS.list;let w=null,key='';
+  const bk=t0+'|'+(WS.mode||'')+'|'+(WS.phase||'')+'|'+(WS.step||'')+'|batch';let cnt=0;
+  /* Dec 20: the word on screen and the next one are prepared first (sentence, options check, translation) – the batch for the rest waited behind the background queue and held them up */
+  for(let g=0;g<200;g++){if(cnt===2&&!WPDONE.has(bk)){WPDONE.add(bk);await wBatchPrep()}if(!WS||WS.t0!==t0||!WS.list||S.screen!=='amwl')break;const L=WS.list;let w=null,key='';
     for(let j=WS.i;j<L.length;j++){const x=AMS.w[L[j]];if(!x||(j===WS.i&&WS.res))continue;let t='';try{t=wTaskNow(x)}catch(e){}const kk=t0+'|'+(WS.mode||'')+'|'+(WS.phase||'')+'|'+(WS.step||'')+'|'+L[j]+'|'+t+'|'+x.st;if(!WPDONE.has(kk)){w=x;key=kk;break}}
-    if(!w)break;WPDONE.add(key);await wPrep1(w);await new Promise(z=>setTimeout(z,250))}}finally{WPREP=0}}
+    if(!w)break;WPDONE.add(key);await wPrep1(w);cnt++;await new Promise(z=>setTimeout(z,250))}
+  if(!WPDONE.has(bk)&&WS&&WS.t0===t0){WPDONE.add(bk);await wBatchPrep()}}finally{WPREP=0}}
 function trSent(w){if(wRevNow(w))return wRevSent(w);if(w.trc&&w.trc.en)return w.trc;const k=wK(w),c=wCard(w),x=c?EXTRA[c.xid||c.id]||{}:{},used=(w.trs||[]).map(t=>t.en);
   if(TRP[k]||TRERR[k])return null;
   const fillHe=en=>{TRP[k]=1;amTrans(en).then(r=>{delete TRP[k];if(w.trc&&w.trc.en===en&&!w.trc.he){w.trc.he=r&&r.h||'';amSave()}if(S.screen==='amwl')amRedrawKeep()})};
@@ -5762,12 +5768,15 @@ ${AIHE}`;
   /* Nov 30 (her screenshot: the "fix" said a word didn't fit and kept it): a fix is accepted only after the same strict check as new sentences (meaning, the gap, sentVerify); otherwise Gemini is asked again with the rejected fixes (3 tries) */
   const getFix=async()=>{const rej=[];for(let a=0;a<3;a++){
       const r=await Promise.race([aiRun('','',null,{prompt:prompt+(rej.length?`\nThese fixes were REJECTED (still unnatural, wrong, or not this meaning) – write a clearly different, fully natural fix: ${rej.map(x=>'«'+x+'»').join(' ')}`:''),temp:a?.6:.2}),new Promise(r=>setTimeout(()=>r(null),25000))]);
-      const j=r&&r.j;if(!j)return a?{fail:1}:null;if(j.ok===true||j.ok==='true')return a?{fail:1}:j;
+      const j=r&&r.j;if(!j)return a?{fail:1}:{why:(r&&r.why)||'timeout'};if(j.ok===true||j.ok==='true')return a?{fail:1}:j;
       const fen=String(j.en||'').trim(),fhe=String(j.he||'').trim(),m=/\[\[([^\]]+)\]\]/.exec(fhe),plain=fhe.replace(/\[\[|\]\]/g,'');
       if(fen&&fhe&&m&&wHas(fen,w)&&(!isHe||(heGapOk(w,fhe.replace(m[0],'_____'))&&hePrefOk(w,m[1])&&fhe.replace(m[0],'_____').replace(/\s+/g,' ').trim()!==String(heGap).replace(/\s+/g,' ').trim()))&&senseOk(w,plain,m[1])&&await sentVerify(w,fen,plain))return j;
       rej.push(isHe?fhe:fen)}return {fail:1}};
-  getFix().then(j=>{
-    if(!j)return fail('הבדיקה לא ענתה עכשיו – נסי שוב');if(j.fail)return fail('לא הצלחתי לתקן את המשפט כמו שצריך – נסי שוב');
+  /* Dec 20 (her screenshot "הבדיקה לא ענתה עכשיו" – why?): when Gemini doesn't answer, the check tries again by itself (up to 3 times, waiting for a free model after a per-minute limit) and then says the reason */
+  const getFixR=async()=>{let j=null;for(let t=0;t<3;t++){j=await getFix();if(!j||!j.why||j.why==='quota'||j.why==='key')return j;
+      const wt=j.why==='rate'?Math.min(30e3,Math.max(4e3,(typeof gqFreeIn==='function'?gqFreeIn():0)+1e3)):3e3;const b=$('wBadS');if(b)b.textContent=`⏳ ג׳מיני עמוס – בודקת שוב לבד (ניסיון ${t+2} מתוך 3)…`;await new Promise(z=>setTimeout(z,wt))}return j};
+  getFixR().then(j=>{
+    if(!j||j.why)return fail('בדיקת המשפט לא הצליחה: '+aiWhyText(j&&j.why||'timeout'));if(j.fail)return fail('לא הצלחתי לתקן את המשפט כמו שצריך – נסי שוב');
     if(j.ok===true||j.ok==='true'){delete BADP[k];if(R0)R0.badChk='ok';else WS.badOk=k+'|'+(sh.he||sh.en);wSave();amToast('המשפט נבדק – הוא תקין ✓');if(S.screen==='amwl')amRedrawKeep();return}
     const fen=String(j.en||'').trim(),fhe=String(j.he||'').trim(),m=/\[\[([^\]]+)\]\]/.exec(fhe);
     if(!fen||!wHas(fen,w)||!fhe||!m||MOJI.test(fhe)||MOJI.test(fen))return fail('לא הצלחתי לתקן את המשפט – נסי שוב');

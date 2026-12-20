@@ -23,8 +23,8 @@ with sync_playwright() as p:
   pg.wait_for_timeout(500);seen_wait=pg.locator('text=מכינה תשובות').count()+pg.locator('text=מכינה משפט').count()
   pg.wait_for_timeout(4000)
   O=pg.locator('[data-wmc]').all_inner_texts();print(G,O,seen_wait)
-  assert G['n']==2 and len(O)==4 and G['bad'] not in [o.strip() for o in O] and 'usually' in [o.strip() for o in O]
+  assert G['n']==1 and len(O)==4 and G['bad'] not in [o.strip() for o in O] and 'usually' in [o.strip() for o in O]
   # reload: checked options stay, no new check
   pg.reload();pg.wait_for_timeout(3000);O2=pg.locator('[data-wmc]').all_inner_texts();print(O2,G['n'])
-  assert sorted(O2)==sorted(O) and G['n']==2
+  assert sorted(O2)==sorted(O) and G['n']==1
   assert not errs,errs;print('OK');b.close()
