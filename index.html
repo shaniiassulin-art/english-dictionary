@@ -2648,7 +2648,7 @@ function lev(a,b){a=a.toLowerCase();b=b.toLowerCase();const d=[...Array(b.length
 /* Dec 16 (her request – "in the reviews every option must fit the sentence grammatically"): the options are shown in the form the word has in the sentence
    (published → included, performing → conducting…), like the exam; the value of each option stays its dictionary word */
 let IRRINV=null;
-function wTok(s,e){if(!s||!e)return '';const st=e.toLowerCase().slice(0,Math.max(3,e.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');{const r=new RegExp('\\b'+st+'[a-z]*','gi');let m;while((m=r.exec(s)))if(wFormMatch(m[0],e))return m[0]}
+function wTok(s,e){if(!s||!e)return '';const st=e.toLowerCase().slice(0,Math.max(3,e.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');{const sp=wLongSpans(s,e),r=new RegExp('\\b'+st+'[a-z]*','gi');let m;while((m=r.exec(s)))if(wFormMatch(m[0],e)&&!wInLong(sp,m.index,/\s/.test(e)?e.length:m[0].length))return m[0]}
   const lo=e.toLowerCase();const m2=String(s).match(/[A-Za-z]+/g)||[];return m2.find(x=>IRR[x.toLowerCase()]===lo)||''}
 function wFormKind(tok,e){tok=String(tok||'').toLowerCase();e=String(e||'').toLowerCase();if(!tok||tok===e||/\s/.test(e))return '';
   if(IRR[tok]===e){const L=Object.keys(IRR).filter(f=>IRR[f]===e);return L.length>1&&tok===L[L.length-1]?'en':'ed'}
@@ -2673,8 +2673,15 @@ function wOptLab(w,en,raw){const tok=wTok(en,w.e),me=w.e.toLowerCase();let kind=
    (decide → decided / decision); a short word's stem alone matched other words (rat → rated / rather) */
 function wFormMatch(tok,e){tok=String(tok||'').toLowerCase();e=String(e||'').toLowerCase();if(!tok||!e)return false;if(/\s/.test(e))return true;
   if(tok===e||wForms(e).has(tok)||IRR[tok]===e)return true;return e.length>=6&&tok.startsWith(e.slice(0,e.length-2))}
+/* Dec 20 (her screenshot: "in order" = תקין, מסודר got the sentence "In order to create pure sugar…" – that is "in order to" = על מנת, another dictionary entry):
+   an occurrence of the word inside a longer dictionary phrase (in order → in order to, order → in order, fact → in fact) doesn't count */
+let LONGM=null;function wLongers(e){if(!LONGM){LONGM={};const all=new Set((typeof DW!=='undefined'?DW:[]).map(d=>String(d.e||'').toLowerCase().trim()).filter(x=>/\s/.test(x)));
+    all.forEach(L=>{const ws=L.split(/\s+/);for(let i=0;i<ws.length;i++)for(let j=i+1;j<=ws.length;j++){if(i===0&&j===ws.length)continue;const sub=ws.slice(i,j).join(' ');(LONGM[sub]=LONGM[sub]||[]).push(L)}})}
+  return LONGM[String(e||'').toLowerCase().trim()]||[]}
+function wLongSpans(s,e){const out=[];for(const L of wLongers(e)){const r=new RegExp('\\b'+L.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+'(s|es|ed|d|ing)?\\b','gi');let m;while((m=r.exec(s)))out.push([m.index,m.index+m[0].length])}return out}
+const wInLong=(sp,i,n)=>sp.some(([a,b])=>i>=a&&i+n<=b);
 function blankOut(s,e){if(!s)return '';const st=e.toLowerCase().slice(0,Math.max(3,e.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const r=new RegExp('\\b'+st+'[a-z]*','gi');let hit=null,m;while((m=r.exec(s))){if(wFormMatch(m[0],e)){hit=m;break}}
+  const sp=wLongSpans(s,e),r=new RegExp('\\b'+st+'[a-z]*','gi');let hit=null,m;while((m=r.exec(s))){if(wFormMatch(m[0],e)&&!wInLong(sp,m.index,/\s/.test(e)?e.length:m[0].length)){hit=m;break}}
   if(!hit)return '';return s.slice(0,hit.index)+'_'.repeat(Math.max(4,hit[0].length))+s.slice(hit.index+hit[0].length)}
 
 /* ---------- Gemini helpers ---------- */
@@ -5236,11 +5243,11 @@ function sPoolX(){if(SPOOLX||!AMD)return SPOOLX;const out=[],seen=new Set(),set=
 /* the word only inside a name ("the Guide Horse Foundation"): capitalised in mid-sentence while the word itself is lower-case (Dec 2, her screenshot) */
 const wProper=(t,w)=>{const e=String(w.e||'');if(!/^[a-z]/.test(e))return false;const re=new RegExp('\\b'+e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','gi');let m,n=0,pr=0;
   while((m=re.exec(t))){n++;const pre=t.slice(0,m.index).trimEnd();if(/^[A-Z]/.test(m[0])&&pre&&!/[.!?:"“”(–-]$/.test(pre))pr++}return n>0&&pr===n};
-const wHas=(t,w)=>!!blankOut(t,w.e)&&(/\s/.test(w.e)?new RegExp('\\b'+w.e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','i').test(t):(String(t).match(/[A-Za-z']+/g)||[]).some(x=>wFormMatch(x.replace(/'s$/,''),w.e)&&(x.toLowerCase()===w.e.toLowerCase()||wForms(w.e.toLowerCase()).has(x.toLowerCase())||IRR[x.toLowerCase()]===w.e.toLowerCase())));
+const wHas=(t,w)=>!!blankOut(t,w.e)&&(/\s/.test(w.e)?(()=>{const sp=wLongSpans(t,w.e),r=new RegExp('\\b'+w.e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','gi');let m;while((m=r.exec(t)))if(!wInLong(sp,m.index,m[0].length))return true;return false})():(String(t).match(/[A-Za-z']+/g)||[]).some(x=>wFormMatch(x.replace(/'s$/,''),w.e)&&(x.toLowerCase()===w.e.toLowerCase()||wForms(w.e.toLowerCase()).has(x.toLowerCase())||IRR[x.toLowerCase()]===w.e.toLowerCase())));
 /* the sentence of a review: chosen once per review (kept in w.rv until it is graded), never one she already had */
 const RVP={},RVERR={};
 /* Dec 20: a stored sentence where the word isn't really there (rat in "rated") is dropped too */
-const wBadSense=(w,r)=>!!(r&&r.en&&!/\s/.test(w.e)&&!wHas(r.en,w))||!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he)&&!pPosOk(w,r.en||r.t||''));
+const wBadSense=(w,r)=>!!(r&&r.en&&!wHas(r.en,w))||!!(r&&QSRC[r.src]&&((dictFind(w.e)||{h:[]}).h.length>1)&&!pSense(w,r.he)&&!pPosOk(w,r.en||r.t||''));
 /* Dec 20 (her request – "shorten making sentences"): a bank of sentences written ahead and checked (src/sbank/*.json → AMD.sb[card id] =
    {e:[[en,he,lv]…], h:[[he with [[gap]], en]…]}) – used before the dictionary's other examples and before Gemini, so a sentence shows at once */
 function sbOf(w){if(window.DSOFF||window.SBOFF)return null;const c=wCard(w);return (c&&AMD&&AMD.sb&&AMD.sb[c.id])||null}
