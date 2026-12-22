@@ -780,6 +780,7 @@ body:has(.am-cta) .totop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .tw.db{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .am-plan2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.am-plan2 li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:14px}.am-plan2 .pi{width:32px;height:32px;border-radius:50%;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none}.am-plan2 .pt{display:flex;flex-direction:column}.am-plan2 small{color:var(--muted)}
 .am-plan2 li.on{background:color-mix(in srgb,var(--cw) 13%,transparent)}.am-plan2 li.on .pi{background:var(--cw);color:#fff}.am-plan2 li.tap{cursor:pointer}.am-plan2 li.tap:active{background:var(--accent-soft)}.am-plan2 li.done{opacity:.6}.am-plan2 li.skip{opacity:.45}.am-plan2 li.skip b{text-decoration:line-through}.am-plan2 li.done .pi{background:var(--cs);color:#fff}
+.am-pq,.am-mo{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--r-md,14px);background:var(--fill)}.am-pq p,.am-mo p{margin:0;font-size:.9rem;line-height:1.5}.am-pqh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.am-pqh span{font-size:.8rem;color:var(--muted)}.am-mo.fut{opacity:.75;border:1px dashed var(--line);background:none}.am-mon2{display:flex;flex-direction:column;gap:10px}.am-mofut summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--muted)}.am-box>.dgrid{margin-top:4px}.dtile small b{font-size:1.15rem;color:var(--ink,inherit)}
 .am-day{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.am-day small{grid-column:1/-1;color:var(--muted)}.am-day.ok b{color:var(--ok)}.am-day.bad b{color:var(--bad)}
 .am-stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:8px}.am-stat3 b{display:block;font-size:22px}.am-stat3 small{color:var(--muted)}
 .nav-ic{margin-inline-start:auto;display:flex;align-items:center;gap:8px}.nav-ic>*{margin:0!important}
@@ -1732,6 +1733,7 @@ function schHtml(){const {c,d,endK}=schPlan(),learnK=kAdd(endK,WLEARN),gap=jrGap
   return `<section class="am-hero2"><p class="hr-k">${c.left?'המילה האחרונה תתחיל ב־':'כל המילים התחילו 🎉'}</p><h2>${c.left?fmtD(endK):'סיימת!'}</h2>
       <p class="hr-d">${c.left?`עוד ${c.left} פירושים · כ־${wk} שבועות · הכל נלמד עד הסוף (אחרי החזרה של 30 יום) בערך ב־${fmtD(learnK)}`:''}</p>
       <div><span class="am-mini big"><i style="width:${pc}%"></i></span><p class="hr-d">יודעת ${known.toLocaleString()} מתוך ${c.all.toLocaleString()} פירושים (${pc}%)</p></div></section>
+    ${progWordsHtml()}${progQHtml()}
     
     <details class="am-box"><summary style="font-weight:800;cursor:pointer">מאיפה המספר הזה</summary>
       <div class="am-stat3"><div><b>${c.all}</b><small>פירושים במילון</small></div><div><b>${c.y}</b><small>✓ יודעת</small></div><div><b>${c.left}</b><small>לפנייך</small></div></div>
@@ -1739,7 +1741,7 @@ function schHtml(){const {c,d,endK}=schPlan(),learnK=kAdd(endK,WLEARN),gap=jrGap
       ${markY?`<p>✓ מאז תחילת התוכנית סימנת במילון ${markY} מילים שאת יודעת – זה קירב את הסיום בכ־${Math.round(markY/97*7)} ימים.</p>`:''}
       ${base?`<p class="hint" style="margin:0">התוכנית המקורית (${fmtD(base.k,{day:'numeric',month:'numeric'})}): סיום ב־${fmtD(base.end)}</p>`:''}</details>
     ${c.u?`<div class="xhelp"><h4>💡 איך לסיים מהר יותר</h4><p><b>${c.u} מילים עוד לא סומנו.</b> חלק מהן את בטח כבר יודעת. מבחן מהיר במילון על "לא סומנו" – כל ✓ מוריד מילה מהרשימה ומקרב את התאריך.</p></div>`:''}
-    <details class="am-box"><summary style="font-weight:800;cursor:pointer">חודש אחרי חודש</summary><div class="am-mon">${Object.values(M).map(x=>`<div class="am-day"><span>${dayDate(x.m+'-15').toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</span><span class="am-mini"><i style="width:${Math.round(x.acc/c.left*100)}%"></i></span><b>${x.acc}</b><small>${x.n} מילים חדשות בחודש · ${Math.round(x.acc/c.left*100)}% מהדרך</small></div>`).join('')}</div></details>
+    <details class="am-box" open><summary style="font-weight:800;cursor:pointer">📆 חודש אחרי חודש – היעד ומה שעשית</summary><p class="hint" style="margin:0">בכל חודש: מה היה היעד (לפי המסע היומי) ומה עשית בפועל. חודשים שעוד לא הגיעו מופיעים כתכנון.</p><div class="am-mon2">${progMonths()}</div></details>
     ${AMS.na===0?`<div class="am-box bad"><p>בחרת ידנית ${AMS.n||8} מילים ביום, ולכן התאריך מחושב לפי זה. <button class="am-pill" id="schAuto">לחזור לאוטומטי</button></p></div>`:''}`}
 function amSchedule(){return go({screen:'amp'})}
 /* ================= hub ================= */
@@ -2550,25 +2552,57 @@ function amLessons(){if(!AMD)return amLoading();const LS0=Object.entries(AMS.ls|
   app.querySelectorAll('[data-lq]').forEach(b=>b.onclick=()=>amStart([b.dataset.lq],'לקח · השאלה','learn','amls','mist'));
   app.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=()=>{delete AMS.ls[b.dataset.ldel];amSave();draw()})}
 /* ---------- progress ---------- */
+/* Dec 22 (her request – the progress page wasn't clear): words split by where they really are; questions per part in plain words;
+   month by month = the goal of each month next to what she did (past months too), future months only as a plan */
+const wKnewSort=w=>w.st>=WMAST&&(!(w.log||[]).length||(w.log||[]).some(r=>r[1]==='known'));
+const wMastered=w=>w.st>=WMAST&&!wKnewSort(w);
+function wFirstLearn(w){let m=0;for(const r of w.log||[])if(r&&r[1]!=='known'&&r[0]&&(!m||r[0]<m))m=r[0];return m}
+function progWords(){const W=Object.values(AMS.w||{});return {mast:W.filter(wMastered).length,knew:W.filter(wKnewSort).length,rev:W.filter(wInRev).length,
+  learn:W.filter(w=>w.st>=1&&w.st<WMAST&&lrOf(w)<5).length,wait:W.filter(w=>w.st===0).length,kn:W.filter(w=>w.kn&&w.st<WMAST).length}}
+function progWordsHtml(){const P=progWords();const t=(f,i,b,n,d)=>`<button class="dtile" data-go="amwm" data-wf0="${f}"><span class="dt-t"><b>${i} ${n}</b><small><b>${b}</b><br>${d}</small></span></button>`;
+  return `<div class="am-box"><h4>📚 המילים שלך בהכנה לאמירנט</h4><p class="hint" style="margin:0">כל פירוש של מילה עובר: מיון → 4 סבבי למידה → ${WNR} חזרות → 🏆. לחצי על משבצת לראות את המילים.</p>
+    <div class="dgrid g2">${t('mast','🏆',P.mast,'סיימו את כל הדרך','עברו את 4 הסבבים ואת כל החזרות')}${t('rev','🔁',P.rev,'בחזרות עכשיו','סיימו ללמוד וחוזרות מדי פעם'+(P.kn?` (מתוכן ${P.kn} שידעת וחזרו לחיזוק)`:''))}
+    ${t('learn','📖',P.learn,'בלמידה','באמצע סבבי הלמידה')}${t('knew','✓',P.knew,'ידעת במיון','סימנת שאת יודעת – לא עברו למידה')}${t('wait','⏳',P.wait,'מחכות ללמידה','נבחרו ועוד לא התחילו')}</div></div>`}
+function progQHtml(){const T=['sc','rs','rc'],nx=['wf','gc','lc','lq','wr'];const row=t=>{const ids=Object.keys(AMD.q).filter(id=>{const q=AMD.q[id];return q.t===t&&(nx.includes(t)?/^n/.test(id):/^c/.test(id))});
+    let ans=0,ok=0,ms=0,c=0;ids.forEach(id=>{const L=amLast(id);if(!L)return;ans++;if(L[1])ok++;if(L[2]){ms+=L[2];c++}});if(!ans)return '';
+    const pc=Math.round(ok/ans*100),sec=c?Math.round(ms/c/1e3):0;
+    return `<div class="am-pq"><div class="am-pqh"><b>${AMTI[t]||''} ${AMTN[t]}</b><span>${ans} מתוך ${ids.length} שאלות</span></div><span class="am-mini"><i style="width:${Math.round(ans/ids.length*100)}%"></i></span>
+      <p>✓ ${ok} נכונות · ✗ ${ans-ok} שגויות – <b>${pc}% הצלחה</b>${sec?` · ⏱ ${sec} שנ׳ בממוצע לשאלה${AMTARGET[t]?` (במבחן: ${AMTARGET[t]})`:''}`:''}</p></div>`};
+  const h=T.concat(nx).map(row).join('');
+  return `<div class="am-box"><h4>✏️ השאלות שפתרת</h4><p class="hint" style="margin:0">לכל חלק: כמה שאלות פתרת מכל השאלות שיש, וכמה מהן ענית נכון (לפי התשובה האחרונה שלך בכל שאלה).</p>${h||'<p class="hint" style="margin:0">עוד לא פתרת שאלות.</p>'}</div>`}
+function progMonths(){const T=dayKey(),M={},m0=k=>k.slice(0,7);
+  if(AMS.js)for(let k=AMS.js,g=0;k<=T&&g<900;k=kAdd(k,1),g++){const m=m0(k),o=M[m]||(M[m]={m,gm:0,dm:0,gw:0,dw:0,days:0,hit:0,past:1});const P=AMS.jp&&AMS.jp[k];
+    o.gm+=jrGoal(k);o.dm+=jrMin(k);o.days++;if(jrMin(k)>=jrGoal(k))o.hit++;
+    const nb=P?(P.b||[]).filter(x=>x.k==='new'&&!x.x&&!x.bo&&!x.more):[];o.gw+=nb.length?nb.reduce((a,x)=>a+(x.n||0),0):wNPer(k);if(k===T)o.cur=1}
+  Object.values(AMS.w||{}).forEach(w=>{const f=wFirstLearn(w);if(!f)return;const m=m0(dayKey(f));if(M[m])M[m].dw++});
+  /* the months ahead: the plan only */
+  const {d}=schPlan();d.forEach(x=>{if(x.k<=T)return;const m=m0(x.k),o=M[m]||(M[m]={m,gm:0,gw:0,fut:1,days:0});if(o.fut){o.gw+=x.x;o.gm+=jrGoal(x.k);o.days++}});
+  const bar=(a,b)=>`<span class="am-mini"><i style="width:${Math.min(100,Math.round(a/Math.max(1,b)*100))}%"></i></span>`;
+  const name=m=>dayDate(m+'-15').toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+  const all=Object.values(M).sort((a,b)=>a.m<b.m?-1:1),fu=all.filter(o=>o.fut);
+  return all.filter(o=>!o.fut).reverse().map(o=>progMo(o,name,bar)).join('')+(fu.length?`<details class="am-mofut"><summary>התכנון לחודשים הבאים (${fu.length})</summary><div class="am-mon2">${fu.map(o=>progMo(o,name,bar)).join('')}</div></details>`:'')}
+function progMo(o,name,bar){return o.fut?`<div class="am-mo fut"><div class="am-pqh"><b>${name(o.m)}</b><span>תכנון</span></div><p>יעד: ${o.gw} מילים חדשות · ${fmtMin(o.gm)} למידה</p></div>`
+    :`<div class="am-mo"><div class="am-pqh"><b>${name(o.m)}</b><span>${o.cur?'החודש · עד היום':'הסתיים'}</span></div>
+      <p>⏱ זמן: <b>${fmtMin(o.dm)}</b> מתוך יעד של ${fmtMin(o.gm)} (${Math.round(o.dm/Math.max(1,o.gm)*100)}%)</p>${bar(o.dm,o.gm)}
+      <p>🌱 מילים חדשות: <b>${o.dw}</b> מתוך יעד של ${o.gw} (${Math.round(o.dw/Math.max(1,o.gw)*100)}%)</p>${bar(o.dw,o.gw)}
+      <p>📅 עמדת ביעד הזמן ב־<b>${o.hit}</b> מתוך ${o.days} ימים</p></div>`}
 function amProgress(){if(!AMD)return amLoading();
   const types=['sc','rs','rc','yb'].map(t=>{let n=0,ok=0,ms=0,c=0;Object.entries(AMS.a).forEach(([id,a])=>{const q=AMD.q[id];if(!q||q.t!==t)return;(a.h||[]).forEach(r=>{n++;if(r[1])ok++;if(r[2]){ms+=r[2];c++}})});return {t,n,ok,ms:c?ms/c:0}});
-  const W=Object.values(AMS.w),st=[0,1,2,3,4,5,6,7].map(i=>W.filter(w=>w.st===i).length),now=amNow();
+  const W=Object.values(AMS.w),st=Array.from({length:WMAST+1},(_,i)=>W.filter(w=>i===WMAST?w.st>=WMAST:w.st===i).length),now=amNow();
   const nm=wNextMorning(),fc=[0,1,2,3,4,5,6].map(d=>W.filter(w=>w.st>=1&&w.st<WMAST&&lrOf(w)>=5&&w.due<nm+d*DAY&&(d?w.due>=nm+(d-1)*DAY:true)).length);
   const cnt={};Object.values(AMS.a).forEach(a=>(a.r||[]).forEach(r=>cnt[r]=(cnt[r]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,4);
   const days=new Set();Object.values(AMS.a).forEach(a=>(a.h||[]).forEach(r=>days.add(dayKey(r[3]))));W.forEach(w=>(w.log||[]).forEach(r=>days.add(dayKey(r[0]))));
   let streak=0;for(let d=0;d<400;d++){if(days.has(dayKey(now-d*DAY)))streak++;else if(d)break}
-  const mx=Math.max(1,...fc),stN=['מחכות',...RVI.map(i=>'חזרה '+i),'נלמדו'];
+  const mx=Math.max(1,...fc),stN=['מחכות',...RVI.map(i=>'חזרה '+i),'🏆 + ידעת'];
   app.innerHTML=`<div class="screen am-scr">
     ${amNav('am','אמירנט')}
     <div class="am-title"><span class="gi g-p">📊</span><div><h2>התקדמות ולוח זמנים</h2><p>${streak?`🔥 ${streak} ימים ברצף`:'עוד לא תרגלת היום'} · ${days.size} ימי תרגול</p></div></div>
     ${schHtml()}
-    <div class="dgrid g2"><button class="dtile" data-go="amwm"><span class="dt-t"><b>📒 המילים שלי</b><small>${Object.values(AMS.w).filter(w=>w.st>=1&&w.st<WMAST).length} בלמידה · ${Object.values(AMS.w).filter(w=>w.st>=WMAST).length} נלמדו</small></span></button>
-    <button class="dtile" data-go="amwm" data-wf0="rev"><span class="dt-t"><b>🔁 המילים בחזרות</b><small>${Object.values(AMS.w).filter(wInRev).length} מילים · לפי חזרה</small></span></button>
-    <button class="dtile" data-go="amgap"><span class="dt-t"><b>⏳ השלמת המסע</b><small>פערים, יום אחרי יום</small></span></button>
+    <div class="dgrid g2"><button class="dtile" data-go="amgap"><span class="dt-t"><b>⏳ השלמת המסע</b><small>פערים, יום אחרי יום</small></span></button>
     <button class="dtile" id="gkOpen"><span class="dt-t"><b>🔑 מפתחות ג׳מיני</b><small>${gkStatus()}</small></span></button>
     <button class="dtile" id="dataOut"><span class="dt-t"><b>📤 הנתונים שלי לClaude</b><small>קובץ לצרף לשיחה</small></span></button></div>
-    <div class="am-box"><h4>שאלות</h4>${EXB('הפס = אחוז התשובות הנכונות. הזמן = ממוצע לשאלה מול היעד במבחן.')}${types.filter(x=>x.n).map(x=>`<div class="am-stat"><span>${AMTI[x.t]} ${AMTN[x.t]}</span><span class="am-mini"><i style="width:${x.ok/x.n*100}%"></i></span><b>${Math.round(x.ok/x.n*100)}%</b><small>${x.n} ניסיונות · ${Math.round(x.ms/1e3)} שנ׳ (יעד ${AMTARGET[x.t]})</small></div>`).join('')||'<p class="hint" style="margin:0">עוד לא פתרת שאלות.</p>'}</div>
-    <div class="am-box"><h4>מילים לפי חזרה</h4><div class="am-bars">${st.map((n,i)=>`<div><span style="height:${Math.max(4,n/Math.max(1,...st)*80)}px" class="${i===7?'ok':''}"></span><b>${n}</b><small>${stN[i]}</small></div>`).join('')}</div></div>
+    
+    <div class="am-box"><h4>מילים לפי חזרה</h4><div class="am-bars">${st.map((n,i)=>`<div><span style="height:${Math.max(4,n/Math.max(1,...st)*80)}px" class="${i===WMAST?'ok':''}"></span><b>${n}</b><small>${stN[i]}</small></div>`).join('')}</div></div>
     <div class="am-box"><h4>חזרות בשבוע הקרוב</h4>${EXB('כמה מילים יחכו לחזרה פעילה בכל יום. מעט היום = אפשר ללמוד יותר מילים חדשות.')}<div class="am-bars">${fc.map((n,d)=>`<div><span style="height:${Math.max(4,n/mx*80)}px"></span><b>${n}</b><small>${d?['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(now+d*DAY).getDay()]:'היום'}</small></div>`).join('')}</div></div>
     ${top.length?`<div class="am-box why"><h4>למה אני טועה</h4>${top.map(([k,n])=>`<p>${(WHY.find(w=>w[0]===k)||[,k])[1]} – ${n}</p>`).join('')}<p class="hint" style="margin:0">💡 ${amAdvice(top[0][0])}</p></div>`:''}
     ${AMS.ex&&Object.keys(AMS.ex).length?`<div class="am-box"><h4>סימולציות</h4>${Object.entries(AMS.ex).map(([k,r])=>`<p>${k[0]==='b'?'ניהול זמנים פרק '+k.slice(1):'סימולציה '+k}: <b>${r.ok}/22</b> · ${Math.round(r.ms/6e4)} דק׳</p>`).join('')}</div>`:''}
@@ -2794,14 +2828,14 @@ async function dataExport(){const o={v:1,t:new Date().toISOString(),ua:navigator
   const name='dictionary-data-'+dayKey()+'.json',blob=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([blob],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);amToast('📤 הקובץ ירד – צרפי אותו לשיחה עם Claude')}
-function amMyWords(){if(!AMD)return amLoading();const f=S.wf||'due',all=Object.values(AMS.w);
-  const F={due:['לחזרה',w=>wIsDue(w)],rev:['בחזרות',wInRev],learn:['בלמידה',w=>w.st>=1&&w.st<WMAST&&lrOf(w)<5],hard:['קשות',wHard],done:['נלמדו',w=>w.st>=WMAST],wait:['מחכות',w=>w.st===0]};
+function amMyWords(){if(!AMD)return amLoading();if(S.wf==='done')S.wf='mast';const f=S.wf||'due',all=Object.values(AMS.w);
+  const F={due:['לחזרה',w=>wIsDue(w)],rev:['בחזרות',wInRev],learn:['בלמידה',w=>w.st>=1&&w.st<WMAST&&lrOf(w)<5],hard:['קשות',wHard],mast:['סיימו 🏆',wMastered],knew:['ידעת במיון',wKnewSort],wait:['מחכות',w=>w.st===0]};
   const L=all.filter(F[f][1]).sort((a,b)=>f==='learn'||f==='due'?a.due-b.due:(b.t||0)-(a.t||0));
   app.innerHTML=`<div class="screen am-scr">
     ${amNav('amp','התקדמות')}
     <div class="am-title"><span class="gi g-w">📒</span><div><h2>המילים שלי</h2><p>${all.length} מילים · לחצי על מילה לראות את היומן וההמלצה שלה</p></div></div>
     <div class="am-tabs">${Object.entries(F).map(([k,[t,fn]])=>`<button data-wf="${k}" aria-pressed="${k===f}">${t} <small>${all.filter(fn).length}</small></button>`).join('')}</div>
-    ${(f==='rev'||f==='done')?(()=>{const O=all.map(w=>[w,wReplayOff(w)]).filter(x=>x[1]);return O.length?`<div class="am-box"><h4>⚠️ ${O.length} ${O.length>1?'מילים רשומות':'מילה רשומה'} בחזרה שלא מתאימה ליומן</h4><ul class="am-wl">${O.map(([w,o])=>`<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">רשומה ${o.now>=WMAST?'🏆':'חזרה '+o.now} · לפי היומן ${o.log>=WMAST?'🏆':'חזרה '+o.log}</span></button></li>`).join('')}</ul><button class="btn secondary" id="rplAll">לתקן את כולן לפי היומן</button></div>`:`<p class="hint" style="margin:0">✓ בדקתי את היומן של כל מילה – כל המילים רשומות בחזרה הנכונה.</p>`})():''}
+    ${(f==='rev'||f==='mast'||f==='knew')?(()=>{const O=all.map(w=>[w,wReplayOff(w)]).filter(x=>x[1]);return O.length?`<div class="am-box"><h4>⚠️ ${O.length} ${O.length>1?'מילים רשומות':'מילה רשומה'} בחזרה שלא מתאימה ליומן</h4><ul class="am-wl">${O.map(([w,o])=>`<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">רשומה ${o.now>=WMAST?'🏆':'חזרה '+o.now} · לפי היומן ${o.log>=WMAST?'🏆':'חזרה '+o.log}</span></button></li>`).join('')}</ul><button class="btn secondary" id="rplAll">לתקן את כולן לפי היומן</button></div>`:`<p class="hint" style="margin:0">✓ בדקתי את היומן של כל מילה – כל המילים רשומות בחזרה הנכונה.</p>`})():''}
     ${f==='rev'&&L.length?`<p class="hint" style="margin:0">${L.length} מילים בחזרות כרגע${L.filter(wIsDue).length?' · '+L.filter(wIsDue).length+' מחכות לחזרה היום':''}</p>`+RVI.map(i=>{const G=L.filter(w=>w.st===i);return G.length?`<h4 class="am-rvh">חזרה ${i} · ${esc(WREV[i]?WREV[i][1]:'')} <small>${G.length}</small></h4><ul class="am-wl">${G.map(w=>`<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">${wIsDue(w)?'לחזרה היום':'הבאה '+wWhen(w.due)}</span></button></li>`).join('')}</ul>`:''}).join(''):L.length?`<ul class="am-wl">${L.map(w=>{const a=wAcc(w);return `<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">${w.st>=WMAST?'✓ נלמדה':w.st?`חזרה ${w.st} · ${wWhen(w.due)}`:'מחכה'}${a!=null?` · ${Math.round(a*100)}%`:''}</span></button></li>`}).join('')}</ul>`:`<p class="am-empty">${{rev:'עוד אין מילים בחזרות – מילה נכנסת לחזרות אחרי 4 סבבי הלמידה.',due:'אין מילים לחזרה עכשיו 🎉',learn:'עוד אין מילים בלמידה – התחילי ב"מילים חדשות".',hard:'אין מילים קשות כרגע 💪',done:'עוד אין מילים שנלמדו עד הסוף.',wait:'אין מילים שמחכות. מילים שתוסיפי מהשאלות יופיעו כאן.'}[f]}</p>`}
     <div class="am-box"><h4>כמה מילים חדשות ביום?</h4>${EXB('קובע כמה מילים ייכנסו כל יום ל"מילים חדשות". יותר מילים = יותר חזרות בימים הבאים.')}<div class="seg"><button data-nd="0" aria-pressed="${AMS.na!==0}">אוטומטי</button>${[5,8,12,16].map(n=>`<button data-nd="${n}" aria-pressed="${AMS.na===0&&(AMS.n||8)===n}">${n}</button>`).join('')}</div><p class="hint" style="margin:0">אוטומטי = לפי לוח הזמנים: 13 ביום רגיל, 16 ביום ארוך. <a class="small-link" data-go="amsch">📅 לוח הזמנים</a></p></div>
   </div>`;
