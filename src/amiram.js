@@ -3286,6 +3286,15 @@ function wHistBind(w,r){const sn=app.querySelector('.am-histsnap');if(!sn)return
   sn.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const sp=b.nextElementSibling;if(!sp)return;sp.hidden=!sp.hidden;b.textContent=sp.hidden?'תרגום לעברית':'הסתרת התרגום'});
   sn.querySelectorAll('[data-wmc]').forEach(b=>b.onclick=ev=>{if(ev.target.closest('[data-amsay]'))return;ev.preventDefault();amPop(b.dataset.wmc,'','',r.en||'')});
   sn.querySelectorAll('.am-nw').forEach(b=>b.onclick=ev=>{ev.preventDefault();amPop(w.e,'','',r.en||'')});
+  /* Dec 21 (her report: in learning, going back to the previous word not every button worked): the association buttons work too, and the box
+     shows the word's current association (the snapshot keeps the one she saw then) */
+  const as1=sn.querySelector('.am-as1'),k=wK(w);
+  if(as1&&w.as){const cur=(as1.textContent.trim().startsWith('💡')?'💡 ':'')+'';as1.innerHTML=cur+bdiEsc(w.as)}
+  sn.querySelectorAll('[data-hid="wGen1"]').forEach(b=>{b.disabled=!!WSGEN[k];if(WSGEN[k])b.textContent='⏳ ממציאה אסוציאציה…';b.onclick=()=>{wGenAssoc(w);b.disabled=true;b.textContent='⏳ ממציאה אסוציאציה…'}});
+  sn.querySelectorAll('[data-hid="wPrevAs"]').forEach(b=>b.onclick=()=>{const L=(w.asSeen||[]).filter(a=>a!==w.as);if(L.length){w.as=L[L.length-1];w.asSeen=(w.asSeen||[]).filter(a=>a!==w.as).concat(w.as);w.t=amNow();amSave();amRedrawKeep()}});
+  if(WSGERR[k]&&as1)as1.insertAdjacentHTML('afterend',`<p class="hint" style="margin:0">${esc(WSGERR[k])}</p>`);
+  sn.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{WS.view=null;wSave();wRoundSwitch(+b.dataset.round)});
+  sn.querySelectorAll('[data-hid="trW"]').forEach(b=>b.onclick=ev=>{ev.preventDefault();amPop(w.e,'','',r.en||'');meanSay(w.e)});
   sn.querySelectorAll('[data-e2hs]').forEach(b=>b.onclick=()=>{const t=b.dataset.e2hs;if(!t)return;const d=document.createElement('div');d.className='sentence';d.innerHTML=`<button class="spk sm" data-amsay="${esc(t)}" aria-label="השמעת המשפט">${SPK}</button><div class="scol"><span dir="ltr">${highlight(t,w.e)}</span>${wTrHtml(t,null,'',w)}</div>`;b.replaceWith(d);wHistBind(w,r)});
 }
 /* a "בדיקת היום" session opened before Dec 9 may hold other due words – the ones not answered yet that didn't finish learning today are left to the morning review */
@@ -3662,7 +3671,10 @@ async function trFillHe(w,key,en){const R0=WS&&WS.res;if(R0){R0.heErr=0;R0.heP=1
   wSave();if(S.screen==='amwl')amRedrawKeep();return he}
 function trCheck(w,v,t,key){
     (async()=>{let he=t.he;if(!he)he=await trFillHe(w,key,t.en)||'';
-      let r=await aiRun('','',null,{prompt:promptTr(w,t.en,he,v),temp:.2});if(!(r&&r.j&&typeof r.j.ok==='boolean'))r=await aiRun('','',null,{prompt:promptTr(w,t.en,he,v),temp:.2});delete TRLIVE[key];const R=WS&&WS.res;if(!R||WS.list[WS.i]!==key||R.typed!==v)return;R.pend=0;
+      /* Dec 21 (her report: "it always starts at try 2 and works when its countdown ends"): when every Gemini model is still cooling down from an earlier
+         per-minute limit, the first try failed at once without asking anything. Now it waits until a model is free – shown as try 1 – and only then asks */
+      {const R0=WS&&WS.res,fi0=typeof gqFreeIn==='function'?gqFreeIn():0;if(R0&&fi0>0&&WS.list[WS.i]===key&&R0.typed===v){R0.pend=1;R0.until=Date.now()+Math.min(fi0+800,125000);R0.wait=`ג׳מיני מתפנה מבקשות קודמות – הבדיקה תתחיל לבד · ניסיון ${(R0.tries||0)+1} מתוך 5`;delete TRLIVE[key];wSave();if(S.screen==='amwl')amRedrawKeep();return}}
+      let r=await aiRun('','',null,{prompt:promptTr(w,t.en,he,v),temp:.2});if(!(r&&r.j&&typeof r.j.ok==='boolean')&&!(r&&(r.why==='rate'||r.why==='quota')))r=await aiRun('','',null,{prompt:promptTr(w,t.en,he,v),temp:.2});delete TRLIVE[key];const R=WS&&WS.res;if(!R||WS.list[WS.i]!==key||R.typed!==v)return;R.pend=0;
       if(r&&r.j&&typeof r.j.ok==='boolean'){if(typeof r.j.word_ok==='boolean')r.j.ok=r.j.word_ok;trMeanFix(r.j,w,v);R.ai=r.j;const rf=trRefFix(r.j,he);if(rf)R.he=rf;if(!R.rec)wTrDone(w,!!r.j.ok);R.wait='';R.until=0}else{
         /* Dec 16 (her screenshot: "too many requests in the last minute" and nothing happened): a busy / per-minute failure is retried by itself – 25 s after a per-minute limit, 6 s after a busy answer – up to 5 times, with a line saying so */
         const why=r&&r.why||'timeout',soft=why!=='quota'&&why!=='nokey';R.tries=(R.tries||0)+1;
@@ -3675,7 +3687,7 @@ function trCheck(w,v,t,key){
 let WHH=null,WHHS=null;const whh=()=>{if(!WHH){try{WHH=JSON.parse(localStorage.getItem('dictWsHistH')||'{}')||{}}catch(e){WHH={}}WHHS=pObj('wshist',WHH,'dictWsHistH',40)}return WHH};setTimeout(whh,0);
 function wSnap(){const sc=app.querySelector('.screen');if(!sc)return '';const c=sc.cloneNode(true);
   c.querySelectorAll('.nav,.am-cta,.am-wnav,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,#wGive,.am-hist-nav').forEach(e=>e.remove());
-  c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('input,textarea,select').forEach(e=>e.setAttribute('disabled',''));return c.innerHTML}
+  c.querySelectorAll('[id]').forEach(e=>{if(['wGen1','wPrevAs','trW'].includes(e.id))e.dataset.hid=e.id;e.removeAttribute('id')});c.querySelectorAll('input,textarea,select').forEach(e=>e.setAttribute('disabled',''));return c.innerHTML}
 /* Dec 16 (her request): in the reviews she can skip a word and answer others, then come back to it ("⏭ לדלג"); skipped words wait in WS.skip
    (moved to the end of the list) and show as chips to go back to at any time; leaving the reviews and coming back starts with the skipped words, then the rest */
 function wSkipOn(){return WS&&WS.mode==='rev'&&!WS.perWord&&!WS.one&&Array.isArray(WS.list)}
