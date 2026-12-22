@@ -2290,7 +2290,7 @@ function amMerge(a,b){a=a||{};b=b||{};const o={a:{},w:{},n:(b.t||0)>(a.t||0)?b.n
   o.js=[a.js,b.js].filter(Boolean).sort()[0];o.tm={};for(const x of [a.tm||{},b.tm||{}])for(const k in x)o.tm[k]=Math.max(o.tm[k]||0,x[k]);o.tx={};for(const x of [a.tx||{},b.tx||{}])for(const k in x)o.tx[k]=Math.max(o.tx[k]||0,x[k]);
   /* day plans: the newer plan gives the steps, but each step keeps the progress made on either device (counts, minutes, started / done) – a device with an old copy that only touched the plan (a skip, a relit step, an extra step) must not erase progress */
   o.jp={};for(const x of [a.jp||{},b.jp||{}])for(const k in x){const y=o.jp[k];o.jp[k]=y?jpMerge(y,x[k]):x[k]}
-  for(const f of ['ls','hc','rd','ex','wpa','uw']){o[f]={};for(const s of [a[f]||{},b[f]||{}])for(const k in s){const v=s[k],w=o[f][k],tv=Array.isArray(v)?v[1]:v&&v.t||v,tw=Array.isArray(w)?w[1]:w&&w.t||w;if(w===undefined||(tv||0)>(tw||0))o[f][k]=v}}
+  for(const f of ['ls','hc','rd','ex','wpa','uw','ka']){o[f]={};for(const s of [a[f]||{},b[f]||{}])for(const k in s){const v=s[k],w=o[f][k],tv=Array.isArray(v)?v[1]:v&&v.t||v,tw=Array.isArray(w)?w[1]:w&&w.t||w;if(w===undefined||(tv||0)>(tw||0))o[f][k]=v}}
   if(o.ar)for(const k in o.ex)if((o.ex[k].t||0)<=o.ar)delete o.ex[k];
   /* the open learning round / question session, so another device goes on from the same place (newest wins) */
   {const x=a.rp,y=b.rp;const v=!x?y:!y?x:(y.t||0)>(x.t||0)?y:x;if(v)o.rp=v}
@@ -3661,7 +3661,20 @@ function jrRun(x){
   else go({screen:'amjb',jb:x.id})}
 const jrOpen=x=>(x.k==='new'&&Array.isArray(x.ws))||(WS&&WS.jr===x.id&&WS.i<WS.list.length)||(AQ&&AQ.jr===x.id&&AQ.i<AQ.ids.length&&!AQ.fin);
 /* the journey: today's minutes, the plan she is on, the next step */
-function amHub(){if(!AMD)return amLoading();amWarmUp();
+/* Dec 21 (her request): every day 10 words she already marked ✓ in the dictionary join the reviews – the ones that appear most in the exam questions
+   and are hardest (frequency in the questions × the card's level); when none that appear in the questions are left, the hardest of the rest.
+   They enter at review 1 (learning done, kn:1) and go through the reviews like any word; once a day (AMS.ka[day] = [keys, t], synced). */
+const KNOWN_PER_DAY=10;
+function wKnownPick(n){const have=new Set();Object.values(AMS.w||{}).forEach(w=>{const c=wCard(w);if(c)have.add(c.id)});
+  const C=DW.filter(c=>isY(c)&&!have.has(c.id)&&!isPrivId(c.id)&&!String(c.id).startsWith('u|'));
+  const sc=c=>{const f=wFreqW({e:c.e,k:'c:'+c.id});const l=c.l||1;return [f>0?1:0,f*l*l,l]};
+  return C.map(c=>[c,sc(c)]).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]||b[1][2]-a[1][2]||String(a[0].id).localeCompare(String(b[0].id))).slice(0,n).map(x=>x[0])}
+function wKnownDaily(){try{if(!AMS||!AMS.js||!AMD||typeof DW==='undefined')return;const day=dayKey();AMS.ka=AMS.ka||{};if(AMS.ka[day])return;
+  const t=amNow(),P=AMS.jp&&AMS.jp[day],rv=P&&(P.b||[]).find(x=>x.k==='rev'&&!x.x),late=rv&&rv.done&&!rv.skip;
+  const L=wKnownPick(KNOWN_PER_DAY),keys=[];
+  for(const c of L){const k='c:'+c.id;if(AMS.w[k])continue;AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:5,pv:2,kn:1,due:late?wNextMorning()+60e3:t,log:[],used:[],add:t,t};keys.push(k)}
+  AMS.ka[day]=[keys,t];amSave()}catch(e){console.warn('known daily',e)}}
+function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
   const T=dayKey(),ck=jrCurKey(),goal=jrGoal(T),mins=jrMin(T),gap=jrGap();
   const r=34,c=2*Math.PI*r,f=Math.min(1,mins/goal);
   let P=ck?AMS.jp[ck]:jrPlan(T),nb=ck?jrCur(P):null;
@@ -5947,6 +5960,7 @@ function amWordLearn(){
     if(!WS.res&&WS.skip.length&&!['amwl','ampath'].includes(window.PREVSCR)){const rest=WS.list.slice(WS.i).filter(k=>!WS.skip.includes(k));WS.list=WS.list.slice(0,WS.i).concat(WS.skip.filter(k=>WS.list.indexOf(k)>=WS.i),rest);wSave()}}
   const r=amWordLearn0();
   /* Dec 16 (her correction – the chips showed the English word = the answer): no chips and no big button; a "המילה הבאה ←" link beside "→ למילה הקודמת", and "→ למילה הקודמת" right after a skip brings the skipped word back */
+  try{const w0=WS&&WS.list&&AMS.w[WS.list[WS.i]];if(w0&&w0.kn&&WS.mode==='rev'&&!WS.perWord&&S.screen==='amwl'&&WS.view==null&&!app.querySelector('.am-knn')){const mp=app.querySelector('.am-mpath');if(mp)mp.insertAdjacentHTML('afterend','<p class="hint center am-knn" style="margin:0">⭐ מילה שסימנת ✓ במילון – נכנסה לחזרות כי היא נפוצה בשאלות האמירנט וקשה יחסית</p>')}}catch(e){}
   try{if(wSkipOn()&&S.screen==='amwl'&&WS.i<WS.list.length&&WS.view==null){
     const sk=WS.sk=(WS.sk||[]).filter(o=>(WS.skip||[]).includes(o.k)),top=sk[sk.length-1],back=!WS.res&&top&&top.n===(WS.hist||[]).length;
     let pv=$('wPrev');if(!pv&&back){pv=document.createElement('button');pv.className='link small-link';pv.id='wPrev';pv.textContent='→ למילה הקודמת';const pg=app.querySelector('.am-prog');if(pg)pg.insertAdjacentElement('afterend',pv)}
