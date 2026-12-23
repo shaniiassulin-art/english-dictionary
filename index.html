@@ -3675,7 +3675,6 @@ const jrMin=k=>Math.floor(((AMS.tm||{})[k]||0)/6e4);
 function jrRun(x){
   if(x.k==='rev'||x.k==='rev2'){if(WS&&WS.jr===x.id&&WS.i<WS.list.length)return go({screen:'amwl'});const ah=x.k==='rev2'&&!x.go?18e5:0;if(!wDueR(x.k,ah).length){x.done=amNow();x.skip=1;amSave();go({screen:'am'});return}JRGO=x.id;x.go=1;wStart('rev',null,ah,x.k==='rev2')}
   else if(x.k==='new'){
-    if(!Array.isArray(x.ws)&&GKEY()&&x.d<x.n){if(!JNP[x.id]){amToast('⏳ בוחרת קבוצה של מילים דומות…');jnGroupAI(x).then(()=>jrRun(x))}return}
     if(x.d>=x.n&&!jnPend(x).length){jrFinish(x.id,1);go({screen:'am'});return}
     if(!jnBatch(x).length){const y=DW.filter(isY).length,nn=DW.filter(isN).length;amToast(`לא נמצאו מילים חדשות: במילון ${DW.length} פירושים – ${y} סימנת ✓, ${nn} ✗, ${DW.length-y-nn} לא סומנו`);go({screen:'am'});return}
     go({screen:'amnw',jb:x.id})}
@@ -3815,7 +3814,7 @@ function amBlock(){if(!AMD)return amLoading();const x=jrBlock(S.jb);if(!x)return
    after that the words are in the spaced path (20 min, 1, 3, 7, 14, 30 days). */
 function jnBatch(x){if(!x)return [];if(!Array.isArray(x.ws)){const n=Math.max(0,x.n-x.d);
     /* words she already sorted on an earlier day and didn't start come first (Dec 17) */const sw=wSortedWait().slice(0,n);
-    jnSet(x,sw.map(k=>AMS.w[k]).concat(n-sw.length>0?jnGroup(wQueue(Math.max(n*6,60)).filter(w=>!sw.includes(wK(w))),n-sw.length):[]));if(sw.length)x.srt=[...new Set([...(x.srt||[]),...sw])]}
+    jnSet(x,sw.map(k=>AMS.w[k]).concat(n-sw.length>0?jnFirst(wQueue(n*6+60).filter(w=>!sw.includes(wK(w))),n-sw.length):[]));if(sw.length)x.srt=[...new Set([...(x.srt||[]),...sw])]}
   /* a batch chosen before this (nothing started, nothing sorted in it) takes the waiting sorted words first */
   else if(!x.done&&!x.sorted&&!(x.srt||[]).length&&!x.ws.some(k=>(AMS.w[k]||{}).st>=1)){const n=x.ws.length,sw=wSortedWait(x.ws).slice(0,n);if(sw.length){const keep=x.ws.filter(k=>!sw.includes(k)).slice(0,Math.max(0,n-sw.length));x.ws=sw.concat(keep);x.srt=sw.slice()}}
   /* words whose learning started but didn't finish (an earlier day, another batch) continue here – never orphaned, never in the reviews */
@@ -3852,13 +3851,16 @@ function senseOk(w,he,whe){const T=String(whe||he||'');if(!T)return true;const s
 const heToks=h=>new Set(String(h||'').replace(/\(.*?\)/g,' ').split(/[^א-ת]+/).map(t=>t.replace(/^[והבלמש](?=[א-ת]{3})/,'')).filter(t=>t.length>=2));
 /* the day's words as one group: the first word in line, then the words most like it (same part of speech, shared meaning words), earlier in line first */
 const uniqE=c=>{const s=new Set();return c.filter(w=>{const e=String(w.e).toLowerCase();if(s.has(e))return false;s.add(e);return true})};
+/* Dec 23 (her question – "if ethnic is #471, why not all the words before it first?"): the day's words are simply the first in line, in order of frequency.
+   The old choice of a similar-meaning group out of the first ~70 (jnGroup / jnGroupAI below) jumped ahead of more common words; kept but not used. */
+const jnFirst=(c,n)=>uniqE(c).slice(0,n);
 function jnGroup(c,n){c=uniqE(c);if(c.length<=n)return c;const s=c[0],ps=wPos(s.e,s.h),ts=heToks(s.h);
   /* the conditions in order: place in line (frequency in the exam, words from questions, ✗, level) → similar meaning → the same part of speech last (her request) */
   const sc=(w,i)=>[...heToks(w.h)].filter(t=>ts.has(t)).length*4+(wPos(w.e,w.h)===ps?1:0)-i*.02;
   return [s,...c.slice(1).map((w,i)=>[w,sc(w,i)]).sort((a,b)=>b[1]-a[1]).slice(0,n-1).map(a=>a[0])]}
 /* with Gemini: it picks the group (similar meaning / topic, same part of speech – words easy to confuse) */
 /* how the day's new words are chosen – shown in the new-words "?" sheet and on the path page (her request) */
-const JNCOND=`<h4>איך נבחרות המילים</h4><ol><li>רק פירושים מהמילון שסימנת ✗ או שעוד לא סימנת – אף פעם לא ✓. כל פירוש נלמד בנפרד. מילה שהוספת למילון היא כמו כל מילה אחרת.</li><li>קודם מילים שביקשת "⏩ למידה בקרוב".</li><li>אחר כך לפי כמה פעמים המילה מופיעה בשאלות האמירנט (השלמת משפטים, ניסוח מחדש, הבנת הנקרא – כולל התשובות והקטעים): הנפוצות ביותר קודם.</li><li>כשהמספר שווה: מילים שאספת מהשאלות, אחר כך ✗, אחר כך לא סומנו – מהרמות הקלות קודם.</li><li>מתוך הראשונות בתור נבחרת קבוצה אחת של מילים עם משמעות קרובה (נושא אחד, מילים שקל להתבלבל ביניהן).</li><li>ותנאי אחרון: אותו חלק דיבר (שם עצם / פועל / תואר…) – כי האפשרויות בשאלות הבחירה נלקחות קודם מאותה קבוצה.</li></ol><p>בשאלות הבחירה (משפט בעברית / באנגלית) כל 4 האפשרויות הן תמיד מאותו חלק דיבר כמו התשובה – כמו באמירנט.</p>`;
+const JNCOND=`<h4>איך נבחרות המילים</h4><ol><li>רק פירושים מהמילון שסימנת ✗ או שעוד לא סימנת – אף פעם לא ✓. כל פירוש נלמד בנפרד. מילה שהוספת למילון היא כמו כל מילה אחרת.</li><li>קודם מילים שביקשת "⏩ למידה בקרוב".</li><li>אחר כך לפי כמה פעמים המילה מופיעה בשאלות האמירנט (השלמת משפטים, ניסוח מחדש, הבנת הנקרא – כולל התשובות והקטעים): הנפוצות ביותר קודם.</li><li>כשהמספר שווה: מילים שאספת מהשאלות, אחר כך ✗, אחר כך לא סומנו – מהרמות הקלות קודם.</li><li>לוקחים את המילים לפי הסדר הזה בדיוק, בלי לדלג – מילה פחות נפוצה מגיעה רק אחרי כל הנפוצות ממנה.</li></ol><p>בשאלות הבחירה (משפט בעברית / באנגלית) כל 4 האפשרויות הן תמיד מאותו חלק דיבר כמו התשובה – כמו באמירנט.</p>`;
 const JNP={};
 function jnGroupAI(x){const n=Math.max(0,x.n-x.d),c=uniqE(wQueue(Math.max(n*5,60)));if(c.length<=n){jnSet(x,c);return Promise.resolve()}
   JNP[x.id]=1;const list=c.map((w,i)=>`${i}|${w.e}|${w.h}|${wPos(w.e,w.h)}`).join('\n');
