@@ -2575,6 +2575,19 @@ function wFreq(e){const F=wFreqMap();if(!F)return 0;e=String(e||'').toLowerCase(
   if(ws.length===1){if(!STOP.has(e))for(const f of wForms(e))n+=F.tc.get(f)||0}
   else{const re=new RegExp(' '+ws.map(w=>w.replace(/'/g,"'")).join(' ')+"(?:s|es|ed|d|ing)?(?= )",'g');n=(F.all.match(re)||[]).length}
   F.m.set(e,n);return n}
+/* Dec 23: in how many different exam texts a word appears (a sentence / restatement question = one text, a passage with its questions = one text) –
+   so a word repeated 38 times in one passage (salt) isn't "common". A form that is a dictionary word itself (number for numb, patients for patient) or belongs
+   to word+e (united for unit) doesn't count, nor do names like United States. */
+let WSPD=null;
+function wSpread(e){if(!AMD)return 0;if(!WSPD){const D={};const add=(k,t)=>{D[k]=(D[k]||'')+' '+String(t||'')};
+    for(const [id,q] of Object.entries(AMD.q||{}))if(['sc','rs','rc'].includes(q.t)){const k=q.x||id;add(k,q.q);(q.o||[]).forEach(o=>add(k,o))}
+    for(const [k,x] of Object.entries(AMD.x||{}))add(k,(x.l||[]).join(' '));
+    const c=new Map(),txt=[];for(const k in D){const t=' '+D[k].replace(/United (States|Kingdom|Nations)/g,' ').toLowerCase().replace(/[^a-z']+/g,' ')+' ';txt.push(t);new Set(t.split(' ')).forEach(x=>{if(x){if(!c.has(x))c.set(x,new Set());c.get(x).add(txt.length-1)}})}WSPD={c,txt,m:new Map()}}
+  e=String(e||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();if(!e)return 0;if(WSPD.m.has(e))return WSPD.m.get(e);
+  let n=0;if(!e.includes(' ')){if(!STOP.has(e)){const S=new Set(),we=DIX[e+'e'];for(const f of wForms(e)){if(f!==e&&(DIX[f]||(we&&/(ed|es|er|est|ing)$/.test(f))))continue;(WSPD.c.get(f)||[]).forEach(i=>S.add(i))}n=S.size}}
+  else n=WSPD.txt.filter(t=>t.includes(' '+e+' ')).length;WSPD.m.set(e,n);return n}
+/* the same for one meaning of a word: its share of the word's uses */
+function wSpreadW(w){const n=wSpread(w.e);if(!n)return 0;const f=wFreq(w.e);return f?n*wFreqW(w)/f:n}
 /* frequency of ONE meaning (Dec 9, her screenshot: keep = "חלק מהמצודה" came first because "keep" is common – but in the questions it is
    לשמור / להמשיך): for a word with several meanings the word's count is shared by the exam sentences whose book translation holds each
    meaning (pSense); a meaning no translated sentence uses gets 0 when other meanings are used; no translated sentence at all → split evenly */
@@ -3675,13 +3688,15 @@ function jrRun(x){
 const jrOpen=x=>(x.k==='new'&&Array.isArray(x.ws))||(WS&&WS.jr===x.id&&WS.i<WS.list.length)||(AQ&&AQ.jr===x.id&&AQ.i<AQ.ids.length&&!AQ.fin);
 /* the journey: today's minutes, the plan she is on, the next step */
 /* Dec 21 (her request): every day 10 words she already marked ✓ in the dictionary join the reviews – the ones that appear most in the exam questions
-   and are hardest (frequency in the questions × the card's level); when none that appear in the questions are left, the hardest of the rest.
+   and, out of those, are hardest (the card's level); when none that appear in the questions are left, the hardest of the rest.
    They enter at review 1 (learning done, kn:1) and go through review 1 and review 3 only (wNextSt, Dec 23); once a day (AMS.ka[day] = [keys, t], synced). */
-const KNOWN_PER_DAY=10;
+const KNOWN_PER_DAY=10,KNOWN_TOP=150;
 function wKnownPick(n){const have=new Set();Object.values(AMS.w||{}).forEach(w=>{const c=wCard(w);if(c)have.add(c.id)});
   const C=DW.filter(c=>isY(c)&&!have.has(c.id)&&!isPrivId(c.id)&&!String(c.id).startsWith('u|'));
-  const sc=c=>{const f=wFreqW({e:c.e,k:'c:'+c.id});const l=c.l||1;return [f>0?1:0,f*l*l,l]};
-  return C.map(c=>[c,sc(c)]).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]||b[1][2]-a[1][2]||String(a[0].id).localeCompare(String(b[0].id))).slice(0,n).map(x=>x[0])}
+  /* Dec 23 (her request): first the most common in the questions (the KNOWN_TOP words that appear in the most different texts), and out of them the hardest */
+  const L=C.map(c=>[c,wSpreadW({e:c.e,k:'c:'+c.id}),c.l||1]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]||String(a[0].id).localeCompare(String(b[0].id)));
+  const seen=L.filter(x=>x[1]>0),top=(seen.length?seen:L).slice(0,KNOWN_TOP),rest=L.filter(x=>!top.includes(x));
+  return top.sort((a,b)=>b[2]-a[2]||b[1]-a[1]).concat(rest).slice(0,n).map(x=>x[0])}
 function wKnownDaily(){try{if(!AMS||!AMS.js||!AMD||typeof DW==='undefined')return;const day=dayKey();AMS.ka=AMS.ka||{};if(AMS.ka[day])return;
   const t=amNow(),P=AMS.jp&&AMS.jp[day],rv=P&&(P.b||[]).find(x=>x.k==='rev'&&!x.x),late=rv&&rv.done&&!rv.skip;
   const L=wKnownPick(KNOWN_PER_DAY),keys=[];
