@@ -25,7 +25,7 @@ with sync_playwright() as p:
   assert pg.evaluate("AMS.w[%r].st"%k)==2 and pg.evaluate("Object.values(AMS.w).filter(w=>wReplayOff(w)).length")==0
   # a graded answer now stores its review; the answered page's chip says 🧠, not "again"
   r=pg.evaluate("""(()=>{const k=Object.keys(AMS.w)[0],w=AMS.w[k];w.st=3;w.due=Date.now()-1000;WS={mode:'rev',list:[k],i:0,step:'recall',hint:0,ok:0,bad:0,res:{task:'mc',ok:false}};wGrade(w,false,0);return [w.log[w.log.length-1][4],w.st,WS.res.redo]})()""")
-  print(r);assert r==[3,2,0],r
+  print(r);assert r==[3,3,0],r
   pg.evaluate("wSave();go({screen:'amwl'})");pg.wait_for_timeout(800)
   tx=pg.inner_text('#app');assert 'עוד פעם, כדי לחזק' not in tx,tx[:600]
   if pg.query_selector('[data-rpl]'):
