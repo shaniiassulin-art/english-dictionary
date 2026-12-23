@@ -55,7 +55,7 @@ function amPathVer(w){const want=WTROFF?2:1;
   const have=w.pv===2?2:1;if(have===want){if(WTROFF&&w.pv!==2)w.pv=2;return}const st=w.st||0;
   if(want===2){const M={4:4,5:4,6:5,7:5};if(M[st]!=null){if(M[st]!==st||st===4)delete w.rv;w.st=M[st];if(w.st>=WMAST)w.due=0}w.pv=2}
   else{const M={4:5,5:7};if(M[st]!=null){w.st=M[st];delete w.rv;if(w.st>=7)w.due=0}w.pv=1}}
-function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const w=A[k];if(!w||typeof w!=='object'||typeof w.e!=='string'||!w.e){delete A[k];continue}if(!w.k)w.k=k;amPathVer(w);if(w.st>=1&&w.st<WMAST&&typeof wReplay==='function'){const R=wReplay(w);if(R.known){w.st=WMAST;w.due=0;delete w.rv;delete w.rvh;w.t=amNow()}}if(w.e2hBad&&typeof w.e2hBad!=='number')delete w.e2hBad;if(w.e2hBad===1)delete w.e2hBad;/* a stored Gemini sentence with another meaning of the word (made before senseOk) is dropped – a new one is made (no t bump) */try{if(typeof senseOk==='function'&&DIX){const bad=r=>r&&r.he&&r.src==='ai'&&(!senseOk(w,r.he)||(wOtherMeanings(w).length&&!heHasMean(w,r.he)));if(bad(w.trc))delete w.trc;if(bad(w.rv))delete w.rv}}catch(e){}
+function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const w=A[k];if(!w||typeof w!=='object'||typeof w.e!=='string'||!w.e){delete A[k];continue}if(!w.k)w.k=k;amPathVer(w);if(w.st>=1&&w.st<WMAST&&typeof wReplay==='function'){const R=wReplay(w);if(R.known){w.st=WMAST;w.due=0;delete w.rv;delete w.rvh;w.t=amNow()}}if(w.kn&&w.st>1&&w.st<WMAST&&!KNREV.includes(w.st)){w.st=w.st<3?3:WMAST;if(w.st>=WMAST)w.due=0;delete w.rv}if(w.e2hBad&&typeof w.e2hBad!=='number')delete w.e2hBad;if(w.e2hBad===1)delete w.e2hBad;/* a stored Gemini sentence with another meaning of the word (made before senseOk) is dropped – a new one is made (no t bump) */try{if(typeof senseOk==='function'&&DIX){const bad=r=>r&&r.he&&r.src==='ai'&&(!senseOk(w,r.he)||(wOtherMeanings(w).length&&!heHasMean(w,r.he)));if(bad(w.trc))delete w.trc;if(bad(w.rv))delete w.rv}}catch(e){}
   /* Hebrew sentences blanked straight from a book translation (Nov 16 version) could blank the wrong word – dropped, made again */
   if(w.rvh&&!w.rvh.g&&w.rvh.src!=='ai')delete w.rvh;if(typeof w.st!=='number')w.st=0;
   /* a card's word (c:<id>) learns that card's single meaning – older entries could hold all the meanings joined */
@@ -229,6 +229,9 @@ function amSetStat(s){let done=0,ok=0;s.ids.forEach(id=>{const l=amLast(id);if(l
 const WTROFF=true,WKEEP=WTROFF?[0,1,2,3,5]:[0,1,2,3,4,5,6];
 const WINT_ALL=[0,20*60e3,DAY,3*DAY,7*DAY,14*DAY,30*DAY];
 const WINT=WKEEP.map(i=>WINT_ALL[i]),WMAST=WKEEP.length,WNR=WMAST-1,RVI=Array.from({length:WNR},(_,i)=>i+1);
+/* a word she already knew that came back to the reviews (w.kn): only review 1 and review 3, then 🏆 (Dec 23, her request) */
+const KNREV=[1,3],wRevs=w=>w&&w.kn?KNREV:RVI,wNextSt=(w,st)=>{const n=wRevs(w).find(i=>i>st);return n||WMAST};
+const KNT='⭐ מילה שכבר ידעת – חזרה לחיזוק';
 /* ONE table for the whole path – every explanation and every word's display is built from these two */
 const WLRN=[['תרגום משפט','משפט קל באנגלית עם המילה החדשה (לחיצה עליה = הפירוש). מתרגמים לעברית, מקבלים משוב ורואים את התרגום הנכון ואת האסוציאציה.'],
   ['הפירוש בעברית','רואים את המילה באנגלית וכותבים את הפירוש בעברית; Gemini בודק את התשובה (מילה נרדפת או ניסוח אחר של אותו פירוש נחשבים נכונים).'],
@@ -274,16 +277,16 @@ function wReplay(w){const L=(w.log||[]).slice().sort((a,b)=>a[0]-b[0]);let st=0,
     if(RPLRN.has(task))continue;
     if(task==='tr'&&t<RPT6)continue;
     if(st<1&&s0==null)st=1;const from=s0!=null?s0:st;let to=from;
-    if(res>=1&&!hint)to=Math.min(MX,from+1);else if(res<=0)to=s1!=null?s1:Math.max(1,from-(t<RPT23?2:1));
+    if(res>=1&&!hint)to=w.kn?wNextSt(w,from):Math.min(MX,from+1);else if(res<=0)to=s1!=null?s1:Math.max(1,from-(t<RPT23?2:1));
     st=to;rows.push({t,task,res,hint,from,to,old:full&&WTROFF})}
   if(full&&WTROFF){const M={4:4,5:4,6:5,7:5};if(M[st]!=null)st=M[st]}
   return {st:Math.min(st,WMAST),rows,cut,known}}
 /* a word whose stage is higher than its log supports (or lower) – only when the whole log is there */
 function wReplayOff(w){if(!w||!(w.st>=1)||lrOf(w)<5)return null;const R=wReplay(w);if(R.known)return w.st<WMAST?{now:w.st,log:WMAST,R}:null;if(R.cut||!R.rows.length&&w.st<=1)return null;const e=R.st||1;return e!==Math.min(w.st,WMAST)?{now:w.st,log:e,R}:null}
 function wReplayHtml(w){const R=wReplay(w),off=wReplayOff(w),lb=n=>n>=WMAST?'🏆':'חזרה '+n;
-  if(!R.rows.length)return '<p class="hint" style="margin:0">המילה עוד לא עברה אף חזרה – רק את סבבי הלמידה'+(w.st>=1&&lrOf(w)>=5?', והיא מחכה לחזרה 1.':'.')+'</p>';
+  if(!R.rows.length)return '<p class="hint" style="margin:0">המילה עוד לא עברה אף חזרה'+(w.kn?' – כבר ידעת אותה, ולכן יש לה רק חזרה 1 וחזרה 3.':' – רק את סבבי הלמידה')+(w.kn?'':w.st>=1&&lrOf(w)>=5?', והיא מחכה לחזרה 1.':'.')+'</p>';
   return `<ol class="am-rpl">${R.rows.map(r=>`<li class="${r.res>=1?'ok':r.res>0?'mid':'bad'}"><span>${r.res>=1?'✓':r.res>0?'≈':'✗'}</span><div><b>${lb(r.from)}${r.old?' (מהמסלול הישן)':''}</b> · ${WTASKN[r.task]||r.task}${r.hint?' · עם רמז':''}<small>${wDate(r.t)} · ${r.to>r.from?'עברה ל'+(r.to>=WMAST?'־🏆':lb(r.to)):r.to<r.from?'ירדה ל'+lb(r.to):'נשארה ב'+lb(r.to)}</small></div></li>`).join('')}</ol>`
-   +(R.cut?'<p class="hint" style="margin:0">היומן שומר רק את 40 התרגולים האחרונים, אז ייתכן שחסרות כאן חזרות ישנות.</p>':'')
+   +(R.cut&&!w.kn?'<p class="hint" style="margin:0">היומן שומר רק את 40 התרגולים האחרונים, אז ייתכן שחסרות כאן חזרות ישנות.</p>':'')
    +(off?`<p class="am-rplw">⚠️ לפי היומן המילה צריכה להיות ב${lb(off.log)}, אבל היא רשומה ב${lb(off.now)}. <button class="link small-link" data-rplfix="${esc(wK(w))}">לתקן ל${lb(off.log)}</button></p>`:'')}
 function wReplayFix(k){const w=AMS.w[k];if(!w)return;const o=wReplayOff(w);if(!o)return;w.st=o.log;if(w.st<WMAST&&!(w.due>0))w.due=amNow();w.t=amNow();delete w.rv;amSave()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-rpl]');if(a){e.preventDefault();const w=AMS.w[a.dataset.rpl];if(w)amSheet('📜 החזרות של '+esc(w.e)+' · '+esc(w.h||''),wReplayHtml(w));return}const b=e.target.closest&&e.target.closest('[data-rplfix]');if(!b)return;e.preventDefault();wReplayFix(b.dataset.rplfix);const d=$('amSheet');if(d)d.remove();amToast('✓ המילה תוקנה לפי היומן');draw()},true);
@@ -640,7 +643,7 @@ textarea.am-in{resize:vertical;min-height:70px}
 .am-rp .tw.rpw{font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 2px}.am-rp{line-height:1.75}
 .am-popcx{margin:0 0 2px;padding:6px 10px;border-radius:10px;background:var(--fill)}
 .am-opt small.am-otr{display:block;font-family:var(--he);font-size:.85rem;font-weight:400;color:var(--muted);direction:rtl;margin-top:2px}
-.am-osay{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--accent);font-style:normal;cursor:pointer}.am-osay svg{width:16px;height:16px}.am-fill{color:var(--ok);text-decoration:underline;text-underline-offset:3px}.am-qnav{display:flex;flex-direction:column;gap:6px}.am-qnums{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;direction:ltr}.am-qnums button{min-width:30px;height:30px;padding:0 6px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:.78rem;color:var(--muted)}.am-qnums button.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}.am-qnums button.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}.am-qnums button.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}.am-ohint{margin:0;font-size:.8rem;text-align:center}.am-srcl{margin:6px 0 0;font-size:.78rem;color:var(--muted);text-align:center}.am-popss{display:block;margin:4px 0 2px;font-size:.85rem}.am-pophs{margin:2px 0;padding-inline-start:20px}.am-pophs li{margin:1px 0}.am-popsent{font-family:var(--en);text-align:left;font-size:.92rem;line-height:1.5;margin:4px 0 6px;color:var(--ink)}.am-popsent .spk{vertical-align:middle;margin-right:6px}.am-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;direction:ltr;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font-family:var(--en);font-size:1.06rem;line-height:1.45;cursor:pointer;color:var(--ink)}
+.am-trk .g:only-child .am-path>span{flex:1 1 0!important}.am-osay{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--accent);font-style:normal;cursor:pointer}.am-osay svg{width:16px;height:16px}.am-fill{color:var(--ok);text-decoration:underline;text-underline-offset:3px}.am-qnav{display:flex;flex-direction:column;gap:6px}.am-qnums{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;direction:ltr}.am-qnums button{min-width:30px;height:30px;padding:0 6px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:.78rem;color:var(--muted)}.am-qnums button.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}.am-qnums button.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}.am-qnums button.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}.am-ohint{margin:0;font-size:.8rem;text-align:center}.am-srcl{margin:6px 0 0;font-size:.78rem;color:var(--muted);text-align:center}.am-popss{display:block;margin:4px 0 2px;font-size:.85rem}.am-pophs{margin:2px 0;padding-inline-start:20px}.am-pophs li{margin:1px 0}.am-popsent{font-family:var(--en);text-align:left;font-size:.92rem;line-height:1.5;margin:4px 0 6px;color:var(--ink)}.am-popsent .spk{vertical-align:middle;margin-right:6px}.am-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;direction:ltr;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font-family:var(--en);font-size:1.06rem;line-height:1.45;cursor:pointer;color:var(--ink)}
 .am-opt .k{flex:none;font-weight:700;color:var(--muted)}
 .am-opt.sel{border-color:var(--accent);background:var(--accent-soft)}
 .am-opt.right{border-color:var(--ok);background:var(--ok-soft);border-width:3px}
@@ -1240,7 +1243,7 @@ function amPopDraw(){let el=$('amPop');if(!AMPOP){if(el)el.remove();return}
     $('popX').onclick=()=>{AMPOP=null;amPopDraw()};return}
   const k=wKey(AMPOP.e),inW=AMS.w[k],d=dictFind(AMPOP.e),dq=d&&d.cards.some(c=>!isY(c)&&(AMS.w['c:'+c.id]||AMS.w[wKey(c.e)]));
   el.innerHTML=`<div class="e"><button class="spk" data-amsay="${esc(d?d.e:AMPOP.e)}" aria-label="השמעה">${SPK}</button>${esc(AMPOP.e)}${d&&d.e.toLowerCase()!==AMPOP.e.toLowerCase()?` <small style="font-size:.8rem;color:var(--muted)">(${esc(d.e)})</small>`:''}</div>
-        <div>${AMPOP.mode==='lock'?'<span class="hint">את הפירוש תראי אחרי שתעני על השאלה</span>':AMPOP.mode==='hint'?amHintHtml():popSecret(AMPOP.e)?'🔒 זו המילה שאת נבחנת עליה – הפירוש יופיע אחרי הבדיקה.':AMPOP.h?(AMPOP.h.h?amPopCx()+(AMPOP.h.hs&&AMPOP.h.hs.length>1?`<ol class="am-pophs">${AMPOP.h.hs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:esc(AMPOP.h.h))+` <small style="color:var(--muted)">· ${esc(AMPOP.h.src)}</small>`+(AMPOP.h.nocx?`<p class="hint" style="margin:6px 0 0">ההקשר במשפט לא נבדק – ${esc(aiWhyText(AMPOP.h.why||'timeout'))} <button class="link small-link" data-popre="1">🔄 לנסות שוב לפי ההקשר</button></p>`:''):'לא הצלחתי להביא תרגום עכשיו – שירותי התרגום לא ענו. <button class="link small-link" data-popre="1">🔄 לנסות שוב</button>'):'⏳ מחפשת פירוש…'}${d&&d.cards.every(isY)?' · <b style="color:var(--ok)">✓ סימנת שאת יודעת</b>':''}</div>
+        <div>${AMPOP.mode==='lock'?'<span class="hint">את הפירוש תראי אחרי שתעני על השאלה</span>':AMPOP.mode==='hint'?amHintHtml():popSecret(AMPOP.e)?'🔒 זו המילה שאת נבחנת עליה – הפירוש יופיע אחרי הבדיקה.':AMPOP.h?(AMPOP.h.h?amPopCx()+(AMPOP.h.hs&&AMPOP.h.hs.length>1?`<ol class="am-pophs">${AMPOP.h.hs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:esc(AMPOP.h.h))+` <small style="color:var(--muted)">· ${esc(AMPOP.h.src)}</small>`+(AMPOP.h.nocx?`<p class="hint" style="margin:6px 0 0">ההקשר במשפט לא נבדק – ${esc(aiWhyText(AMPOP.h.why||'timeout'))} <button class="link small-link" data-popre="1">🔄 לנסות שוב לפי ההקשר</button></p>`:''):'לא הצלחתי להביא תרגום עכשיו – שירותי התרגום לא ענו. <button class="link small-link" data-popre="1">🔄 לנסות שוב</button>'):'⏳ מחפשת פירוש…'}${d&&d.cards.every(isY)?` · <b style="color:var(--ok)">${esc(amDbLabel(d))}</b>`:''}</div>
     ${amUnk()?`<button class="btn${amUnk().includes(AMPOP.e.toLowerCase())?' secondary':''}" id="popUnk" style="width:100%;margin-top:10px;min-height:52px;font-size:1rem;display:flex;flex-direction:column;align-items:center;gap:2px">${amUnk().includes(AMPOP.e.toLowerCase())?'✓ סומנה כמילה שלא ידעתי – ביטול':'🔖 לא ידעתי את המילה<br><small style="font-weight:400">אסביר אותה אחרי שתעני</small>'}</button>`:''}
     <div class="row">${AMPOP.mode==='lock'?'':d?(d.cards.every(isY)?'':`<button class="btn${dq?' secondary':''}" id="popSoon">${dq?(amDbLabel(d)||'⏳ ממתינה ללמידה'):'⏩ למידה בקרוב'}</button>`):AMPOP.mode==='hint'?'':`<button class="btn secondary" id="popUw" ${AMPOP.h&&AMPOP.h.h?'':'disabled'}>➕ למילון</button>`}<button class="btn secondary" id="popX">סגירה</button></div>`;
     $('popX').onclick=()=>{AMPOP=null;amPopDraw()};
@@ -1424,7 +1427,7 @@ const jrOpen=x=>(x.k==='new'&&Array.isArray(x.ws))||(WS&&WS.jr===x.id&&WS.i<WS.l
 /* the journey: today's minutes, the plan she is on, the next step */
 /* Dec 21 (her request): every day 10 words she already marked ✓ in the dictionary join the reviews – the ones that appear most in the exam questions
    and are hardest (frequency in the questions × the card's level); when none that appear in the questions are left, the hardest of the rest.
-   They enter at review 1 (learning done, kn:1) and go through the reviews like any word; once a day (AMS.ka[day] = [keys, t], synced). */
+   They enter at review 1 (learning done, kn:1) and go through review 1 and review 3 only (wNextSt, Dec 23); once a day (AMS.ka[day] = [keys, t], synced). */
 const KNOWN_PER_DAY=10;
 function wKnownPick(n){const have=new Set();Object.values(AMS.w||{}).forEach(w=>{const c=wCard(w);if(c)have.add(c.id)});
   const C=DW.filter(c=>isY(c)&&!have.has(c.id)&&!isPrivId(c.id)&&!String(c.id).startsWith('u|'));
@@ -2213,8 +2216,8 @@ function amQWords(id){const q=AMD.q[id],rows=[],seen=new Set();
   return rows}
 /* where a dictionary word of a question stands for her (her question: what's the difference between the two labels; show words she learned) */
 function amDbLabel(d){const es=d.cards.map(c=>AMS.w['c:'+c.id]).concat([AMS.w[wKey(d.e)]]).filter(Boolean);
-  const done=es.some(w=>w.st>=WMAST),rev=es.some(w=>w.st>=1&&lrOf(w)>=5),lrn=es.some(w=>w.st>=1&&lrOf(w)<5),wait=es.some(w=>!w.st);
-  if(done)return '✓ למדת';if(rev)return '✓ למדת · בחזרות';if(lrn)return '📖 בלמידה עכשיו';if(d.cards.every(isY))return '✓ יודעת';if(wait)return '⏳ ממתינה ללמידה';return ''}
+  const R=es.filter(wInRev),done=es.some(w=>w.st>=WMAST),rev=R.length>0,lrn=es.some(w=>w.st>=1&&lrOf(w)<5),wait=es.some(w=>!w.st);
+  if(rev)return R.every(w=>w.kn)?'⭐ כבר ידעת · חזרה לחיזוק':'✓ למדת · בחזרות';if(done)return es.some(w=>wMastered(w))?'✓ למדת':'✓ יודעת';if(lrn)return '📖 בלמידה עכשיו';if(d.cards.every(isY))return '✓ יודעת';if(wait)return '⏳ ממתינה ללמידה';return ''}
 function amDbStatus(d){if(d.cards.every(isY))return 'y';if(d.cards.some(c=>AMS.w['c:'+c.id])||AMS.w[wKey(d.e)])return 'w';return ''}
 /* restatement (her request): answer → investigation (if wrong) → 🧭 solving by the method → words */
 const amHasMeth=q=>!!q&&/^(sc|rs|rc|wf|gc|lc|lq)$/.test(q.t);
@@ -2487,7 +2490,7 @@ function amBindFeedback(id,st){const q=AMD.q[id];
 /* mark one meaning of a dictionary word from a question's words page */
 function amKnowMean(c,y){setKnow(c.id,y?'y':'n');const w=AMS.w['c:'+c.id];
   if(y){if(w&&w.st>0){wMaster(w);const L=wLive(w);L.lr=5;delete L.r1w;L.t=amNow()}}
-  else if(w&&(w.st>0||w.lr)){const L=wLive(w);L.st=0;L.due=0;delete L.lr;delete L.r1w;delete L.rv;delete L.rvh;L.add=amNow();L.t=amNow()}
+  else if(w&&(w.st>0||w.lr)){const L=wLive(w);L.st=0;L.due=0;delete L.kn;delete L.lr;delete L.r1w;delete L.rv;delete L.rvh;L.add=amNow();L.t=amNow()}
   amSave()}
 function amBindWordBtns(id){const q=id&&AMD.q[id];
   const addD=e=>{const d=dictFind(e);if(!d)return;const ctx=q?(q.t==='rc'?amSentenceWith(q,e):q.t==='sc'?q.q.replace(/_{3,}/g,q.o[q.a-1]):q.q):'';
@@ -2563,14 +2566,14 @@ function amLessons(){if(!AMD)return amLoading();const LS0=Object.entries(AMS.ls|
 /* ---------- progress ---------- */
 /* Dec 22 (her request – the progress page wasn't clear): words split by where they really are; questions per part in plain words;
    month by month = the goal of each month next to what she did (past months too), future months only as a plan */
-const wKnewSort=w=>w.st>=WMAST&&(!(w.log||[]).length||(w.log||[]).some(r=>r[1]==='known'));
-const wMastered=w=>w.st>=WMAST&&!wKnewSort(w);
+const wKnewSort=w=>w.st>=WMAST&&!w.kn&&(!(w.log||[]).length||(w.log||[]).some(r=>r[1]==='known'));
+const wMastered=w=>w.st>=WMAST&&!w.kn&&!wKnewSort(w);
 function wFirstLearn(w){let m=0;for(const r of w.log||[])if(r&&r[1]!=='known'&&r[0]&&(!m||r[0]<m))m=r[0];return m}
-function progWords(){const W=Object.values(AMS.w||{});return {mast:W.filter(wMastered).length,knew:W.filter(wKnewSort).length,rev:W.filter(wInRev).length,
-  learn:W.filter(w=>w.st>=1&&w.st<WMAST&&lrOf(w)<5).length,wait:W.filter(w=>w.st===0).length,kn:W.filter(w=>w.kn&&w.st<WMAST).length}}
+function progWords(){const W=Object.values(AMS.w||{});return {mast:W.filter(wMastered).length,knew:W.filter(wKnewSort).length,rev:W.filter(w=>wInRev(w)&&!w.kn).length,
+  learn:W.filter(w=>w.st>=1&&w.st<WMAST&&lrOf(w)<5).length,wait:W.filter(w=>w.st===0).length,kn:W.filter(w=>w.kn&&w.st<WMAST).length,knD:W.filter(w=>w.kn&&w.st>=WMAST).length}}
 function progWordsHtml(){const P=progWords();const t=(f,i,b,n,d)=>`<button class="dtile" data-go="amwm" data-wf0="${f}"><span class="dt-t"><b>${i} ${n}</b><small><b>${b}</b><br>${d}</small></span></button>`;
   return `<div class="am-box"><h4>📚 המילים שלך בהכנה לאמירנט</h4><p class="hint" style="margin:0">כל פירוש של מילה עובר: מיון → 4 סבבי למידה → ${WNR} חזרות → 🏆. לחצי על משבצת לראות את המילים.</p>
-    <div class="dgrid g2">${t('mast','🏆',P.mast,'סיימו את כל הדרך','עברו את 4 הסבבים ואת כל החזרות')}${t('rev','🔁',P.rev,'בחזרות עכשיו','סיימו ללמוד וחוזרות מדי פעם'+(P.kn?` (מתוכן ${P.kn} שידעת וחזרו לחיזוק)`:''))}
+    <div class="dgrid g2">${t('mast','🏆',P.mast,'סיימו את כל הדרך','עברו את 4 הסבבים ואת כל החזרות')}${t('rev','🔁',P.rev,'בחזרות עכשיו','סיימו ללמוד וחוזרות מדי פעם')}${t('kn','⭐',P.kn,'ידעת וחזרו לחיזוק','סימנת ✓ במילון – רק חזרה 1 וחזרה 3'+(P.knD?` · ${P.knD} כבר סיימו`:''))}
     ${t('learn','📖',P.learn,'בלמידה','באמצע סבבי הלמידה')}${t('knew','✓',P.knew,'ידעת במיון','סימנת שאת יודעת – לא עברו למידה')}${t('wait','⏳',P.wait,'מחכות ללמידה','נבחרו ועוד לא התחילו')}</div></div>`}
 function progQHtml(){const T=['sc','rs','rc'],nx=['wf','gc','lc','lq','wr'];const row=t=>{const ids=Object.keys(AMD.q).filter(id=>{const q=AMD.q[id];return q.t===t&&(nx.includes(t)?/^n/.test(id):/^c/.test(id))});
     let ans=0,ok=0,ms=0,c=0;ids.forEach(id=>{const L=amLast(id);if(!L)return;ans++;if(L[1])ok++;if(L[2]){ms+=L[2];c++}});if(!ans)return '';
@@ -2786,6 +2789,7 @@ function amPath(){const back=['amw','amwd','amp','am','amwl'].includes(S.pfrom)?
       <li><b>במילים שלי</b> (בעמוד ההתקדמות): כל מילה עם החזרה שהיא נמצאת בה, מתי החזרה הבאה, והיומן של כל תרגול.</li></ul></div>
     <div class="am-box"><h4>5 · מה לא משנה את המסלול</h4>
       <ul><li><b>בחנים, כרטיסיות ומצב רכב במילון</b> – משנים רק את סימוני ✓ / ✗ במילון.</li>
+      <li><b>⭐ מילים שכבר ידעת</b> – בכל יום 10 מילים שסימנת ✓ במילון, נפוצות בשאלות וקשות, חוזרות לחיזוק. הן עוברות רק חזרה 1 וחזרה 3, בלי סבבי למידה.</li>
       <li>מילה שעוד לא התחלת ללמוד וסימנת ✓ במילון – כבר לא תיכנס ללמידה. מילה שכבר במסלול ממשיכה בו.</li></ul></div>
   </div>`;
   amBindNav()}
@@ -2813,11 +2817,11 @@ function wTrack(w,o){o=o||{};const pw=!!(WS&&WS.perWord&&WS.round&&w&&!o.free&&W
   const lc=lr;
   const rd=[1,2,3,4].map(i=>ch(i,(w&&(inRev||lc>i))?'done':(lc===i&&!inRev&&(w||o.cur))?'on':'',i)).join('');
   /* after answering, the chips keep the review she just did marked (her request); the line under them says where the word went */const sr=inRev&&WS&&WS.res&&WS.step!=='tr'&&!o.free&&WS.res.st0>=1?Math.min(WS.res.st0,6):s;
-  const rv=RVI.map(i=>`<span class="${inRev?(i<sr?'done':i===sr?'on':''):''}">${i}</span>`).join('')+`<span class="${sr>=WMAST?'on':''}">🏆</span>`;
+  const rv=wRevs(w).map(i=>`<span class="${inRev?(i<sr?'done':i===sr?'on':''):''}">${i}</span>`).join('')+`<span class="${sr>=WMAST?'on':''}">🏆</span>`;
   const res=WS&&WS.res&&WS.step!=='tr'&&!o.free;let now='';
   if(w&&!w.k&&o.free)now='המילה עוד לא נכנסה ללמידה';
   else if(w&&s>=WMAST)now='🏆 המילה נלמדה';
-  else if(w&&inRev)now=res?(WS.res.ok===false?(WS.res.st0!=null&&WS.res.st0!==s?`✗ לא נכון – המילה ירדה לחזרה ${s} ותחזור מחר, עם שאלה אחרת`:`✗ לא נכון – המילה נשארת בחזרה ${s} ותחזור מחר, עם שאלה אחרת`):(WS.re||[]).includes(wK(w))&&WS.res.ok?`✓ נכון – המילה עוברת · עכשיו חזרה ${s} מתוך ${WNR} · הבאה ${wWhen(w.due)}`:(()=>{const s0=WS.res.st0;/* say which review she just did and where the word went (her question: "how is this review 2?") */return s0!=null&&s0>=1&&s0!==s?`✓ חזרה ${s0} הושלמה – המילה עברה ${s>=WMAST?'ל־🏆 נלמדה':`לחזרה ${s} · הבאה ${wWhen(w.due)}`}`:s0===s?`✓ נכון עם רמז – המילה נשארת בחזרה ${s} · הבאה ${wWhen(w.due)}`:`עכשיו: חזרה ${s} מתוך ${WNR} · הבאה ${wWhen(w.due)}`})()):`חזרה ${s} מתוך ${WNR} (${WPN[s]} אחרי הלמידה) · ${WPATHN[s]}${o.free?'':wFb(w,s)}${o.free?'':s<WNR?` · ${WPATH[s]==='en2he'?'נכון בלי רמז':'נכון'} ← חזרה ${s+1} (בעוד ${WPN[s+1]})`:' · נכון ← 🏆 נלמדה'}`;
+  else if(w&&inRev)now=res?(WS.res.ok===false?(WS.res.st0!=null&&WS.res.st0!==s?`✗ לא נכון – המילה ירדה לחזרה ${s} ותחזור מחר, עם שאלה אחרת`:`✗ לא נכון – המילה נשארת בחזרה ${s} ותחזור מחר, עם שאלה אחרת`):(WS.re||[]).includes(wK(w))&&WS.res.ok?`✓ נכון – המילה עוברת · עכשיו חזרה ${s}${w.kn?'':` מתוך ${WNR}`} · הבאה ${wWhen(w.due)}`:(()=>{const s0=WS.res.st0;/* say which review she just did and where the word went (her question: "how is this review 2?") */return s0!=null&&s0>=1&&s0!==s?`✓ חזרה ${s0} הושלמה – המילה עברה ${s>=WMAST?'ל־🏆 נלמדה':`לחזרה ${s} · הבאה ${wWhen(w.due)}`}`:s0===s?`✓ נכון עם רמז – המילה נשארת בחזרה ${s} · הבאה ${wWhen(w.due)}`:`עכשיו: חזרה ${s}${w.kn?'':` מתוך ${WNR}`} · הבאה ${wWhen(w.due)}`})()):`${w.kn?`חזרה ${s} (${s<3?'ראשונה':'שנייה'} מתוך 2)`:`חזרה ${s} מתוך ${WNR} (${WPN[s]} אחרי הלמידה)`} · ${WPATHN[s]}${o.free?'':wFb(w,s)}${o.free?'':` · ${WPATH[s]==='en2he'?'נכון בלי רמז':'נכון'} ← ${wNextSt(w,s)<WMAST?`חזרה ${wNextSt(w,s)} (בעוד ${WPN[wNextSt(w,s)]})`:'🏆 נלמדה'}`}`;
   else if(pw&&WS.res&&(WS.res.rec||WS.res.ok!=null)&&!WS.res.pend){const R=WS.res;
     now=R.ok?(lr<4?`✓ נכון – המילה עוברת לסבב ${lr+1} · ${WLRN[lr][0]}`:`✓ נכון – המילה סיימה את הלמידה ועוברת לחזרה 1 (${wWhen(w.due)})`)
       :`✗ המילה תחזור שוב בסוף סבב ${lr}, עם ${lr===2?'שאלה אחרת':'שאלה אחרת'} – עוברים לסבב הבא רק כשכל המילים של הסבב נכונות`}
@@ -2826,7 +2830,7 @@ function wTrack(w,o){o=o||{};const pw=!!(WS&&WS.perWord&&WS.round&&w&&!o.free&&W
   else now=`סבב ${o.cur} · ${WLRN[(o.cur||1)-1][0]}`;
   if(o.free)now='תרגול חופשי – לא משנה את המסלול · '+now;
   const oth=w&&res&&inRev?Object.values(AMS.w).filter(x=>x!==w&&wK(x)!==wK(w)&&String(x.e).toLowerCase()===String(w.e).toLowerCase()&&x.st>=1):[];
-  return `<div class="am-mpath"><div class="am-trk"><div class="g g1"><b>למידה${o.counts?' · מילים בכל סבב':''}</b><div class="am-path">${rd}</div></div>${!o.free&&!inRev&&!(w&&s>=WMAST)?'':`<div class="g g2"><b>חזרות</b><div class="am-path">${rv}</div></div>`}</div>
+  return `<div class="am-mpath"><div class="am-trk">${w&&w.kn&&inRev?'':`<div class="g g1"><b>למידה${o.counts?' · מילים בכל סבב':''}</b><div class="am-path">${rd}</div></div>`}${!o.free&&!inRev&&!(w&&s>=WMAST)?'':`<div class="g g2"><b>חזרות</b><div class="am-path">${rv}</div></div>`}</div>
     <p>${now}<span style="white-space:nowrap"> · <button class="link small-link" data-path="1">🛤 המסלול</button></span>${w&&inRev&&!o.free?`<span style="white-space:nowrap"> · <button class="link small-link" data-rpl="${esc(wK(w))}">📜 החזרות של המילה</button></span>`:''}</p>${oth.length?`<p class="hint" style="margin:2px 0 0">כאן תרגלת את הפירוש <b>${esc(w.h)}</b>. ${oth.length>1?'לפירושים האחרים':'לפירוש האחר'} של <bdi>${esc(w.e)}</bdi> יש חזרות נפרדות: ${oth.map(x=>`${esc(x.h)} – ${x.st>=WMAST?'כבר נלמד 🏆':'בחזרה '+x.st}`).join(' · ')}</p>`:''}</div>`}
 const wMiniPath=w=>wTrack(w,{});
 /* reviews come by day (from 05:00), so later reviews are named by day: מחר / בעוד יומיים / בעוד n ימים */const wWhen=t=>{const d=t-amNow();if(d<=0)return 'עכשיו';const nm=wNextMorning();if(t<nm){if(d<36e5)return 'בעוד '+Math.max(1,Math.round(d/6e4))+' דק׳';return 'היום'}const n=1+Math.floor((t-nm)/DAY);return n===1?'מחר':n===2?'בעוד יומיים':'בעוד '+n+' ימים'};
@@ -2838,14 +2842,14 @@ async function dataExport(){const o={v:1,t:new Date().toISOString(),ua:navigator
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);amToast('📤 הקובץ ירד – צרפי אותו לשיחה עם Claude')}
 function amMyWords(){if(!AMD)return amLoading();if(S.wf==='done')S.wf='mast';const f=S.wf||'due',all=Object.values(AMS.w);
-  const F={due:['לחזרה',w=>wIsDue(w)],rev:['בחזרות',wInRev],learn:['בלמידה',w=>w.st>=1&&w.st<WMAST&&lrOf(w)<5],hard:['קשות',wHard],mast:['סיימו 🏆',wMastered],knew:['ידעת במיון',wKnewSort],wait:['מחכות',w=>w.st===0]};
+  const F={due:['לחזרה',w=>wIsDue(w)],rev:['בחזרות',w=>wInRev(w)&&!w.kn],kn:['⭐ ידעת וחזרו',w=>w.kn&&w.st>=1],learn:['בלמידה',w=>w.st>=1&&w.st<WMAST&&lrOf(w)<5],hard:['קשות',wHard],mast:['סיימו 🏆',wMastered],knew:['ידעת במיון',wKnewSort],wait:['מחכות',w=>w.st===0]};
   const L=all.filter(F[f][1]).sort((a,b)=>f==='learn'||f==='due'?a.due-b.due:(b.t||0)-(a.t||0));
   app.innerHTML=`<div class="screen am-scr">
     ${amNav('amp','התקדמות')}
     <div class="am-title"><span class="gi g-w">📒</span><div><h2>המילים שלי</h2><p>${all.length} מילים · לחצי על מילה לראות את היומן וההמלצה שלה</p></div></div>
     <div class="am-tabs">${Object.entries(F).map(([k,[t,fn]])=>`<button data-wf="${k}" aria-pressed="${k===f}">${t} <small>${all.filter(fn).length}</small></button>`).join('')}</div>
     ${(f==='rev'||f==='mast'||f==='knew')?(()=>{const O=all.map(w=>[w,wReplayOff(w)]).filter(x=>x[1]);return O.length?`<div class="am-box"><h4>⚠️ ${O.length} ${O.length>1?'מילים רשומות':'מילה רשומה'} בחזרה שלא מתאימה ליומן</h4><ul class="am-wl">${O.map(([w,o])=>`<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">רשומה ${o.now>=WMAST?'🏆':'חזרה '+o.now} · לפי היומן ${o.log>=WMAST?'🏆':'חזרה '+o.log}</span></button></li>`).join('')}</ul><button class="btn secondary" id="rplAll">לתקן את כולן לפי היומן</button></div>`:`<p class="hint" style="margin:0">✓ בדקתי את היומן של כל מילה – כל המילים רשומות בחזרה הנכונה.</p>`})():''}
-    ${f==='rev'&&L.length?`<p class="hint" style="margin:0">${L.length} מילים בחזרות כרגע${L.filter(wIsDue).length?' · '+L.filter(wIsDue).length+' מחכות לחזרה היום':''}</p>`+RVI.map(i=>{const G=L.filter(w=>w.st===i);return G.length?`<h4 class="am-rvh">חזרה ${i} · ${esc(WREV[i]?WREV[i][1]:'')} <small>${G.length}</small></h4><ul class="am-wl">${G.map(w=>`<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">${wIsDue(w)?'לחזרה היום':'הבאה '+wWhen(w.due)}</span></button></li>`).join('')}</ul>`:''}).join(''):L.length?`<ul class="am-wl">${L.map(w=>{const a=wAcc(w);return `<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">${w.st>=WMAST?'✓ נלמדה':w.st?`חזרה ${w.st} · ${wWhen(w.due)}`:'מחכה'}${a!=null?` · ${Math.round(a*100)}%`:''}</span></button></li>`}).join('')}</ul>`:`<p class="am-empty">${{rev:'עוד אין מילים בחזרות – מילה נכנסת לחזרות אחרי 4 סבבי הלמידה.',due:'אין מילים לחזרה עכשיו 🎉',learn:'עוד אין מילים בלמידה – התחילי ב"מילים חדשות".',hard:'אין מילים קשות כרגע 💪',done:'עוד אין מילים שנלמדו עד הסוף.',wait:'אין מילים שמחכות. מילים שתוסיפי מהשאלות יופיעו כאן.'}[f]}</p>`}
+    ${f==='kn'?'<p class="hint" style="margin:0">מילים שסימנת ✓ במילון וחזרו לחיזוק, כי הן נפוצות בשאלות וקשות. יש להן רק חזרה 1 וחזרה 3.</p>':''}${(f==='rev'||f==='kn')&&L.length?`<p class="hint" style="margin:0">${L.filter(wInRev).length} מילים בחזרות כרגע${L.filter(wIsDue).length?' · '+L.filter(wIsDue).length+' מחכות לחזרה היום':''}</p>`+(f==='kn'?KNREV.concat(WMAST):RVI).map(i=>{const G=L.filter(w=>w.st===i);return G.length?`<h4 class="am-rvh">${i>=WMAST?'🏆 סיימו':`חזרה ${i} · ${esc(WREV[i]?WREV[i][1]:'')}`} <small>${G.length}</small></h4><ul class="am-wl">${G.map(w=>`<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">${w.st>=WMAST?'✓ סיימה':wIsDue(w)?'לחזרה היום':'הבאה '+wWhen(w.due)}</span></button></li>`).join('')}</ul>`:''}).join(''):L.length?`<ul class="am-wl">${L.map(w=>{const a=wAcc(w);return `<li><button data-wk="${esc(wK(w))}"><span class="e" dir="ltr">${esc(w.e)}</span><span class="h">${esc(w.h||'')}</span><span class="m">${w.kn?'⭐ ':''}${w.st>=WMAST?'✓ נלמדה':w.st?`חזרה ${w.st} · ${wWhen(w.due)}`:'מחכה'}${a!=null?` · ${Math.round(a*100)}%`:''}</span></button></li>`}).join('')}</ul>`:`<p class="am-empty">${{kn:'עוד אין מילים כאלה. בכל יום נכנסות 10.',rev:'עוד אין מילים בחזרות – מילה נכנסת לחזרות אחרי 4 סבבי הלמידה.',due:'אין מילים לחזרה עכשיו 🎉',learn:'עוד אין מילים בלמידה – התחילי ב"מילים חדשות".',hard:'אין מילים קשות כרגע 💪',done:'עוד אין מילים שנלמדו עד הסוף.',wait:'אין מילים שמחכות. מילים שתוסיפי מהשאלות יופיעו כאן.'}[f]}</p>`}
     <div class="am-box"><h4>כמה מילים חדשות ביום?</h4>${EXB('קובע כמה מילים ייכנסו כל יום ל"מילים חדשות". יותר מילים = יותר חזרות בימים הבאים.')}<div class="seg"><button data-nd="0" aria-pressed="${AMS.na!==0}">אוטומטי</button>${[5,8,12,16].map(n=>`<button data-nd="${n}" aria-pressed="${AMS.na===0&&(AMS.n||8)===n}">${n}</button>`).join('')}</div><p class="hint" style="margin:0">אוטומטי = לפי לוח הזמנים: 13 ביום רגיל, 16 ביום ארוך. <a class="small-link" data-go="amsch">📅 לוח הזמנים</a></p></div>
   </div>`;
   amBindNav();
@@ -2871,11 +2875,11 @@ function wRec(w){const L=w.log||[],a=wAcc(w),bad=w.bad||0,hints=L.filter(r=>r[3]
   return out}
 function amWordPage(){if(!AMD)return amLoading();const w=AMS.w[S.wk];if(!w){go({screen:'amwm'});return}
   const cd=wCard(w),x=cd?EXTRA[cd.xid||cd.id]||{}:{},a=wAcc(w),L=(w.log||[]).slice().reverse();
-  const steps=RVI.map(i=>`חזרה ${i}<br>${WPN[i]}`);
+  const RV=wRevs(w),steps=RV.map(i=>`חזרה ${i}<br>${w.kn&&i===1?'היום':WPN[i]}`);
   app.innerHTML=`<div class="screen am-scr">
     ${amNav('amwm','המילים שלי')}
-    <div class="am-wordhead"><div class="w" dir="ltr">${SAYB(w.e)}<span>${esc(w.e)}</span></div><div class="m">${esc(w.h||'')}</div>
-      <div class="am-track">${steps.map((t,i)=>`<span class="${w.st>i+1?'done':w.st===i+1?'on':''}"><i></i>${t}</span>`).join('')}<span class="${w.st>=WMAST?'on done':''}"><i></i>🏆</span></div>
+    <div class="am-wordhead"><div class="w" dir="ltr">${SAYB(w.e)}<span>${esc(w.e)}</span></div><div class="m">${esc(w.h||'')}</div>${w.kn?`<p class="hint center am-knn" style="margin:0">${KNT}. סימנת אותה ✓ במילון, ולכן יש לה רק חזרה 1 וחזרה 3.</p>`:''}
+      <div class="am-track">${steps.map((t,i)=>`<span class="${w.st>RV[i]?'done':w.st===RV[i]?'on':''}"><i></i>${t}</span>`).join('')}<span class="${w.st>=WMAST?'on done':''}"><i></i>🏆</span></div>
       <p class="hint center" style="margin:0">${w.st>=WMAST?'נלמדה ✓':w.st?`${wRevLbl(w.st)} · ${wWhen(w.due)}`:'עוד לא התחלת ללמוד'} · ✓ ${w.ok||0} · ✗ ${w.bad||0}${a!=null?' · '+Math.round(a*100)+'% הצלחה':''}</p></div>
     <button class="link small-link" id="wdPath" style="align-self:center">🛤 איך עובד המסלול של מילה?</button>
     <div class="am-box"><h4>🎯 ההמלצה שלי בשבילך</h4>${wRec(w).map(([i,t,dd])=>`<div class="am-rec"><span>${i}</span><div><b>${t}</b><p>${dd}</p></div></div>`).join('')}</div>
@@ -2895,7 +2899,7 @@ function amWordPage(){if(!AMD)return amLoading();const w=AMS.w[S.wk];if(!w){go({
   $('wdGo').onclick=()=>{const k=wK(w);WS={mode:w.st===0?'new':'one',list:[k],i:0,step:w.st===0?'meet':'recall',hint:0,from:'amwd',ok:0,bad:0};wSave();go({screen:'amwl'})};
   $('wdAs').onclick=()=>{const k=wK(w);WS={mode:'new',list:[k],i:0,step:'meet',hint:0,from:'amwd',assocOnly:1};wSave();go({screen:'amwl'})};
   $('wdSent').onclick=()=>{WS={mode:'one',list:[wK(w)],i:0,step:'write',hint:0,from:'amwd',sentOnly:1,draft:''};wSave();go({screen:'amwl'})};
-  $('wdReset').onclick=()=>{w.st=0;w.due=0;w.t=amNow();amSave();draw()};
+  $('wdReset').onclick=()=>{delete w.kn;w.st=0;w.due=0;w.t=amNow();amSave();draw()};
   const kn=$('wdKnow');if(kn)kn.onclick=()=>{wLog(w,'known',1,0);wMaster(w);w.t=amNow();amSave();draw()}}
 function wSave(){try{LS.set('dictAmWs',JSON.stringify(WS));amSessPut('ws',WS)}catch(e){}}
 try{WS=JSON.parse(LS.get('dictAmWs')||'null')}catch(e){}
@@ -3755,7 +3759,7 @@ function amWordLearn(){
     if(!WS.res&&WS.skip.length&&!['amwl','ampath'].includes(window.PREVSCR)){const rest=WS.list.slice(WS.i).filter(k=>!WS.skip.includes(k));WS.list=WS.list.slice(0,WS.i).concat(WS.skip.filter(k=>WS.list.indexOf(k)>=WS.i),rest);wSave()}}
   const r=amWordLearn0();
   /* Dec 16 (her correction – the chips showed the English word = the answer): no chips and no big button; a "המילה הבאה ←" link beside "→ למילה הקודמת", and "→ למילה הקודמת" right after a skip brings the skipped word back */
-  try{const w0=WS&&WS.list&&AMS.w[WS.list[WS.i]];if(w0&&w0.kn&&WS.mode==='rev'&&!WS.perWord&&S.screen==='amwl'&&WS.view==null&&!app.querySelector('.am-knn')){const mp=app.querySelector('.am-mpath');if(mp)mp.insertAdjacentHTML('afterend','<p class="hint center am-knn" style="margin:0">⭐ מילה שסימנת ✓ במילון – נכנסה לחזרות כי היא נפוצה בשאלות האמירנט וקשה יחסית</p>')}}catch(e){}
+  try{const w0=WS&&WS.list&&AMS.w[WS.list[WS.i]];if(w0&&w0.kn&&WS.mode==='rev'&&!WS.perWord&&S.screen==='amwl'&&WS.view==null&&!app.querySelector('.am-knn')){const mp=app.querySelector('.am-mpath');if(mp)mp.insertAdjacentHTML('afterend','<p class="hint center am-knn" style="margin:0">'+KNT+'</p>')}}catch(e){}
   try{if(wSkipOn()&&S.screen==='amwl'&&WS.i<WS.list.length&&WS.view==null){
     const sk=WS.sk=(WS.sk||[]).filter(o=>(WS.skip||[]).includes(o.k)),top=sk[sk.length-1],back=!WS.res&&top&&top.n===(WS.hist||[]).length;
     let pv=$('wPrev');if(!pv&&back){pv=document.createElement('button');pv.className='link small-link';pv.id='wPrev';pv.textContent='→ למילה הקודמת';const pg=app.querySelector('.am-prog');if(pg)pg.insertAdjacentElement('afterend',pv)}
@@ -3804,7 +3808,7 @@ function wGrade(w,ok,hint){w=wLive(w);const k=wK(w),task=WS&&WS.res&&WS.res.task
     else wAgainNow(k);amSave();return}
   WS.res&&(WS.res.redo=0);wLog(w,task,ok?(hint?.5:1):0,hint,w.st);
   /* right without a hint: one stage up; with a hint: same stage again; wrong: same stage (her request, Dec 23) */
-  if(ok){w.ok=(w.ok||0)+1;if(task==='en2he')delete w.e2hBad;if(!hint)w.st=Math.min(WMAST,w.st+1);if(w.st>=WMAST)wMaster(w);else w.due=amNow()+WINT[w.st]}
+  if(ok){w.ok=(w.ok||0)+1;if(task==='en2he')delete w.e2hBad;if(!hint)w.st=wNextSt(w,w.st);if(w.st>=WMAST)wMaster(w);else w.due=amNow()+WINT[w.st]}
   else{/* wrong: stays in the same review (Dec 23, her request; was one back), next review tomorrow; it does NOT come again in the same review round (Dec 16, her request – only learning rounds repeat a missed word) */w.bad=(w.bad||0)+1;w.st=Math.max(1,w.st);/* the log row keeps where the word stayed (6th field), so wReplay knows the rule it was graded by */{const lr=w.log&&w.log[w.log.length-1];if(lr)lr[5]=w.st}w.due=amNow()+DAY;if(WS.mode!=='rev')wAgainNow(k)}
   wSentUsed(w);
   w.t=amNow();if(ok)WS.ok=(WS.ok||0)+1;else WS.bad=(WS.bad||0)+1;amSave()}
