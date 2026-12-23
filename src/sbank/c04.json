@@ -1,0 +1,1733 @@
+{
+"wealth": {
+"e": [
+[
+"He got his wealth from oil.",
+"הוא קיבל את העושר שלו מנפט.",
+1
+],
+[
+"She does not care about wealth.",
+"לא אכפת לה מעושר.",
+1
+],
+[
+"The wealth of the kingdom came from gold and silver mines.",
+"העושר של הממלכה הגיע ממכרות זהב וכסף.",
+2
+]
+],
+"h": [
+[
+"כל ה[[עושר]] הזה לא עזר לו.",
+"All this wealth did not help him."
+],
+[
+"המשפחה איבדה את כל ה[[עושר]] שלה.",
+"The family lost all its wealth."
+]
+]
+},
+"philosophy": {
+"e": [
+[
+"Philosophy asks big questions.",
+"הפילוסופיה שואלת שאלות גדולות.",
+1
+],
+[
+"He teaches philosophy at the university.",
+"הוא מלמד פילוסופיה באוניברסיטה.",
+1
+],
+[
+"Greek philosophy still influences the way we think today.",
+"הפילוסופיה היוונית עדיין משפיעה על הדרך שבה אנחנו חושבים היום.",
+2
+]
+],
+"h": [
+[
+"קראתי ספר על [[פילוסופיה]] סינית.",
+"I read a book about Chinese philosophy."
+],
+[
+"השיעור ב[[פילוסופיה]] היה קשה להבנה.",
+"The philosophy lesson was hard to understand."
+]
+]
+},
+"ignore": {
+"e": [
+[
+"She ignored my message.",
+"היא התעלמה מההודעה שלי.",
+1
+],
+[
+"He ignores the rules.",
+"הוא מתעלם מהכללים.",
+1
+],
+[
+"The captain ignored the warnings about the ice and kept going.",
+"הקפטן התעלם מהאזהרות על הקרח והמשיך.",
+2
+]
+],
+"h": [
+[
+"נסי [[להתעלם]] מהרעש.",
+"Try to ignore the noise."
+],
+[
+"קשה [[להתעלם]] מהכאב הזה.",
+"It is hard to ignore this pain."
+]
+]
+},
+"violent": {
+"e": [
+[
+"There was a violent storm last night.",
+"הייתה סופה אלימה אתמול בלילה.",
+1
+],
+[
+"He became violent after drinking.",
+"הוא נעשה אלים אחרי ששתה.",
+1
+],
+[
+"The police arrested three men after a violent attack in the park.",
+"המשטרה עצרה שלושה גברים אחרי תקיפה אלימה בפארק.",
+2
+]
+],
+"h": [
+[
+"הכלב הזה לא [[אלים]].",
+"This dog is not violent."
+],
+[
+"הם גרים באזור [[אלים]] ומסוכן.",
+"They live in a violent and dangerous area."
+]
+]
+},
+"explanation": {
+"e": [
+[
+"Your explanation was very clear.",
+"ההסבר שלך היה ברור מאוד.",
+1
+],
+[
+"I want an explanation now.",
+"אני רוצה הסבר עכשיו.",
+1
+],
+[
+"The teacher gave a simple explanation of how rain forms.",
+"המורה נתנה הסבר פשוט לאיך גשם נוצר.",
+2
+]
+],
+"h": [
+[
+"הוא עזב בלי [[הסבר]].",
+"He left without an explanation."
+],
+[
+"ה[[הסבר]] נמצא בעמוד הבא.",
+"The explanation is on the next page."
+]
+]
+},
+"flower": {
+"e": [
+[
+"This flower smells wonderful.",
+"לפרח הזה יש ריח נפלא.",
+1
+],
+[
+"He gave her a flower.",
+"הוא נתן לה פרח.",
+1
+],
+[
+"Bees visit hundreds of flowers to make a little honey.",
+"דבורים מבקרות במאות פרחים כדי להכין מעט דבש.",
+2
+]
+],
+"h": [
+[
+"יש [[פרח]] צהוב בגינה.",
+"There is a yellow flower in the garden."
+],
+[
+"ה[[פרח]] נפתח רק בלילה.",
+"The flower opens only at night."
+]
+]
+},
+"merely": {
+"e": [
+[
+"I merely asked a question.",
+"אני רק שאלתי שאלה.",
+1
+],
+[
+"It was merely a joke.",
+"זו הייתה רק בדיחה.",
+1
+],
+[
+"The storm did not merely break windows; it destroyed whole houses.",
+"הסופה לא רק שברה חלונות; היא הרסה בתים שלמים.",
+2
+]
+],
+"h": [
+[
+"הוא [[רק]] ניסה לעזור.",
+"He was merely trying to help."
+],
+[
+"זה [[רק]] עניין של זמן.",
+"It is merely a matter of time."
+]
+]
+},
+"theater": {
+"e": [
+[
+"The theater was full tonight.",
+"התיאטרון היה מלא הערב.",
+1
+],
+[
+"She works in a theater.",
+"היא עובדת בתיאטרון.",
+1
+],
+[
+"The old theater was turned into a shopping center.",
+"התיאטרון הישן הפך למרכז קניות.",
+2
+]
+],
+"h": [
+[
+"ה[[תיאטרון]] נמצא ליד העירייה.",
+"The theater is next to the city hall."
+],
+[
+"הוא חולם לשחק ב[[תיאטרון]].",
+"He dreams of acting in the theater."
+]
+]
+},
+"cure": {
+"e": [
+[
+"Doctors are looking for a cure.",
+"רופאים מחפשים מרפא.",
+1
+],
+[
+"Rest is the best cure for a cold.",
+"מנוחה היא המרפא הטוב ביותר להצטננות.",
+1
+],
+[
+"The discovery of a cure for the illness saved millions of lives.",
+"גילוי המרפא למחלה הציל מיליוני חיים.",
+2
+]
+],
+"h": [
+[
+"הם האמינו שהצמח הזה הוא [[מרפא]] לכל כאב.",
+"They believed this plant was a cure for every pain."
+],
+[
+"צחוק הוא [[מרפא]] לעצב.",
+"Laughter is a cure for sadness."
+]
+]
+},
+"laboratory": {
+"e": [
+[
+"The laboratory is closed at night.",
+"המעבדה סגורה בלילה.",
+1
+],
+[
+"They tested the water in a laboratory.",
+"הם בדקו את המים במעבדה.",
+1
+],
+[
+"Students must wear gloves and glasses in the laboratory.",
+"סטודנטים חייבים ללבוש כפפות ומשקפיים במעבדה.",
+2
+]
+],
+"h": [
+[
+"הדגימה נשלחה ל[[מעבדה]].",
+"The sample was sent to a laboratory."
+],
+[
+"ב[[מעבדה]] הזו מפתחים תרופות.",
+"New drugs are developed in this laboratory."
+]
+]
+},
+"enormous": {
+"e": [
+[
+"The pizza was enormous.",
+"הפיצה הייתה עצומה.",
+1
+],
+[
+"They paid an enormous sum.",
+"הם שילמו סכום עצום.",
+1
+],
+[
+"The earthquake caused enormous damage to the old part of the city.",
+"רעידת האדמה גרמה נזק עצום לחלק הישן של העיר.",
+2
+]
+],
+"h": [
+[
+"ראינו לווייתן [[עצום]] בים.",
+"We saw an enormous whale in the sea."
+],
+[
+"יש לחדר חלון [[עצום]].",
+"The room has an enormous window."
+]
+]
+},
+"conventional": {
+"e": [
+[
+"He wears conventional clothes.",
+"הוא לובש בגדים שגרתיים.",
+1
+],
+[
+"She prefers conventional teaching methods.",
+"היא מעדיפה שיטות הוראה קונבנציונאליות.",
+1
+],
+[
+"Electric cars are quieter than conventional cars.",
+"מכוניות חשמליות שקטות יותר ממכוניות קונבנציונאליות.",
+2
+]
+],
+"h": [
+[
+"הבית שלהם לא [[שגרתי]].",
+"Their house is not conventional."
+],
+[
+"קיבלתי טיפול [[קונבנציונאלי]] בבית החולים.",
+"I got conventional treatment at the hospital."
+]
+]
+},
+"grandfather": {
+"e": [
+[
+"Her grandfather was a sailor.",
+"סבא שלה היה מלח.",
+1
+],
+[
+"I visit my grandfather every Friday.",
+"אני מבקרת את סבא שלי בכל יום שישי.",
+1
+],
+[
+"His grandfather came to the country with only one suitcase.",
+"סבא שלו הגיע לארץ עם מזוודה אחת בלבד.",
+2
+]
+],
+"h": [
+[
+"ה[[סבא]] של דני בנה את הבית הזה.",
+"Danny's grandfather built this house."
+],
+[
+"השעון הזה היה שייך ל[[סבא]] שלי.",
+"This watch belonged to my grandfather."
+]
+]
+},
+"toxic": {
+"e": [
+[
+"These mushrooms are toxic.",
+"הפטריות האלה רעילות.",
+1
+],
+[
+"Toxic smoke filled the building.",
+"עשן רעיל מילא את הבניין.",
+1
+],
+[
+"The factory was fined for pouring toxic waste into the river.",
+"המפעל נקנס על שפיכת פסולת רעילה לנהר.",
+2
+]
+],
+"h": [
+[
+"הצמח הזה [[רעיל]] לחתולים.",
+"This plant is toxic to cats."
+],
+[
+"החומר ה[[רעיל]] נשמר בכספת.",
+"The toxic material is kept in a safe."
+]
+]
+},
+"syndrome": {
+"e": [
+[
+"The syndrome affects young children.",
+"התסמונת פוגעת בילדים צעירים.",
+1
+],
+[
+"Doctors know little about this syndrome.",
+"רופאים יודעים מעט על התסמונת הזו.",
+1
+],
+[
+"Pain in both hands is the first sign of the syndrome.",
+"כאב בשתי הידיים הוא הסימן הראשון לתסמונת.",
+2
+]
+],
+"h": [
+[
+"היא נולדה עם [[תסמונת]] גנטית.",
+"She was born with a genetic syndrome."
+],
+[
+"ה[[תסמונת]] נקראת על שם רופא צרפתי.",
+"The syndrome is named after a French doctor."
+]
+]
+},
+"tourist": {
+"e": [
+[
+"A tourist asked me for help.",
+"תייר ביקש ממני עזרה.",
+1
+],
+[
+"The tourist took many pictures.",
+"התייר צילם תמונות רבות.",
+1
+],
+[
+"Tourists from all over the world come to see the ancient temple.",
+"תיירים מכל העולם באים לראות את המקדש העתיק.",
+2
+]
+],
+"h": [
+[
+"ה[[תייר]] איבד את הדרכון שלו.",
+"The tourist lost his passport."
+],
+[
+"אני רק [[תייר]] כאן.",
+"I am only a tourist here."
+]
+]
+},
+"quantity": {
+"e": [
+[
+"A small quantity of salt is enough.",
+"כמות קטנה של מלח מספיקה.",
+1
+],
+[
+"Quality is better than quantity.",
+"איכות עדיפה על כמות.",
+1
+],
+[
+"The police found a large quantity of stolen jewelry in his car.",
+"המשטרה מצאה כמות גדולה של תכשיטים גנובים במכונית שלו.",
+2
+]
+],
+"h": [
+[
+"כתבי את ה[[כמות]] על הטופס.",
+"Write the quantity on the form."
+],
+[
+"ה[[כמות]] של הסוכר במשקה מפתיעה.",
+"The quantity of sugar in the drink is surprising."
+]
+]
+},
+"Mediterranean": {
+"e": [
+[
+"Cyprus is an island in the Mediterranean.",
+"קפריסין היא אי בים התיכון.",
+1
+],
+[
+"They sailed across the Mediterranean.",
+"הם הפליגו לרוחב הים התיכון.",
+1
+],
+[
+"Olive trees grow in many countries around the Mediterranean.",
+"עצי זית גדלים בארצות רבות סביב הים התיכון.",
+2
+]
+],
+"h": []
+},
+"harmful": {
+"e": [
+[
+"Smoking is harmful.",
+"עישון הוא מזיק.",
+1
+],
+[
+"Too much sun can be harmful.",
+"יותר מדי שמש יכולה להיות מזיקה.",
+1
+],
+[
+"Some insects are harmful to crops, while others help farmers.",
+"חלק מהחרקים מזיקים ליבולים, בעוד אחרים עוזרים לחקלאים.",
+2
+]
+],
+"h": [
+[
+"החומר הזה [[מזיק]] לסביבה.",
+"This material is harmful to the environment."
+],
+[
+"רעש חזק [[מזיק]] לשמיעה.",
+"Loud noise is harmful to your hearing."
+]
+]
+},
+"critic": {
+"e": [
+[
+"He is a food critic.",
+"הוא מבקר אוכל.",
+1
+],
+[
+"One critic called the book boring.",
+"מבקר אחד קרא לספר משעמם.",
+1
+],
+[
+"The critic wrote that the actor's performance was perfect.",
+"המבקר כתב שההופעה של השחקן הייתה מושלמת.",
+2
+]
+],
+"h": [
+[
+"ה[[מבקר]] לא אהב את המסעדה.",
+"The critic did not like the restaurant."
+],
+[
+"היא נשואה ל[[מבקר]] אמנות.",
+"She is married to an art critic."
+]
+]
+},
+"painter": {
+"e": [
+[
+"Picasso was a great painter.",
+"פיקאסו היה צייר גדול.",
+1
+],
+[
+"The painter sold his first picture.",
+"הצייר מכר את התמונה הראשונה שלו.",
+1
+],
+[
+"The painter spent four years working on a single portrait.",
+"הצייר עבד ארבע שנים על דיוקן אחד.",
+2
+]
+],
+"h": [
+[
+"ה[[צייר]] גר בבית קטן ליד הים.",
+"The painter lived in a small house by the sea."
+],
+[
+"היא התאהבה ב[[צייר]] עני.",
+"She fell in love with a poor painter."
+]
+]
+},
+"impose": {
+"e": [
+[
+"Don't impose your opinion on me.",
+"אל תכפי עליי את הדעה שלך.",
+1
+],
+[
+"The school imposed strict rules.",
+"בית הספר כפה כללים נוקשים.",
+1
+],
+[
+"The judge imposed a heavy fine on the company for breaking the law.",
+"השופט כפה קנס כבד על החברה בגלל הפרת החוק.",
+2
+]
+],
+"h": [
+[
+"הם ניסו [[לכפות]] עלינו את הדת שלהם.",
+"They tried to impose their religion on us."
+],
+[
+"אי אפשר [[לכפות]] שלום.",
+"You can't impose peace."
+]
+]
+},
+"persuade": {
+"e": [
+[
+"Can you persuade her to stay?",
+"את יכולה לשכנע אותה להישאר?",
+1
+],
+[
+"The seller persuaded her that the ring was real gold.",
+"המוכר שכנע אותה שהטבעת עשויה זהב אמיתי.",
+1
+],
+[
+"It took hours to persuade the frightened cat to leave the tree.",
+"לקח שעות לשכנע את החתול המבוהל לרדת מהעץ.",
+2
+]
+],
+"h": [
+[
+"ניסיתי [[לשכנע]] את אבא לקנות כלב.",
+"I tried to persuade Dad to get a dog."
+],
+[
+"קשה [[לשכנע]] אנשים עקשנים.",
+"It is hard to persuade stubborn people."
+]
+]
+},
+"utilize": {
+"e": [
+[
+"They utilize solar energy.",
+"הם משתמשים באנרגיית השמש.",
+1
+],
+[
+"We must utilize every tool.",
+"אנחנו חייבים להשתמש בכל כלי.",
+1
+],
+[
+"The hospital utilizes robots to deliver medicine to the rooms.",
+"בית החולים משתמש ברובוטים כדי להביא תרופות לחדרים.",
+2
+]
+],
+"h": [
+[
+"הבנאי [[השתמש]] באבנים ישנות.",
+"The builder utilized old stones."
+],
+[
+"הצוות [[השתמש]] בתוכנה חדשה.",
+"The team utilized new software."
+]
+]
+},
+"emphasize": {
+"e": [
+[
+"I want to emphasize this point.",
+"אני רוצה להדגיש את הנקודה הזו.",
+1
+],
+[
+"She emphasized the word \"never\".",
+"היא הדגישה את המילה \"אף פעם\".",
+1
+],
+[
+"The doctor emphasized the need for daily exercise.",
+"הרופא הדגיש את הצורך בפעילות גופנית יומית.",
+2
+]
+],
+"h": [
+[
+"חשוב [[להדגיש]] שהשירות חינם.",
+"It is important to emphasize that the service is free."
+],
+[
+"הצבע האדום עוזר [[להדגיש]] את הכותרת.",
+"The red color helps emphasize the title."
+]
+]
+},
+"nobility": {
+"e": [
+[
+"He came from the nobility.",
+"הוא בא מהאצולה.",
+1
+],
+[
+"Only the nobility could own land.",
+"רק האצולה יכלה להחזיק באדמות.",
+1
+],
+[
+"The French nobility lost its power after the revolution.",
+"האצולה הצרפתית איבדה את כוחה אחרי המהפכה.",
+2
+]
+],
+"h": [
+[
+"המלך הזמין את ה[[אצולה]] לנשף.",
+"The king invited the nobility to a ball."
+],
+[
+"ה[[אצולה]] לא שילמה מיסים.",
+"The nobility did not pay taxes."
+]
+]
+},
+"playwright": {
+"e": [
+[
+"The playwright wrote thirty plays.",
+"המחזאי כתב שלושים מחזות.",
+1
+],
+[
+"She is a young playwright from Haifa.",
+"היא מחזאית צעירה מחיפה.",
+1
+],
+[
+"The playwright sat in the audience and watched the actors nervously.",
+"המחזאי ישב בקהל וצפה בשחקנים בלחץ.",
+2
+]
+],
+"h": [
+[
+"ה[[מחזאי]] שינה את סוף ההצגה.",
+"The playwright changed the end of the show."
+],
+[
+"הוא [[מחזאי]] וגם במאי.",
+"He is a playwright and also a director."
+]
+]
+},
+"specialize": {
+"e": [
+[
+"This shop specializes in cheese.",
+"החנות הזו מתמחה בגבינות.",
+1
+],
+[
+"He specializes in family law.",
+"הוא מתמחה בדיני משפחה.",
+1
+],
+[
+"After medical school, she decided to specialize in children's diseases.",
+"אחרי לימודי הרפואה, היא החליטה להתמחות במחלות ילדים.",
+2
+]
+],
+"h": [
+[
+"היא רוצה [[להתמחות]] בעיצוב אתרים.",
+"She wants to specialize in website design."
+],
+[
+"הטבח בחר [[להתמחות]] בקינוחים.",
+"The chef chose to specialize in desserts."
+]
+]
+},
+"feature#2": {
+"e": [
+[
+"The best feature of the house is the view.",
+"התכונה הטובה ביותר של הבית היא הנוף.",
+1
+],
+[
+"A long neck is a feature of the giraffe.",
+"צוואר ארוך הוא מאפיין של הג'ירפה.",
+1
+],
+[
+"Safety features make this car more expensive than others.",
+"מאפייני בטיחות הופכים את המכונית הזו ליקרה מאחרות.",
+2
+]
+],
+"h": [
+[
+"החריזה היא [[מאפיין]] של השיר.",
+"Rhyme is a feature of the poem."
+],
+[
+"גג אדום הוא [[מאפיין]] של הבתים בכפר.",
+"A red roof is a feature of the houses in the village."
+]
+]
+},
+"sign#1": {
+"e": [
+[
+"Smoke is a sign of fire.",
+"עשן הוא סימן לאש.",
+1
+],
+[
+"A smile is a good sign.",
+"חיוך הוא סימן טוב.",
+1
+],
+[
+"The first sign of the illness is a high fever.",
+"הסימן הראשון למחלה הוא חום גבוה.",
+2
+]
+],
+"h": [
+[
+"זה [[סימן]] שהיא אוהבת אותך.",
+"It is a sign that she loves you."
+],
+[
+"אין שום [[סימן]] לגשם.",
+"There is no sign of rain."
+]
+]
+},
+"build#0": {
+"e": [
+[
+"Birds build nests in trees.",
+"ציפורים בונות קנים בעצים.",
+1
+],
+[
+"They built the school last year.",
+"הם בנו את בית הספר בשנה שעברה.",
+1
+],
+[
+"The city plans to build a new hospital near the airport.",
+"העיר מתכננת לבנות בית חולים חדש ליד שדה התעופה.",
+2
+]
+],
+"h": [
+[
+"הילדים אוהבים [[לבנות]] ארמונות בחול.",
+"The kids love to build castles in the sand."
+],
+[
+"לקח שנה [[לבנות]] את הסירה.",
+"It took a year to build the boat."
+]
+]
+},
+"range#1": {
+"e": [
+[
+"The enemy was out of range.",
+"האויב היה מחוץ לטווח.",
+1
+],
+[
+"The price range is wide.",
+"טווח המחירים רחב.",
+1
+],
+[
+"Children in this age range need ten hours of sleep.",
+"ילדים בטווח הגילאים הזה צריכים עשר שעות שינה.",
+2
+]
+],
+"h": [
+[
+"ה[[טווח]] של השלט הוא חמישה מטרים.",
+"The range of the remote is five meters."
+],
+[
+"הטמפרטורה נמצאת ב[[טווח]] הרגיל.",
+"The temperature is within the normal range."
+]
+]
+},
+"as long as": {
+"e": [
+[
+"I will wait as long as you need.",
+"אני אחכה כל עוד תצטרכי.",
+1
+],
+[
+"You can go out as long as you are back by ten.",
+"את יכולה לצאת כל עוד תחזרי עד עשר.",
+1
+],
+[
+"The dog is friendly as long as nobody touches its food.",
+"הכלב ידידותי כל עוד אף אחד לא נוגע באוכל שלו.",
+2
+]
+],
+"h": [
+[
+"אפשר לשחק בכדור [[כל עוד]] לא שוברים כלום.",
+"You may play ball as long as nothing gets broken."
+],
+[
+"אני מרוצה [[כל עוד]] הילדים בריאים.",
+"I am happy as long as the children are healthy."
+]
+]
+},
+"in case": {
+"e": [
+[
+"Call this number in case of fire.",
+"התקשרי למספר הזה במקרה של שריפה.",
+1
+],
+[
+"Pack some food in case you get hungry on the road.",
+"ארזי קצת אוכל למקרה שתהיי רעבה בדרך.",
+1
+],
+[
+"Keep a copy of the key at your neighbor's house in case you lose yours.",
+"שמרי עותק של המפתח אצל השכן למקרה שתאבדי את שלך.",
+2
+]
+],
+"h": [
+[
+"ארזתי סוודר [[במקרה]] שיהיה קר.",
+"I packed a sweater in case it gets cold."
+],
+[
+"[[במקרה]] של בעיה, פני אליי.",
+"In case of a problem, come to me."
+]
+]
+},
+"community": {
+"e": [
+[
+"The whole community came to the event.",
+"כל הקהילה הגיעה לאירוע.",
+1
+],
+[
+"She lives in a small farming community.",
+"היא גרה בקהילה חקלאית קטנה.",
+1
+],
+[
+"The community raised money to rebuild the school after the flood.",
+"הקהילה גייסה כסף כדי לבנות מחדש את בית הספר אחרי השיטפון.",
+2
+]
+],
+"h": [
+[
+"ה[[קהילה]] ארגנה שוק ספרים.",
+"The community organized a book fair."
+],
+[
+"הוא תורם ל[[קהילה]] שלו.",
+"He gives back to his community."
+]
+]
+},
+"West": {
+"e": [
+[
+"They traveled from East to West.",
+"הם נסעו ממזרח למערב.",
+1
+],
+[
+"Strong winds blow from the West.",
+"רוחות חזקות נושבות מהמערב.",
+1
+],
+[
+"Many families moved to the West to look for gold.",
+"משפחות רבות עברו למערב כדי לחפש זהב.",
+2
+]
+],
+"h": [
+[
+"העיר נמצאת ב[[מערב]] המדינה.",
+"The city is in the West of the country."
+],
+[
+"נסענו ל[[מערב]] לכיוון הים.",
+"We drove West toward the ocean."
+]
+]
+},
+"field#0": {
+"e": [
+[
+"He is an expert in his field.",
+"הוא מומחה בתחום שלו.",
+1
+],
+[
+"What field do you work in?",
+"באיזה תחום את עובדת?",
+1
+],
+[
+"There have been great discoveries in the field of physics.",
+"היו תגליות גדולות בתחום הפיזיקה.",
+2
+]
+],
+"h": [
+[
+"היא מובילה ב[[תחום]] ההייטק.",
+"She is a leader in the field of high tech."
+],
+[
+"זה [[תחום]] חדש ומרתק.",
+"It is a new and exciting field."
+]
+]
+},
+"town": {
+"e": [
+[
+"There is one cinema in our town.",
+"יש קולנוע אחד בעיירה שלנו.",
+1
+],
+[
+"The town is quiet at night.",
+"העיירה שקטה בלילה.",
+1
+],
+[
+"The river divides the town into two parts.",
+"הנהר מחלק את העיירה לשני חלקים.",
+2
+]
+],
+"h": [
+[
+"כל ה[[עיירה]] דיברה על החתונה.",
+"The whole town talked about the wedding."
+],
+[
+"הם עברו ל[[עיירה]] ליד הגבול.",
+"They moved to a town near the border."
+]
+]
+},
+"fall": {
+"e": [
+[
+"School starts in the fall.",
+"בית הספר מתחיל בסתיו.",
+1
+],
+[
+"I love the cool air of fall.",
+"אני אוהבת את האוויר הקריר של הסתיו.",
+1
+],
+[
+"Farmers pick apples and pumpkins in the fall.",
+"חקלאים קוטפים תפוחים ודלעות בסתיו.",
+2
+]
+],
+"h": [
+[
+"הם מתחתנים ב[[סתיו]].",
+"They are getting married in the fall."
+],
+[
+"ה[[סתיו]] הגיע מוקדם השנה.",
+"Fall came early this year."
+]
+]
+},
+"release": {
+"e": [
+[
+"The judge released the prisoner.",
+"השופט שחרר את האסיר.",
+1
+],
+[
+"Release the button slowly.",
+"שחררי את הכפתור לאט.",
+1
+],
+[
+"The hospital released him three days after the operation.",
+"בית החולים שחרר אותו שלושה ימים אחרי הניתוח.",
+2
+]
+],
+"h": [
+[
+"החוטפים הסכימו [[לשחרר]] את הילד.",
+"The kidnappers agreed to release the boy."
+],
+[
+"הם רוצים [[לשחרר]] את הדולפין לים.",
+"They want to release the dolphin into the sea."
+]
+]
+},
+"foreign": {
+"e": [
+[
+"I love foreign food.",
+"אני אוהבת אוכל זר.",
+1
+],
+[
+"She married a foreign man.",
+"היא התחתנה עם גבר זר.",
+1
+],
+[
+"Learning a foreign language opens many doors.",
+"לימוד שפה זרה פותח דלתות רבות.",
+2
+]
+],
+"h": [
+[
+"הוא דיבר במבטא [[זר]].",
+"He spoke with a foreign accent."
+],
+[
+"סטודנט [[זר]] גר בדירה למעלה.",
+"A foreign student lives in the flat upstairs."
+]
+]
+},
+"unless": {
+"e": [
+[
+"We will be late unless we leave now.",
+"אנחנו נאחר אלא אם כן נצא עכשיו.",
+1
+],
+[
+"He never talks unless you ask him something.",
+"הוא אף פעם לא מדבר אלא אם כן שואלים אותו משהו.",
+1
+],
+[
+"The plant will die unless it gets water every day.",
+"הצמח ימות אלא אם כן יקבל מים בכל יום.",
+2
+]
+],
+"h": [
+[
+"אל תפתחי את הדלת [[אלא אם כן]] את מכירה את האדם.",
+"Don't open the door unless you know the person."
+],
+[
+"לא אסלח לו [[אלא אם כן]] יתנצל.",
+"I won't forgive him unless he says sorry."
+]
+]
+},
+"doubt": {
+"e": [
+[
+"There is no doubt about it.",
+"אין ספק לגבי זה.",
+1
+],
+[
+"I doubt his story.",
+"אני מטילה ספק בסיפור שלו.",
+1
+],
+[
+"Some scientists doubt that life exists on other planets.",
+"כמה מדענים מטילים ספק בכך שיש חיים בכוכבי לכת אחרים.",
+2
+]
+],
+"h": [
+[
+"אם יש [[ספק]], שאלי את הרופא.",
+"If there is any doubt, ask the doctor."
+],
+[
+"יש לי [[ספק]] אם הוא יגיע.",
+"I have a doubt whether he will come."
+]
+]
+},
+"award": {
+"e": [
+[
+"He got an award for bravery.",
+"הוא קיבל פרס על אומץ.",
+1
+],
+[
+"The school awards a prize to the best student.",
+"בית הספר מעניק פרס לתלמיד הטוב ביותר.",
+1
+],
+[
+"The film received an award for its wonderful music.",
+"הסרט קיבל פרס על המוזיקה הנפלאה שלו.",
+2
+]
+],
+"h": [
+[
+"ה[[פרס]] עומד על המדף שלה.",
+"The award stands on her shelf."
+],
+[
+"זה ה[[פרס]] הגדול ביותר בענף.",
+"It is the biggest award in the business."
+]
+]
+},
+"native#0": {
+"e": [
+[
+"He is a native of Brazil.",
+"הוא יליד ברזיל.",
+1
+],
+[
+"The native people welcomed the sailors.",
+"האנשים המקומיים קיבלו את פני המלחים.",
+1
+],
+[
+"The island's native population lived mostly from fishing.",
+"האוכלוסייה המקומית של האי חיה בעיקר מדיג.",
+2
+]
+],
+"h": [
+[
+"היא [[ילידת]] ירושלים.",
+"She is a native of Jerusalem."
+],
+[
+"מדריך [[מקומי]] הוביל אותנו ביער.",
+"A native guide led us through the jungle."
+]
+]
+},
+"route": {
+"e": [
+[
+"The bus changed its route.",
+"האוטובוס שינה את המסלול שלו.",
+1
+],
+[
+"Which route did you take?",
+"באיזה מסלול נסעת?",
+1
+],
+[
+"Traders used this route to carry silk and spices.",
+"סוחרים השתמשו במסלול הזה כדי להוביל משי ותבלינים.",
+2
+]
+],
+"h": [
+[
+"ה[[מסלול]] עובר בשלושה כפרים.",
+"The route passes three villages."
+],
+[
+"המפה מראה [[מסלול]] קצר יותר.",
+"The map shows a shorter route."
+]
+]
+},
+"recommend": {
+"e": [
+[
+"I recommend the fish.",
+"אני ממליצה על הדג.",
+1
+],
+[
+"My friend recommended this hotel.",
+"חבר שלי המליץ על המלון הזה.",
+1
+],
+[
+"Doctors recommend eating fruit and vegetables every day.",
+"רופאים ממליצים לאכול פירות וירקות בכל יום.",
+2
+]
+],
+"h": [
+[
+"אני יכולה [[להמליץ]] על מורה לפסנתר.",
+"I can recommend a piano teacher."
+],
+[
+"ביקשתי ממנו [[להמליץ]] על יין.",
+"I asked him to recommend a wine."
+]
+]
+},
+"familiar": {
+"e": [
+[
+"That song sounds familiar.",
+"השיר הזה נשמע מוכר.",
+1
+],
+[
+"A familiar voice called from the garden.",
+"קול מוכר קרא מהגינה.",
+1
+],
+[
+"The streets looked familiar, although I had not been there for years.",
+"הרחובות נראו מוכרים, למרות שלא הייתי שם שנים.",
+2
+]
+],
+"h": [
+[
+"השם שלו [[מוכר]] לי.",
+"His name is familiar to me."
+],
+[
+"ריח [[מוכר]] הגיע מהמטבח.",
+"A familiar smell came from the kitchen."
+]
+]
+},
+"origin": {
+"e": [
+[
+"The origin of the fire is unknown.",
+"מקור השריפה אינו ידוע.",
+1
+],
+[
+"He is proud of his Greek origin.",
+"הוא גאה במוצא היווני שלו.",
+1
+],
+[
+"Scientists disagree about the origin of life on earth.",
+"מדענים חלוקים לגבי מקור החיים על כדור הארץ.",
+2
+]
+],
+"h": [
+[
+"ה[[מקור]] של המנהג הזה הוא בהודו.",
+"The origin of this custom is in India."
+],
+[
+"ה[[מוצא]] של המשפחה שלה הוא מרוקו.",
+"Her family's origin is Morocco."
+]
+]
+},
+"constant": {
+"e": [
+[
+"The machine moves at a constant speed.",
+"המכונה נעה במהירות קבועה.",
+1
+],
+[
+"She is in constant pain.",
+"היא סובלת מכאב קבוע.",
+1
+],
+[
+"The museum keeps the paintings at a constant temperature.",
+"המוזיאון שומר את הציורים בטמפרטורה קבועה.",
+2
+]
+],
+"h": [
+[
+"התינוק צריך השגחה [[רצופה]].",
+"The baby needs constant care."
+],
+[
+"ירד גשם [[רצוף]] כל הלילה.",
+"We had constant rain all night."
+]
+]
+},
+"marine": {
+"e": [
+[
+"Whales are marine mammals.",
+"לווייתנים הם יונקים ימיים.",
+1
+],
+[
+"He is a marine biologist.",
+"הוא ביולוג ימי.",
+1
+],
+[
+"Plastic in the ocean is a danger to marine life.",
+"פלסטיק באוקיינוס הוא סכנה לחיים הימיים.",
+2
+]
+],
+"h": [
+[
+"האלמוג הוא יצור [[ימי]].",
+"Coral is a marine creature."
+],
+[
+"הם הקימו פארק [[ימי]] ליד האי.",
+"They created a marine park near the island."
+]
+]
+},
+"various": {
+"e": [
+[
+"I tried various ways to open it.",
+"ניסיתי מגוון דרכים לפתוח את זה.",
+1
+],
+[
+"She has various hobbies.",
+"יש לה מגוון תחביבים.",
+1
+],
+[
+"The disease can appear for various reasons.",
+"המחלה יכולה להופיע ממגוון סיבות.",
+2
+]
+],
+"h": [
+[
+"יש כאן [[מגוון]] דגים צבעוניים.",
+"There are various colorful fish here."
+],
+[
+"היא עבדה ב[[מגוון]] תפקידים.",
+"She has worked in various jobs."
+]
+]
+},
+"wear": {
+"e": [
+[
+"What will you wear tonight?",
+"מה תלבשי הערב?",
+1
+],
+[
+"He always wears black.",
+"הוא תמיד לובש שחור.",
+1
+],
+[
+"Workers must wear a helmet inside the building.",
+"עובדים חייבים ללבוש קסדה בתוך הבניין.",
+2
+]
+],
+"h": [
+[
+"אני רוצה [[ללבוש]] את השמלה האדומה.",
+"I want to wear the red dress."
+],
+[
+"קר, כדאי [[ללבוש]] מעיל.",
+"It is cold, you should wear a coat."
+]
+]
+},
+"damage": {
+"e": [
+[
+"The water damaged the floor.",
+"המים גרמו נזק לרצפה.",
+1
+],
+[
+"There is no damage to the car.",
+"אין נזק למכונית.",
+1
+],
+[
+"Smoking can damage almost every part of the body.",
+"עישון יכול לגרום נזק כמעט לכל חלק בגוף.",
+2
+]
+],
+"h": [
+[
+"הביטוח שילם על ה[[נזק]].",
+"The insurance paid for the damage."
+],
+[
+"ה[[נזק]] לגשר היה קטן.",
+"The damage to the bridge was small."
+]
+]
+},
+"wonder#1": {
+"e": [
+[
+"I wonder who that man is.",
+"אני תוהה מי האיש הזה.",
+1
+],
+[
+"She wondered where to go.",
+"היא תהתה לאן ללכת.",
+1
+],
+[
+"People have always wondered what lies beyond the stars.",
+"אנשים תמיד תהו מה נמצא מעבר לכוכבים.",
+2
+]
+],
+"h": [
+[
+"התחלתי [[לתהות]] אם טעיתי.",
+"I began to wonder if I was wrong."
+],
+[
+"לפעמים כדאי [[לתהות]] איך דברים עובדים.",
+"Sometimes it is good to wonder how things work."
+]
+]
+},
+"solution": {
+"e": [
+[
+"There must be a better solution.",
+"חייב להיות פתרון טוב יותר.",
+1
+],
+[
+"The solution is on page fifty.",
+"הפתרון נמצא בעמוד חמישים.",
+1
+],
+[
+"Building more roads is not the solution to heavy traffic.",
+"בניית עוד כבישים איננה הפתרון לפקקים כבדים.",
+2
+]
+],
+"h": [
+[
+"ה[[פתרון]] שלו היה זול ופשוט.",
+"His solution was cheap and simple."
+],
+[
+"אנחנו מחפשים [[פתרון]] הוגן לשני הצדדים.",
+"We are looking for a solution that is fair to both sides."
+]
+]
+},
+"lead, led|led": {
+"e": [
+[
+"The guide led us along a narrow path.",
+"המדריך הוביל אותנו לאורך שביל צר.",
+1
+],
+[
+"She led the team to victory.",
+"היא הובילה את הקבוצה לניצחון.",
+1
+],
+[
+"A famous scientist led the research for more than ten years.",
+"מדען מפורסם הוביל את המחקר במשך יותר מעשר שנים.",
+2
+]
+],
+"h": [
+[
+"הכלב [[הוביל]] אותנו אל הילד.",
+"The dog led us to the boy."
+],
+[
+"הוא [[הוביל]] את הצבא במלחמה.",
+"He led the army in the war."
+]
+]
+},
+"soul": {
+"e": [
+[
+"They believe the soul lives forever.",
+"הם מאמינים שהנשמה חיה לנצח.",
+1
+],
+[
+"She has a kind soul.",
+"יש לה נשמה טובה.",
+1
+],
+[
+"The poet wrote about the soul of a lonely man.",
+"המשורר כתב על נשמתו של אדם בודד.",
+2
+]
+],
+"h": [
+[
+"הוא שר עם כל ה[[נשמה]].",
+"He sings with all his soul."
+],
+[
+"יש דתות שמאמינות שגם לחיות יש [[נשמה]].",
+"Some religions teach that animals have a soul too."
+]
+]
+},
+"color#0": {
+"e": [
+[
+"She colored her hair red.",
+"היא צבעה את השיער שלה באדום.",
+1
+],
+[
+"Color the sky blue.",
+"צבעי את השמיים בכחול.",
+1
+],
+[
+"The boy colored the map so that each country looked different.",
+"הילד צבע את המפה כך שכל ארץ נראתה שונה.",
+2
+]
+],
+"h": [
+[
+"הילדה אוהבת [[לצבוע]] פרחים בספר.",
+"The girl likes to color flowers in her book."
+],
+[
+"אפשר [[לצבוע]] את הביצים בכל צבע.",
+"You can color the eggs."
+]
+]
+},
+"ship#1": {
+"e": [
+[
+"They shipped the books by plane.",
+"הם שלחו את הספרים במטוס.",
+1
+],
+[
+"We ship to every country.",
+"אנחנו שולחים לכל מדינה.",
+1
+],
+[
+"The factory ships thousands of shoes to customers in Europe.",
+"המפעל שולח אלפי נעליים ללקוחות באירופה.",
+2
+]
+],
+"h": [
+[
+"כמה עולה [[לשלוח]] את הרהיטים?",
+"How much does it cost to ship the furniture?"
+],
+[
+"החנות יכולה [[לשלוח]] את המנורה עד הבית.",
+"The shop can ship the lamp to your home."
+]
+]
+}
+}

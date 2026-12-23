@@ -1,0 +1,1757 @@
+{
+"decline#2": {
+"e": [
+[
+"He declined the job offer.",
+"הוא דחה את הצעת העבודה.",
+1
+],
+[
+"She politely declined a second piece of cake.",
+"היא דחתה בנימוס עוד פרוסת עוגה.",
+1
+],
+[
+"The minister declined to answer questions about the scandal.",
+"השר דחה את הבקשה לענות על שאלות על השערורייה.",
+2
+]
+],
+"h": [
+[
+"החלטתי [[לדחות]] את העזרה שלו.",
+"I decided to decline his help."
+],
+[
+"הוא התכוון [[לדחות]] את ההזמנה בטלפון.",
+"He meant to decline the invite by phone."
+]
+]
+},
+"period#0": {
+"e": [
+[
+"It was a happy period in my life.",
+"זו הייתה תקופה שמחה בחיים שלי.",
+1
+],
+[
+"The shop was closed for a short period.",
+"החנות הייתה סגורה לתקופה קצרה.",
+1
+],
+[
+"During this period, many families moved from villages to cities.",
+"בתקופה הזו, משפחות רבות עברו מכפרים לערים.",
+2
+]
+],
+"h": [
+[
+"הם גרו בחו\"ל ל[[תקופה]] ארוכה.",
+"They lived abroad for a long period."
+],
+[
+"זו [[תקופה]] חשובה בהיסטוריה.",
+"It is an important period in history."
+]
+]
+},
+"keep#1": {
+"e": [
+[
+"The keep was the strongest part of the castle.",
+"המצודה הפנימית הייתה החלק החזק ביותר בטירה.",
+1
+],
+[
+"Soldiers stored food in the keep.",
+"חיילים אחסנו מזון במצודה הפנימית.",
+1
+]
+],
+"h": []
+},
+"fluent": {
+"e": [
+[
+"He speaks fluent French.",
+"הוא מדבר צרפתית שוטפת.",
+1
+],
+[
+"My aunt is fluent in three languages.",
+"דודה שלי מדברת שלוש שפות באופן שוטף.",
+1
+],
+[
+"After two years in Spain, he became fluent in Spanish.",
+"אחרי שנתיים בספרד, הוא דיבר ספרדית שוטפת.",
+2
+]
+],
+"h": [
+[
+"הדיבור שלה [[שוטף]] וברור.",
+"Her speech is fluent and clear."
+],
+[
+"הוא דובר איטלקית באופן [[שוטף]].",
+"He is a fluent speaker of Italian."
+]
+]
+},
+"people": {
+"e": [
+[
+"Most people like music.",
+"רוב האנשים אוהבים מוזיקה.",
+1
+],
+[
+"The bus was full of people.",
+"האוטובוס היה מלא אנשים.",
+1
+],
+[
+"Older people often remember life before the internet.",
+"אנשים מבוגרים זוכרים לעיתים קרובות את החיים לפני האינטרנט.",
+2
+]
+],
+"h": [
+[
+"[[אנשים]] רבים חיכו מחוץ לחנות.",
+"Many people waited outside the shop."
+],
+[
+"יש [[אנשים]] שלא שותים קפה.",
+"Some people don't drink coffee."
+]
+]
+},
+"frequently": {
+"e": [
+[
+"Wash your hands frequently.",
+"שטפי ידיים לעיתים קרובות.",
+1
+],
+[
+"She frequently calls her grandmother.",
+"היא מתקשרת לעיתים קרובות לסבתא שלה.",
+1
+],
+[
+"This old computer frequently stops working in the middle of a task.",
+"המחשב הישן הזה מפסיק לעבוד לעיתים קרובות באמצע משימה.",
+2
+]
+],
+"h": [
+[
+"האוטובוסים כאן מאחרים [[לעיתים קרובות]].",
+"Buses here are frequently late."
+],
+[
+"הם [[לעיתים קרובות]] אוכלים במסעדה הזו.",
+"They frequently eat at this restaurant."
+]
+]
+},
+"wing": {
+"e": [
+[
+"The butterfly has a blue wing.",
+"לפרפר יש כנף כחולה.",
+1
+],
+[
+"I sat next to the wing of the plane.",
+"ישבתי ליד הכנף של המטוס.",
+1
+],
+[
+"The eagle spread its wings and flew over the valley.",
+"הנשר פרש את כנפיו ועף מעל העמק.",
+2
+]
+],
+"h": [
+[
+"ראיתי מנוע מתחת ל[[כנף]] של המטוס.",
+"I saw an engine under the wing of the plane."
+],
+[
+"לתרנגולת הזו יש [[כנף]] לבנה.",
+"This chicken has a white wing."
+]
+]
+},
+"work": {
+"e": [
+[
+"I have a lot of work today.",
+"יש לי הרבה עבודה היום.",
+1
+],
+[
+"They work in a hospital.",
+"הם עובדים בבית חולים.",
+1
+],
+[
+"She had to work on weekends to pay for her studies.",
+"היא הייתה צריכה לעבוד בסופי שבוע כדי לשלם על הלימודים.",
+2
+]
+],
+"h": [
+[
+"אני אוהבת [[לעבוד]] בגינה.",
+"I like to work in the garden."
+],
+[
+"ה[[עבודה]] הזו קשה אבל מעניינת.",
+"This work is hard but interesting."
+]
+]
+},
+"chemical": {
+"e": [
+[
+"This chemical smells terrible.",
+"לכימיקל הזה יש ריח נורא.",
+1
+],
+[
+"The river is full of dangerous chemicals.",
+"הנהר מלא כימיקלים מסוכנים.",
+1
+],
+[
+"A chemical reaction changed the color of the liquid.",
+"תגובה כימית שינתה את צבע הנוזל.",
+2
+]
+],
+"h": [
+[
+"הוא שפך את ה[[כימיקל]] לכיור.",
+"He poured the chemical into the sink."
+],
+[
+"זה [[כימיקל]] שמשמש לניקוי.",
+"It is a chemical used for cleaning."
+]
+]
+},
+"exact": {
+"e": [
+[
+"I don't remember her exact words.",
+"אני לא זוכרת את המילים המדויקות שלה.",
+1
+],
+[
+"We need the exact address.",
+"אנחנו צריכים את הכתובת המדויקת.",
+1
+],
+[
+"Nobody knows the exact number of victims in the disaster.",
+"אף אחד לא יודע את המספר המדויק של הקורבנות באסון.",
+2
+]
+],
+"h": [
+[
+"זה הסכום ה[[מדויק]].",
+"This is the exact amount."
+],
+[
+"תני לי תיאור [[מדויק]] של הגנב.",
+"Give me an exact description of the thief."
+]
+]
+},
+"time": {
+"e": [
+[
+"It is time for bed.",
+"הגיע הזמן לישון.",
+1
+],
+[
+"We had very little time in Rome.",
+"היה לנו מעט מאוד זמן ברומא.",
+1
+],
+[
+"Learning a language takes time and a lot of patience.",
+"ללמוד שפה דורש זמן והרבה סבלנות.",
+2
+]
+],
+"h": [
+[
+"אין לנו מספיק [[זמן]] לסיים.",
+"We don't have enough time to finish."
+],
+[
+"ה[[זמן]] עובר מהר כשנהנים.",
+"Time passes quickly when you have fun."
+]
+]
+},
+"singer": {
+"e": [
+[
+"The singer forgot the words.",
+"הזמרת שכחה את המילים.",
+1
+],
+[
+"My brother wants to be a singer.",
+"אחי רוצה להיות זמר.",
+1
+],
+[
+"Thousands of fans waited outside the hotel to see the singer.",
+"אלפי מעריצים חיכו מחוץ למלון כדי לראות את הזמר.",
+2
+]
+],
+"h": [
+[
+"ה[[זמר]] עלה לבמה עם גיטרה.",
+"The singer came on stage with a guitar."
+],
+[
+"הקול של ה[[זמר]] הזה עמוק.",
+"This singer has a deep voice."
+]
+]
+},
+"soldier": {
+"e": [
+[
+"Her son is a soldier.",
+"הבן שלה חייל.",
+1
+],
+[
+"The soldier carried a heavy bag.",
+"החייל סחב תיק כבד.",
+1
+],
+[
+"A wounded soldier was taken to the hospital by helicopter.",
+"חייל פצוע נלקח לבית החולים במסוק.",
+2
+]
+],
+"h": [
+[
+"ה[[חייל]] כתב מכתב להורים שלו.",
+"The soldier wrote a letter to his parents."
+],
+[
+"[[חייל]] צעיר ישן ברכבת.",
+"A young soldier slept on the train."
+]
+]
+},
+"speak, spoke|speak": {
+"e": [
+[
+"Please speak slowly.",
+"בבקשה דברי לאט.",
+1
+],
+[
+"I want to speak to the manager.",
+"אני רוצה לדבר עם המנהל.",
+1
+],
+[
+"She was too nervous to speak in front of the class.",
+"היא הייתה לחוצה מדי מכדי לדבר מול הכיתה.",
+2
+]
+],
+"h": [
+[
+"התינוק עוד לא יודע [[לדבר]].",
+"The baby can't speak yet."
+],
+[
+"אסור [[לדבר]] בספרייה.",
+"You must not speak in the library."
+]
+]
+},
+"main": {
+"e": [
+[
+"The main character is a young girl.",
+"הדמות העיקרית היא ילדה צעירה.",
+1
+],
+[
+"What is the main idea of the text?",
+"מה הרעיון העיקרי של הטקסט?",
+1
+],
+[
+"The main reason for his success is hard work.",
+"הסיבה העיקרית להצלחה שלו היא עבודה קשה.",
+2
+]
+],
+"h": [
+[
+"זה החלק ה[[עיקרי]] של הספר.",
+"This is the main part of the book."
+],
+[
+"התפקיד ה[[עיקרי]] שלה הוא לעזור ללקוחות.",
+"Her main job is to help customers."
+]
+]
+},
+"country#0": {
+"e": [
+[
+"Which country do you want to visit?",
+"באיזו ארץ את רוצה לבקר?",
+1
+],
+[
+"Japan is a beautiful country.",
+"יפן היא ארץ יפה.",
+1
+],
+[
+"Many workers send money to their families in another country.",
+"עובדים רבים שולחים כסף למשפחות שלהם בארץ אחרת.",
+2
+]
+],
+"h": [
+[
+"הוא עבר לגור ב[[ארץ]] חמה.",
+"He moved to a hot country."
+],
+[
+"כל [[ארץ]] שלחה ספורטאי אחד.",
+"Each country sent one athlete."
+]
+]
+},
+"new": {
+"e": [
+[
+"She bought a new coat.",
+"היא קנתה מעיל חדש.",
+1
+],
+[
+"There is a new student in class.",
+"יש תלמיד חדש בכיתה.",
+1
+],
+[
+"The new law will change the lives of many workers.",
+"החוק החדש ישנה את חייהם של עובדים רבים.",
+2
+]
+],
+"h": [
+[
+"נפתח בית קפה [[חדש]] ברחוב שלנו.",
+"A new café opened on our street."
+],
+[
+"השכן ה[[חדש]] מנגן בפסנתר.",
+"The new neighbor plays the piano."
+]
+]
+},
+"because": {
+"e": [
+[
+"We were late because we missed the bus.",
+"איחרנו בגלל שפספסנו את האוטובוס.",
+1
+],
+[
+"I can't come because I have a test.",
+"אני לא יכולה לבוא בגלל שיש לי מבחן.",
+1
+],
+[
+"The flight was canceled because the storm was too strong.",
+"הטיסה בוטלה בגלל שהסופה הייתה חזקה מדי.",
+2
+]
+],
+"h": [
+[
+"המשחק נדחה [[בגלל]] שירד גשם.",
+"The game was moved because it rained."
+],
+[
+"היא בכתה [[בגלל]] שהסרט היה עצוב.",
+"She cried because the movie was sad."
+]
+]
+},
+"great": {
+"e": [
+[
+"You did a great job!",
+"עשית עבודה מעולה!",
+1
+],
+[
+"It is a great restaurant.",
+"זו מסעדה מעולה.",
+1
+],
+[
+"Building the bridge was a great challenge for the engineers.",
+"בניית הגשר הייתה אתגר גדול למהנדסים.",
+2
+]
+],
+"h": [
+[
+"יש לי רעיון [[מעולה]] לטיול.",
+"I have a great idea for a trip."
+],
+[
+"המשחק היה [[מעולה]].",
+"The game was great."
+]
+]
+},
+"attitude": {
+"e": [
+[
+"I don't like his attitude.",
+"אני לא אוהבת את הגישה שלו.",
+1
+],
+[
+"Your attitude at work is important.",
+"הגישה שלך בעבודה חשובה.",
+1
+],
+[
+"Her attitude toward money changed after she lost her job.",
+"הגישה שלה לכסף השתנתה אחרי שאיבדה את העבודה.",
+2
+]
+],
+"h": [
+[
+"ה[[גישה]] שלה ללימודים השתפרה.",
+"Her attitude to school got better."
+],
+[
+"ה[[גישה]] הזו לא תעזור לך להצליח.",
+"This attitude won't help you succeed."
+]
+]
+},
+"essential": {
+"e": [
+[
+"Good shoes are essential for hiking.",
+"נעליים טובות חיוניות לטיולים.",
+1
+],
+[
+"Sleep is essential.",
+"שינה היא חיונית.",
+1
+],
+[
+"It is essential to read the contract before you sign it.",
+"חיוני לקרוא את החוזה לפני שחותמים עליו.",
+2
+]
+],
+"h": [
+[
+"דרכון הוא מסמך [[חיוני]] לנסיעה.",
+"A passport is essential for travel."
+],
+[
+"ויטמין C [[חיוני]] לגוף.",
+"Vitamin C is essential for the body."
+]
+]
+},
+"tiny": {
+"e": [
+[
+"A tiny insect landed on my hand.",
+"חרק קטנטן נחת על היד שלי.",
+1
+],
+[
+"The baby has tiny fingers.",
+"לתינוק יש אצבעות קטנטנות.",
+1
+],
+[
+"The village is so tiny that it has only one street.",
+"הכפר כל כך קטנטן שיש בו רק רחוב אחד.",
+2
+]
+],
+"h": [
+[
+"מצאתי חור [[קטנטן]] בחולצה.",
+"I found a tiny hole in my shirt."
+],
+[
+"הגור ה[[קטנטן]] ישן בסל.",
+"The tiny puppy slept in a basket."
+]
+]
+},
+"universe": {
+"e": [
+[
+"How old is the universe?",
+"בן כמה היקום?",
+1
+],
+[
+"There are billions of stars in the universe.",
+"יש מיליארדי כוכבים ביקום.",
+1
+],
+[
+"Scientists still do not know how the universe began.",
+"מדענים עדיין לא יודעים איך היקום התחיל.",
+2
+]
+],
+"h": [
+[
+"האם אנחנו לבד ב[[יקום]]?",
+"Are we alone in the universe?"
+],
+[
+"הספר מסביר את סודות ה[[יקום]].",
+"The book explains the secrets of the universe."
+]
+]
+},
+"different": {
+"e": [
+[
+"The twins look different.",
+"התאומים נראים שונים.",
+1
+],
+[
+"I want a different color.",
+"אני רוצה צבע שונה.",
+1
+],
+[
+"Life in the city and life on a farm are very different.",
+"החיים בעיר והחיים בחווה שונים מאוד.",
+2
+]
+],
+"h": [
+[
+"הטעם של התה הזה [[שונה]].",
+"This tea has a different taste."
+],
+[
+"כל פתית שלג [[שונה]].",
+"Every snowflake is different."
+]
+]
+},
+"children": {
+"e": [
+[
+"They have three children.",
+"יש להם שלושה ילדים.",
+1
+],
+[
+"Children love animals.",
+"ילדים אוהבים חיות.",
+1
+],
+[
+"The museum offers free lessons for children during the summer.",
+"המוזיאון מציע שיעורים חינם לילדים במהלך הקיץ.",
+2
+]
+],
+"h": [
+[
+"ה[[ילדים]] ישנים עכשיו.",
+"The children are sleeping now."
+],
+[
+"יש יותר מדי [[ילדים]] בכיתה הזו.",
+"There are too many children in this class."
+]
+]
+},
+"wild#0": {
+"e": [
+[
+"Wolves are wild animals.",
+"זאבים הם חיות פראיות.",
+1
+],
+[
+"Don't feed wild birds.",
+"אל תאכילו ציפורים פראיות.",
+1
+],
+[
+"Wild flowers cover the hills every spring.",
+"פרחים פראיים מכסים את הגבעות בכל אביב.",
+2
+]
+],
+"h": [
+[
+"ראינו חתול [[פראי]] במדבר.",
+"A wild cat lives in this desert."
+],
+[
+"קשה לאלף כלב [[פראי]].",
+"It is hard to train a wild dog."
+]
+]
+},
+"last#0": {
+"e": [
+[
+"I ate the last cookie.",
+"אכלתי את העוגייה האחרונה.",
+1
+],
+[
+"He was the last person to leave.",
+"הוא היה האדם האחרון שעזב.",
+1
+],
+[
+"The last train to the city leaves at midnight.",
+"הרכבת האחרונה לעיר יוצאת בחצות.",
+2
+]
+],
+"h": [
+[
+"זה היום ה[[אחרון]] של החופשה.",
+"This is the last day of the vacation."
+],
+[
+"היא ענתה על הסעיף ה[[אחרון]].",
+"She answered the last item."
+]
+]
+},
+"art": {
+"e": [
+[
+"She studies art in Paris.",
+"היא לומדת אמנות בפריז.",
+1
+],
+[
+"There is a lot of art on these walls.",
+"יש הרבה אמנות על הקירות האלה.",
+1
+],
+[
+"The city spends money on public art such as statues.",
+"העיר מוציאה כסף על אמנות ציבורית כמו פסלים.",
+2
+]
+],
+"h": [
+[
+"המורה ל[[אמנות]] ביקש שנביא צבעים.",
+"The art teacher asked us to bring paint."
+],
+[
+"הוא אוסף [[אמנות]] עתיקה.",
+"He collects ancient art."
+]
+]
+},
+"goods": {
+"e": [
+[
+"The truck carries goods.",
+"המשאית מובילה סחורה.",
+1
+],
+[
+"The goods arrived late.",
+"הסחורה הגיעה באיחור.",
+1
+],
+[
+"Many of the goods in this shop come from China.",
+"חלק גדול מהסחורה בחנות הזו מגיע מסין.",
+2
+]
+],
+"h": [
+[
+"ה[[סחורה]] נמצאת במחסן.",
+"The goods are in the warehouse."
+],
+[
+"הם מוכרים [[סחורה]] זולה בשוק.",
+"They sell cheap goods at the market."
+]
+]
+},
+"skill": {
+"e": [
+[
+"Cooking is a useful skill.",
+"בישול הוא מיומנות שימושית.",
+1
+],
+[
+"She plays chess with great skill.",
+"היא משחקת שחמט במיומנות רבה.",
+1
+],
+[
+"The job requires computer skills and good English.",
+"העבודה דורשת מיומנויות מחשב ואנגלית טובה.",
+2
+]
+],
+"h": [
+[
+"נהיגה היא [[מיומנות]] שצריך לתרגל.",
+"Driving is a skill you need to practice."
+],
+[
+"הוא תיקן את השעון ב[[מיומנות]].",
+"He fixed the watch with skill."
+]
+]
+},
+"ticket": {
+"e": [
+[
+"Don't lose your ticket.",
+"אל תאבדי את הכרטיס שלך.",
+1
+],
+[
+"How much is a train ticket?",
+"כמה עולה כרטיס לרכבת?",
+1
+],
+[
+"You can save money if you buy your plane ticket early.",
+"אפשר לחסוך כסף אם קונים את כרטיס הטיסה מוקדם.",
+2
+]
+],
+"h": [
+[
+"יש לי [[כרטיס]] אחד מיותר להצגה.",
+"I have one extra ticket for the show."
+],
+[
+"הראיתי את ה[[כרטיס]] לשומר.",
+"I showed my ticket to the guard."
+]
+]
+},
+"even#0": {
+"e": [
+[
+"It is cold here even in summer.",
+"קר כאן אפילו בקיץ.",
+1
+],
+[
+"He didn't even say goodbye.",
+"הוא אפילו לא אמר שלום.",
+1
+],
+[
+"Even experts find it hard to predict the weather.",
+"אפילו מומחים מתקשים לחזות את מזג האוויר.",
+2
+]
+],
+"h": [
+[
+"היא עובדת [[אפילו]] בשבת.",
+"She works even on Saturday."
+],
+[
+"[[אפילו]] הכלב לא רצה לאכול את זה.",
+"Even the dog didn't want to eat it."
+]
+]
+},
+"distance": {
+"e": [
+[
+"The distance between the towns is short.",
+"המרחק בין העיירות קצר.",
+1
+],
+[
+"Keep a safe distance from the fire.",
+"שמרי על מרחק בטוח מהאש.",
+1
+],
+[
+"From a distance, the island looked like a sleeping animal.",
+"ממרחק, האי נראה כמו חיה ישנה.",
+2
+]
+],
+"h": [
+[
+"ה[[מרחק]] מהבית לעבודה הוא חמישה קילומטרים.",
+"The distance from home to work is five kilometers."
+],
+[
+"היא רצה [[מרחק]] גדול כל בוקר.",
+"She runs a long distance every morning."
+]
+]
+},
+"editor": {
+"e": [
+[
+"She is the editor of a magazine.",
+"היא העורכת של מגזין.",
+1
+],
+[
+"The editor changed the title.",
+"העורך שינה את הכותרת.",
+1
+],
+[
+"The editor asked the writer to make the story shorter.",
+"העורך ביקש מהסופר לקצר את הסיפור.",
+2
+]
+],
+"h": [
+[
+"ה[[עורך]] מצא שגיאת כתיב.",
+"The editor found a spelling mistake."
+],
+[
+"שלחתי את הספר ל[[עורך]].",
+"I sent the book to the editor."
+]
+]
+},
+"large": {
+"e": [
+[
+"I ordered a large pizza.",
+"הזמנתי פיצה גדולה.",
+1
+],
+[
+"A large crowd stood in the square.",
+"קהל גדול עמד בכיכר.",
+1
+],
+[
+"The company made a large mistake when it raised its prices.",
+"החברה עשתה טעות גדולה כשהעלתה את המחירים.",
+2
+]
+],
+"h": [
+[
+"יש להם כלב [[גדול]] ושחור.",
+"They have a large black dog."
+],
+[
+"צריך סיר [[גדול]] יותר למרק.",
+"We need a larger pot for the soup."
+]
+]
+},
+"number": {
+"e": [
+[
+"Choose a number from one to ten.",
+"בחרי מספר מאחת עד עשר.",
+1
+],
+[
+"The bus number is 18.",
+"מספר האוטובוס הוא 18.",
+1
+],
+[
+"The number of tourists grows every year.",
+"מספר התיירים גדל בכל שנה.",
+2
+]
+],
+"h": [
+[
+"שבע הוא ה[[מספר]] האהוב עליי.",
+"Seven is my favorite number."
+],
+[
+"כתבי את ה[[מספר]] על הדף.",
+"Write the number on the page."
+]
+]
+},
+"problem": {
+"e": [
+[
+"What is the problem?",
+"מה הבעיה?",
+1
+],
+[
+"He solved a difficult problem in math.",
+"הוא פתר בעיה קשה במתמטיקה.",
+1
+],
+[
+"Lack of water is a serious problem in many villages.",
+"מחסור במים הוא בעיה חמורה בכפרים רבים.",
+2
+]
+],
+"h": [
+[
+"יש [[בעיה]] קטנה עם ההזמנה.",
+"There is a small problem with the order."
+],
+[
+"הרעש בלילה הוא [[בעיה]] לשכנים.",
+"The noise at night is a problem for the neighbors."
+]
+]
+},
+"made": {
+"e": [
+[
+"He made a mistake.",
+"הוא עשה טעות.",
+1
+],
+[
+"We made a snowman.",
+"עשינו איש שלג.",
+1
+],
+[
+"The children made so much noise that the baby woke up.",
+"הילדים עשו כל כך הרבה רעש שהתינוק התעורר.",
+2
+]
+],
+"h": [
+[
+"הוא [[עשה]] סלט לארוחת הערב.",
+"He made a salad for dinner."
+],
+[
+"מי [[עשה]] את הבלגן הזה?",
+"Who made this mess?"
+]
+]
+},
+"during": {
+"e": [
+[
+"It rained during the night.",
+"ירד גשם במשך הלילה.",
+1
+],
+[
+"Don't talk during the test.",
+"אל תדברו במשך המבחן.",
+1
+],
+[
+"During the war, food was very expensive.",
+"במשך המלחמה, האוכל היה יקר מאוד.",
+2
+]
+],
+"h": [
+[
+"הטלפון שלה צלצל [[תוך כדי]] ההופעה.",
+"Her phone rang during the show."
+],
+[
+"היא רשמה הערות [[תוך כדי]] ההרצאה.",
+"She took notes during the lecture."
+]
+]
+},
+"lie, lay|lie": {
+"e": [
+[
+"Lie on your back.",
+"שכבי על הגב.",
+1
+],
+[
+"The dog likes to lie in the sun.",
+"הכלב אוהב לשכב בשמש.",
+1
+],
+[
+"The doctor told him to lie down until the pain stopped.",
+"הרופא אמר לו לשכב עד שהכאב יפסיק.",
+2
+]
+],
+"h": [
+[
+"אני צריכה [[לשכב]] קצת במיטה.",
+"I need to lie in bed for a while."
+],
+[
+"החתול אוהב [[לשכב]] על המקלדת.",
+"The cat likes to lie on the keyboard."
+]
+]
+},
+"although": {
+"e": [
+[
+"Although it was cold, we swam.",
+"למרות שהיה קר, שחינו.",
+1
+],
+[
+"I like him, although he talks too much.",
+"אני מחבבת אותו, למרות שהוא מדבר יותר מדי.",
+1
+],
+[
+"Although the car is old, it has never broken down.",
+"למרות שהמכונית ישנה, היא מעולם לא התקלקלה.",
+2
+]
+],
+"h": [
+[
+"[[למרות ש]]אכלתי, אני עדיין רעבה.",
+"Although I ate, I am still hungry."
+],
+[
+"היא חייכה, [[למרות ש]]היא הייתה עצובה.",
+"She smiled, although she was sad."
+]
+]
+},
+"question#1": {
+"e": [
+[
+"That is a good question.",
+"זו שאלה טובה.",
+1
+],
+[
+"Nobody answered my question.",
+"אף אחד לא ענה על השאלה שלי.",
+1
+],
+[
+"The most difficult question on the test was about history.",
+"השאלה הכי קשה במבחן הייתה על היסטוריה.",
+2
+]
+],
+"h": [
+[
+"יש לי [[שאלה]] אחת אחרונה.",
+"I have one last question."
+],
+[
+"ה[[שאלה]] הזו לא ברורה.",
+"This question is not clear."
+]
+]
+},
+"run, ran|run": {
+"e": [
+[
+"Don't run near the pool.",
+"אל תרוצי ליד הבריכה.",
+1
+],
+[
+"I can run five kilometers.",
+"אני יכולה לרוץ חמישה קילומטרים.",
+1
+],
+[
+"The children began to run when they heard the bell.",
+"הילדים התחילו לרוץ כששמעו את הפעמון.",
+2
+]
+],
+"h": [
+[
+"הכלב אוהב [[לרוץ]] אחרי כדורים.",
+"The dog likes to run after balls."
+],
+[
+"היינו צריכים [[לרוץ]] לתחנה.",
+"We had to run to the station."
+]
+]
+},
+"between": {
+"e": [
+[
+"I sat between my parents.",
+"ישבתי בין ההורים שלי.",
+1
+],
+[
+"There is a river between the two cities.",
+"יש נהר בין שתי הערים.",
+1
+],
+[
+"The difference between the two words is very small.",
+"ההבדל בין שתי המילים קטן מאוד.",
+2
+]
+],
+"h": [
+[
+"החנות נמצאת [[בין]] הבנק לדואר.",
+"The shop is between the bank and the post office."
+],
+[
+"תבחרי [[בין]] תה לקפה.",
+"Choose between tea and coffee."
+]
+]
+},
+"now": {
+"e": [
+[
+"What are you doing now?",
+"מה את עושה עכשיו?",
+1
+],
+[
+"The baby is asleep now.",
+"התינוק ישן עכשיו.",
+1
+],
+[
+"Ten years ago it was a village, but now it is a city.",
+"לפני עשר שנים זה היה כפר, אבל עכשיו זו עיר.",
+2
+]
+],
+"h": [
+[
+"אני לא רעבה [[עכשיו]].",
+"I am not hungry now."
+],
+[
+"[[עכשיו]] אפשר לפתוח את העיניים.",
+"Now you can open your eyes."
+]
+]
+},
+"war": {
+"e": [
+[
+"His grandfather died in the war.",
+"סבא שלו מת במלחמה.",
+1
+],
+[
+"Nobody wants another war.",
+"אף אחד לא רוצה עוד מלחמה.",
+1
+],
+[
+"After the war, the two countries signed a peace agreement.",
+"אחרי המלחמה, שתי המדינות חתמו על הסכם שלום.",
+2
+]
+],
+"h": [
+[
+"ה[[מלחמה]] הרסה ערים רבות.",
+"The war destroyed many cities."
+],
+[
+"הסרט מספר על אהבה בזמן [[מלחמה]].",
+"The film is about love in time of war."
+]
+]
+},
+"important": {
+"e": [
+[
+"This is an important letter.",
+"זה מכתב חשוב.",
+1
+],
+[
+"It is important to drink water.",
+"חשוב לשתות מים.",
+1
+],
+[
+"Being on time is important when you start a new job.",
+"להגיע בזמן זה חשוב כשמתחילים עבודה חדשה.",
+2
+]
+],
+"h": [
+[
+"יש לי יום [[חשוב]] מחר.",
+"I have an important day tomorrow."
+],
+[
+"ה[[חשוב]] ביותר הוא לנסות.",
+"The most important thing is to try."
+]
+]
+},
+"research": {
+"e": [
+[
+"The research took five years.",
+"המחקר נמשך חמש שנים.",
+1
+],
+[
+"She works in cancer research.",
+"היא עובדת בחקר הסרטן.",
+1
+],
+[
+"Recent research shows that walking can improve your memory.",
+"מחקר עדכני מראה שהליכה יכולה לשפר את הזיכרון.",
+2
+]
+],
+"h": [
+[
+"ה[[מחקר]] שלו עוסק בדבורים.",
+"His research is about bees."
+],
+[
+"האוניברסיטה צריכה כסף ל[[מחקר]].",
+"The university needs money for research."
+]
+]
+},
+"way": {
+"e": [
+[
+"Can you show me the way?",
+"את יכולה להראות לי את הדרך?",
+1
+],
+[
+"We got lost on the way home.",
+"הלכנו לאיבוד בדרך הביתה.",
+1
+],
+[
+"The best way to learn a language is to use it.",
+"הדרך הטובה ביותר ללמוד שפה היא להשתמש בה.",
+2
+]
+],
+"h": [
+[
+"יש [[דרך]] קלה יותר לעשות את זה.",
+"There is an easier way to do this."
+],
+[
+"היא תמיד מוצאת [[דרך]] לעזור.",
+"She always finds a way to help."
+]
+]
+},
+"bright": {
+"e": [
+[
+"The sun is very bright today.",
+"השמש בהירה מאוד היום.",
+1
+],
+[
+"She painted the wall bright yellow.",
+"היא צבעה את הקיר בצהוב בהיר.",
+1
+],
+[
+"Bright lights hurt my eyes when I have a headache.",
+"אורות בהירים מכאיבים לי בעיניים כשיש לי כאב ראש.",
+2
+]
+],
+"h": [
+[
+"הירח היה [[בהיר]] הלילה.",
+"The moon was bright tonight."
+],
+[
+"כוכב [[בהיר]] זרח מעל ההר.",
+"A bright star shone over the mountain."
+]
+]
+},
+"celebrate": {
+"e": [
+[
+"We celebrate the new year with friends.",
+"אנחנו חוגגים את השנה החדשה עם חברים.",
+1
+],
+[
+"They celebrated the victory all night.",
+"הם חגגו את הניצחון כל הלילה.",
+1
+],
+[
+"The whole town came out to celebrate the end of the war.",
+"כל העיירה יצאה לחגוג את סוף המלחמה.",
+2
+]
+],
+"h": [
+[
+"אנחנו רוצים [[לחגוג]] את החתונה בגינה.",
+"We want to celebrate the wedding in the garden."
+],
+[
+"יש לנו סיבה טובה [[לחגוג]].",
+"We have a good reason to celebrate."
+]
+]
+},
+"desire": {
+"e": [
+[
+"He has no desire to work.",
+"אין לו חשק לעבוד.",
+1
+],
+[
+"Her desire for success is clear.",
+"התשוקה שלה להצלחה ברורה.",
+1
+],
+[
+"The desire to be rich made him forget his friends.",
+"התשוקה להיות עשיר גרמה לו לשכוח את חבריו.",
+2
+]
+],
+"h": [
+[
+"יש לה [[תשוקה]] ללמוד.",
+"She has a desire to learn."
+],
+[
+"ה[[תשוקה]] שלו לכוח היא מסוכנת.",
+"His desire for power is dangerous."
+]
+]
+},
+"height": {
+"e": [
+[
+"The height of the tower is 80 meters.",
+"גובה המגדל הוא 80 מטר.",
+1
+],
+[
+"We are the same height.",
+"אנחנו באותו גובה.",
+1
+],
+[
+"The plane flew at a great height over the mountains.",
+"המטוס טס בגובה רב מעל ההרים.",
+2
+]
+],
+"h": [
+[
+"מדדתי את ה[[גובה]] של הדלת.",
+"I measured the height of the door."
+],
+[
+"הוא מפחד מ[[גובה]].",
+"He is afraid of heights."
+]
+]
+},
+"independence": {
+"e": [
+[
+"Teenagers want independence.",
+"מתבגרים רוצים עצמאות.",
+1
+],
+[
+"India celebrates its independence in August.",
+"הודו חוגגת את העצמאות שלה באוגוסט.",
+1
+],
+[
+"Living alone gave her a feeling of independence.",
+"המגורים לבד נתנו לה תחושה של עצמאות.",
+2
+]
+],
+"h": [
+[
+"הם נלחמו למען ה[[עצמאות]] של ארצם.",
+"They fought for independence."
+],
+[
+"כסף משלך נותן לך [[עצמאות]].",
+"Your own money gives you independence."
+]
+]
+},
+"simple": {
+"e": [
+[
+"It is a simple question.",
+"זו שאלה פשוטה.",
+1
+],
+[
+"She wore a simple black dress.",
+"היא לבשה שמלה שחורה פשוטה.",
+1
+],
+[
+"The writer uses simple language that even children understand.",
+"הסופר משתמש בשפה פשוטה שאפילו ילדים מבינים.",
+2
+]
+],
+"h": [
+[
+"יש פתרון [[פשוט]] לבעיה.",
+"There is a simple solution to the problem."
+],
+[
+"המתכון הזה [[פשוט]] וטעים.",
+"This recipe is simple and tasty."
+]
+]
+},
+"place": {
+"e": [
+[
+"Is this place free?",
+"המקום הזה פנוי?",
+1
+],
+[
+"I know a good place to eat.",
+"אני מכירה מקום טוב לאכול בו.",
+1
+],
+[
+"Place the books on the table before you start the test.",
+"מקמו את הספרים על השולחן לפני שתתחילו את המבחן.",
+2
+]
+],
+"h": [
+[
+"זה ה[[מקום]] שבו נפגשנו.",
+"This is the place where we met."
+],
+[
+"אין [[מקום]] כמו הבית.",
+"There is no place like home."
+]
+]
+},
+"past": {
+"e": [
+[
+"He never talks about his past.",
+"הוא אף פעם לא מדבר על העבר שלו.",
+1
+],
+[
+"The past year was difficult.",
+"השנה שעברה הייתה קשה.",
+1
+],
+[
+"Historians study objects from the past to learn how people lived.",
+"היסטוריונים חוקרים חפצים מהעבר כדי ללמוד איך אנשים חיו.",
+2
+]
+],
+"h": [
+[
+"אי אפשר לשנות את ה[[עבר]].",
+"You can't change the past."
+],
+[
+"היא רוצה לשכוח את ה[[עבר]].",
+"She wants to forget the past."
+]
+]
+},
+"in order": {
+"e": [
+[
+"The kitchen is clean and everything is in order.",
+"המטבח נקי והכול מסודר.",
+1
+],
+[
+"The papers are in order, so you can sign.",
+"המסמכים תקינים, אז אפשר לחתום.",
+1
+],
+[
+"The inspector said that the building was in order.",
+"המפקח אמר שהבניין תקין.",
+2
+]
+],
+"h": [
+[
+"החדר של הבן שלי אף פעם לא [[מסודר]].",
+"My son's room is never in order."
+],
+[
+"הרכב נבדק והוא [[תקין]].",
+"The car was tested and is in order."
+]
+]
+},
+"in fact": {
+"e": [
+[
+"It was easy. In fact, it was too easy.",
+"זה היה קל. למעשה, זה היה קל מדי.",
+1
+],
+[
+"I know him well; in fact, he is my cousin.",
+"אני מכירה אותו היטב; למעשה, הוא בן דוד שלי.",
+1
+],
+[
+"People think the desert is empty, but in fact it is full of life.",
+"אנשים חושבים שהמדבר ריק, אבל למעשה הוא מלא חיים.",
+2
+]
+],
+"h": [
+[
+"היא לא חולה; [[למעשה]], היא מרגישה מצוין.",
+"She is not ill; in fact, she feels great."
+],
+[
+"זה לא זול, ו[[למעשה]] זה יקר מאוד.",
+"It is not cheap, and in fact it is very expensive."
+]
+]
+},
+"cost": {
+"e": [
+[
+"The cost of food went up.",
+"המחיר של האוכל עלה.",
+1
+],
+[
+"We can't pay the cost of the repair.",
+"אנחנו לא יכולים לשלם את עלות התיקון.",
+1
+],
+[
+"The cost of living in the capital is higher than in the north.",
+"עלות המחיה בבירה גבוהה יותר מאשר בצפון.",
+2
+]
+],
+"h": [
+[
+"ה[[עלות]] של החתונה הייתה גבוהה.",
+"The cost of the wedding was high."
+],
+[
+"מה תהיה ה[[עלות]] של הבנייה?",
+"What will be the cost of the building work?"
+]
+]
+},
+"as well as": {
+"e": [
+[
+"He sings as well as dances.",
+"הוא שר כמו גם רוקד.",
+1
+],
+[
+"We visited France as well as Spain.",
+"ביקרנו בצרפת כמו גם בספרד.",
+1
+],
+[
+"The course teaches writing as well as reading.",
+"הקורס מלמד כתיבה כמו גם קריאה.",
+2
+]
+],
+"h": [
+[
+"היא מדברת רוסית [[כמו גם]] גרמנית.",
+"She speaks Russian as well as German."
+],
+[
+"החנות מוכרת ספרים [[כמו גם]] משחקים.",
+"The shop sells books as well as games."
+]
+]
+}
+}

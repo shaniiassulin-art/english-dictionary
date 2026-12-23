@@ -12,7 +12,7 @@ const AMSRC=['amiram.json','https://cdn.jsdelivr.net/gh/shaniiassulin-art/englis
 let AMD=null,AMDP=null;
 function amLoad(){if(AMD)return Promise.resolve(AMD);if(AMDP)return AMDP;
   AMDP=(async()=>{for(const u of AMSRC){try{const r=await fetch(u+(u==='amiram.json'?'?v='+AMV:''));if(r.ok){AMD=await r.json();return AMD}}catch(e){}}AMDP=null;throw 0})();return AMDP}
-const AMV='4';
+const AMV='5';
 let AMS={a:{},w:{},n:8,nd:{},t:0};try{Object.assign(AMS,JSON.parse(LS.get('dictAm')||'{}'))}catch(e){}
 try{setTimeout(()=>{amFixW&&amFixW();try{wLrUnmark()}catch(e){}try{wLrBack()}catch(e){}try{wR1Release()}catch(e){}try{wLearnedSync()}catch(e){}},0)}catch(e){}
 function amSave(){AMS.t=Date.now();LS.set('dictAm',JSON.stringify(AMS));dirty()}
@@ -130,9 +130,11 @@ const amPopCx=()=>{const c=AMPOP&&AMPOP.cx;if(!c||c.none)return '';return `<p cl
 const STOP=new Set('a an the of to in on at by for and or but is are was were be been being it its this that these those he she they we you i his her their our your with as from not no so if than then there here have has had do does did can could will would shall should may might must also very more most much many such only just into about over under after before while when which who whom whose what where why how all any some each both other one two three'.split(' '));
 /* 🔊 any English text: the recording if there is one, the Gemini English voice if chosen, else the phone's voice */
 const DSENT=new Set(RAW.flatMap(r=>Array.isArray(r.s)?r.s:[r.s]).filter(Boolean));
+/* the sentence bank is recorded too (tools/gen_audio.py b); AMD.sbm = the ones without a recording */
+let SBREC=null;function sbRec(t){if(!AMD||!AMD.sb||!AMD.sbm)return false;if(!SBREC){SBREC=new Set();for(const v of Object.values(AMD.sb)){(v.e||[]).forEach(x=>SBREC.add(x[0]));(v.h||[]).forEach(x=>SBREC.add(x[1]))}AMD.sbm.forEach(x=>SBREC.delete(x))}return SBREC.has(t)}
 function amSay(t){t=String(t||'').replace(/_{2,}/g,' mmm ').trim();if(!t)return;unlockAudio();
   if(WORDSET.has(t)||DSENT.has(t)){speak(t);return}
-  if(AUDS.has(t)){playFile('s',t).then(ok=>{if(ok===false)playUrl(enUrl(t))});return}
+  if(AUDS.has(t)||sbRec(t)){playFile('s',t).then(ok=>{if(ok===false)playUrl(enUrl(t))});return}
   {const lo=t.toLowerCase().replace(/[^a-z']/g,'');if(lo&&!/\s/.test(t.trim())){if(WORDSET.has(lo)){speak(lo);return}if(AUDX.has(lo)){playFile('w',lo).then(ok=>{if(ok===false)playUrl(enUrl(t))});return}}}
   /* a speaker she tapped keeps working through the slower fallbacks, also in שקט */
   if(typeof MANT!=='undefined'&&Date.now()-MANT<1500)MANT=Date.now()+20000;

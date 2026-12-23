@@ -14,6 +14,9 @@ _am["sb"] = {}
 for f in sorted((src / "sbank").glob("*.json")) if (src / "sbank").exists() else []:
     _am["sb"].update(__import__("json").loads(f.read_text(encoding="utf-8")))
 _am["mf"] = __import__("json").loads((src / "mfreq.json").read_text(encoding="utf-8")) if (src / "mfreq.json").exists() else {}
+import sys as _s0; _s0.path.insert(0, str(Path(__file__).parent / "tools")); from audio_util import fnv as _f0
+_bt = {x[0] for v in _am["sb"].values() for x in v.get("e", [])} | {x[1] for v in _am["sb"].values() for x in v.get("h", [])}
+_am["sbm"] = sorted(t for t in _bt if not (Path(__file__).parent / "audio" / "s" / (_f0(t) + ".mp3")).exists())  # bank sentences without a recording
 (Path(__file__).parent / "amiram.json").write_text(__import__("json").dumps(_am, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 import sys as _s; _s.path.insert(0, str(Path(__file__).parent / "tools")); from audio_util import fnv as _fnv
 _ax = __import__("json").loads((src / "audx.json").read_text(encoding="utf-8")) if (src / "audx.json").exists() else []

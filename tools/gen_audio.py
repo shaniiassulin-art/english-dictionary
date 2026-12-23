@@ -27,6 +27,16 @@ if kind == 'p':
     # the exam sentences used in the reviews (sPoolX, saved to src/auds_all.json) -> audio/s/<fnv(sentence)>.mp3 (Dec 16, her request: a sentence plays within a second)
     OUT = f'{ROOT}/audio/s'
     for t in json.load(open(f'{ROOT}/src/auds_all.json')): jobs[fnv(t)] = t
+elif kind == 'b':
+    # the sentence bank (src/sbank) -> audio/s; English sentences first, then the English of the Hebrew ones
+    import glob
+    OUT = f'{ROOT}/audio/s'
+    B = {}
+    for f in sorted(glob.glob(f'{ROOT}/src/sbank/*.json')): B.update(json.load(open(f)))
+    for k in ('e', 'h'):
+        for v in B.values():
+            for x in v.get(k, []):
+                t = x[0] if k == 'e' else x[1]; jobs[fnv(t)] = t
 elif kind == 'x':
     import re
     OUT = f'{ROOT}/audio/w'

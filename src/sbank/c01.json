@@ -1,0 +1,1888 @@
+{
+"rather than#1": {
+"e": [
+[
+"I want to read rather than watch TV.",
+"אני רוצה לקרוא יותר משאני רוצה לראות טלוויזיה.",
+1
+],
+[
+"He is tired rather than sick.",
+"הוא עייף יותר מחולה.",
+1
+]
+],
+"h": []
+},
+"with#0": {
+"e": [
+[
+"He opened the box with a knife.",
+"הוא פתח את הקופסה באמצעות סכין.",
+1
+],
+[
+"I wrote the letter with a blue pen.",
+"כתבתי את המכתב באמצעות עט כחול.",
+1
+],
+[
+"The workers lifted the heavy piano with a machine.",
+"העובדים הרימו את הפסנתר הכבד באמצעות מכונה.",
+2
+]
+],
+"h": [
+[
+"הוא פתח את הדלת [[באמצעות]] מפתח.",
+"He opened the door with a key."
+],
+[
+"ניקיתי את הרצפה [[באמצעות]] מטלית.",
+"I cleaned the floor with a cloth."
+]
+]
+},
+"post#3": {
+"e": [
+[
+"Is there any post for me today?",
+"יש דואר בשבילי היום?",
+1
+],
+[
+"She found a card in the post.",
+"היא מצאה כרטיס בדואר.",
+1
+],
+[
+"The post was late this week because of the heavy snow.",
+"הדואר איחר השבוע בגלל השלג הכבד.",
+2
+]
+],
+"h": [
+[
+"ה[[דואר]] שלי הגיע לשכן בטעות.",
+"My post went to the neighbor by mistake."
+],
+[
+"קיבלתי חבילה ב[[דואר]].",
+"I got a package in the post."
+]
+]
+},
+"by#0": {
+"e": [
+[
+"You must be home by ten.",
+"את חייבת להיות בבית עד עשר.",
+1
+],
+[
+"I need the money by Monday.",
+"אני צריכה את הכסף עד יום שני.",
+1
+],
+[
+"All students must return their library books by the end of June.",
+"כל התלמידים חייבים להחזיר את ספרי הספרייה עד סוף יוני.",
+2
+]
+],
+"h": [
+[
+"צריך לשלם [[עד]] מחר.",
+"We have to pay by tomorrow."
+],
+[
+"הם יגיעו [[עד]] שעה שש.",
+"They will arrive by six o'clock."
+]
+]
+},
+"study#1": {
+"e": [
+[
+"The desk in the study is old.",
+"השולחן בחדר העבודה ישן.",
+1
+],
+[
+"Grandpa keeps his books in the study.",
+"סבא שומר את הספרים שלו בחדר העבודה.",
+1
+],
+[
+"She turned the small bedroom into a study with shelves and a computer.",
+"היא הפכה את חדר השינה הקטן לחדר עבודה עם מדפים ומחשב.",
+2
+]
+],
+"h": [
+[
+"האח שלי ישן הלילה ב[[חדר העבודה]].",
+"My brother is sleeping in the study tonight."
+],
+[
+"הדלת של [[חדר העבודה]] סגורה.",
+"The door of the study is closed."
+]
+]
+},
+"just#0": {
+"e": [
+[
+"It was a just description of the event.",
+"זה היה תיאור מדויק של האירוע.",
+1
+],
+[
+"The film gives a just picture of village life.",
+"הסרט נותן תמונה מדויקת של חיי הכפר.",
+1
+]
+],
+"h": []
+},
+"like#0": {
+"e": [
+[
+"He runs like a horse.",
+"הוא רץ כמו סוס.",
+1
+],
+[
+"This cake tastes like honey.",
+"לעוגה הזו יש טעם כמו דבש.",
+1
+],
+[
+"My sister looks exactly like our mother did at her age.",
+"אחותי נראית בדיוק כמו שאמא שלנו נראתה בגילה.",
+2
+]
+],
+"h": [
+[
+"הוא ישן [[כמו]] תינוק.",
+"He sleeps like a baby."
+],
+[
+"העננים נראים [[כמו]] צמר גפן.",
+"The clouds look like cotton."
+]
+]
+},
+"which#0": {
+"e": [
+[
+"I lost the pen which you gave me.",
+"איבדתי את העט אשר נתת לי.",
+1
+],
+[
+"This is a song which everyone knows.",
+"זה שיר שכולם מכירים.",
+1
+],
+[
+"They moved to a village which has only one small shop.",
+"הם עברו לכפר שיש בו רק חנות קטנה אחת.",
+2
+]
+],
+"h": [
+[
+"ראיתי סרט [[אשר]] שינה את חיי.",
+"I saw a film which changed my life."
+],
+[
+"זה המפתח [[אשר]] פותח את השער.",
+"This is the key which opens the gate."
+]
+]
+},
+"issue#1": {
+"e": [
+[
+"The museum issued a new map.",
+"המוזיאון הוציא לאור מפה חדשה.",
+1
+],
+[
+"The school issues a report every year.",
+"בית הספר מוציא לאור דוח כל שנה.",
+1
+],
+[
+"The post office issued a special stamp to mark the holiday.",
+"הדואר הוציא לאור בול מיוחד לציון החג.",
+2
+]
+],
+"h": [
+[
+"העירייה החליטה [[להפיץ]] כרטיסים חדשים לתושבים.",
+"The city decided to issue new cards to residents."
+],
+[
+"המשרד עומד [[להפיץ]] אזהרה לנהגים.",
+"The office is about to issue a warning to drivers."
+]
+]
+},
+"as if": {
+"e": [
+[
+"She talks as if she knows everything.",
+"היא מדברת כאילו היא יודעת הכול.",
+1
+],
+[
+"It smells as if something is burning.",
+"יש ריח כאילו משהו נשרף.",
+1
+],
+[
+"He walked past me as if we had never met before.",
+"הוא עבר לידי כאילו מעולם לא נפגשנו.",
+2
+]
+],
+"h": [
+[
+"הם צחקו [[כאילו]] סיפרתי בדיחה.",
+"They laughed as if I had told a joke."
+],
+[
+"היא מתנהגת [[כאילו]] היא הבוסית.",
+"She acts as if she is the boss."
+]
+]
+},
+"force#1": {
+"e": [
+[
+"He pushed the door with great force.",
+"הוא דחף את הדלת בכוח רב.",
+1
+],
+[
+"The ball hit him with force.",
+"הכדור פגע בו בכוח.",
+1
+],
+[
+"The waves had enough force to move large rocks.",
+"לגלים היה מספיק כוח כדי להזיז סלעים גדולים.",
+2
+]
+],
+"h": [
+[
+"צריך הרבה [[כוח]] כדי לפתוח את הצנצנת הזו.",
+"You need a lot of force to open this jar."
+],
+[
+"היא זרקה את האבן בכל ה[[כוח]].",
+"She threw the stone with full force."
+]
+]
+},
+"fine#1": {
+"e": [
+[
+"The beach has fine white sand.",
+"בחוף יש חול לבן ודק.",
+1
+],
+[
+"Write with a fine pen.",
+"כתבי בעט דק.",
+1
+],
+[
+"Cut the onion into fine pieces before you add it to the soup.",
+"חתכי את הבצל לחתיכות קטנות לפני שאת מוסיפה אותו למרק.",
+2
+]
+],
+"h": [
+[
+"יש לה כתב יד [[עדין]] ויפה.",
+"She has fine, pretty handwriting."
+],
+[
+"הצייר השתמש במכחול [[עדין]].",
+"The artist used a fine brush."
+]
+]
+},
+"fire#2": {
+"e": [
+[
+"He fired at the target.",
+"הוא ירה במטרה.",
+1
+],
+[
+"The police did not fire at anyone.",
+"המשטרה לא ירתה על אף אחד.",
+1
+],
+[
+"The captain told his men not to fire until he gave the signal.",
+"הקפטן אמר לאנשיו לא לירות עד שייתן את האות.",
+2
+]
+],
+"h": [
+[
+"החייל קיבל פקודה [[לירות]] באוויר.",
+"The soldier was told to fire into the air."
+],
+[
+"אסור [[לירות]] ליד בתים.",
+"It is forbidden to fire near houses."
+]
+]
+},
+"miss#1": {
+"e": [
+[
+"Hurry, or we will miss the train!",
+"מהרי, אחרת נפספס את הרכבת!",
+1
+],
+[
+"I missed the first ten minutes of the film.",
+"פספסתי את עשר הדקות הראשונות של הסרט.",
+1
+],
+[
+"She missed an important meeting because her alarm did not ring.",
+"היא פספסה פגישה חשובה כי השעון המעורר שלה לא צלצל.",
+2
+]
+],
+"h": [
+[
+"אני לא רוצה [[לפספס]] את הטיסה.",
+"I don't want to miss the flight."
+],
+[
+"חבל [[לפספס]] הזדמנות כזו.",
+"It is a pity to miss a chance like this."
+]
+]
+},
+"than": {
+"e": [
+[
+"This box is bigger than that one.",
+"הקופסה הזו גדולה מהקופסה ההיא.",
+1
+],
+[
+"She runs faster than me.",
+"היא רצה מהר ממני.",
+1
+],
+[
+"The second exam was much harder than the first.",
+"המבחן השני היה הרבה יותר קשה מהראשון.",
+2
+]
+],
+"h": [
+[
+"הלימון חמוץ [[מ]]התפוז.",
+"The lemon is more sour than the orange."
+],
+[
+"התה חם [[מ]]הקפה.",
+"The tea is hotter than the coffee."
+]
+]
+},
+"of#1": {
+"e": [
+[
+"This ring is made of gold.",
+"הטבעת הזו עשויה מזהב.",
+1
+],
+[
+"The walls are built of stone.",
+"הקירות בנויים מאבן.",
+1
+],
+[
+"Their first house was made of mud and straw.",
+"הבית הראשון שלהם היה עשוי מבוץ ומקש.",
+2
+]
+],
+"h": [
+[
+"השמלה עשויה [[מ]]משי.",
+"The dress is made of silk."
+],
+[
+"המגדל עשוי [[מ]]ברזל.",
+"The tower is made of iron."
+]
+]
+},
+"as#1": {
+"e": [
+[
+"As we left, it started to rain.",
+"כשיצאנו, התחיל לרדת גשם.",
+1
+],
+[
+"I saw him as I got off the bus.",
+"ראיתי אותו כשירדתי מהאוטובוס.",
+1
+],
+[
+"The crowd cheered as the players entered the stadium.",
+"הקהל הריע כאשר השחקנים נכנסו לאצטדיון.",
+2
+]
+],
+"h": [
+[
+"היא חייכה [[כאשר]] ראתה את המתנה.",
+"She smiled as she saw the gift."
+],
+[
+"הטלפון נפל [[כאשר]] רצתי במדרגות.",
+"The phone fell as I ran up the stairs."
+]
+]
+},
+"about#1": {
+"e": [
+[
+"The film is about two hours long.",
+"אורך הסרט הוא בערך שעתיים.",
+1
+],
+[
+"She is about my age.",
+"היא בערך בגיל שלי.",
+1
+],
+[
+"It takes about half an hour to walk from here to the station.",
+"לוקח בערך חצי שעה ללכת מכאן לתחנה.",
+2
+]
+],
+"h": [
+[
+"יש לי [[בערך]] מאה שקלים בארנק.",
+"I have about a hundred shekels in my wallet."
+],
+[
+"נגיע [[בערך]] בשעה שמונה.",
+"We will arrive at about eight o'clock."
+]
+]
+},
+"who#1": {
+"e": [
+[
+"The girl who won the race is my cousin.",
+"הילדה שניצחה במרוץ היא בת דודה שלי.",
+1
+],
+[
+"I know people who never eat meat.",
+"אני מכירה אנשים שאף פעם לא אוכלים בשר.",
+1
+],
+[
+"The teacher who helped me most was Mr. Green.",
+"המורה שעזר לי הכי הרבה היה מר גרין.",
+2
+]
+],
+"h": [
+[
+"האיש [[ש]]מכר לנו את הבית עבר דירה.",
+"The man who sold us the house moved away."
+],
+[
+"יש לי חברה [[ש]]גרה בלונדון.",
+"I have a friend who lives in London."
+]
+]
+},
+"over#1": {
+"e": [
+[
+"The soup burned, so I had to cook it over.",
+"המרק נשרף, אז הייתי צריכה לבשל אותו מחדש.",
+1
+],
+[
+"The computer lost my work, so I did it all over.",
+"המחשב מחק את העבודה שלי, אז עשיתי הכול מחדש.",
+1
+],
+[
+"If you fail the course, you will have to take it over.",
+"אם תיכשלי בקורס, תצטרכי לעשות אותו שוב.",
+2
+]
+],
+"h": [
+[
+"המורה ביקשה ממני לכתוב את החיבור [[מחדש]].",
+"The teacher asked me to write the essay over."
+],
+[
+"הציור לא יצא יפה, אז התחלתי [[מחדש]].",
+"The drawing was not nice, so I began over."
+]
+]
+},
+"around#1": {
+"e": [
+[
+"There were around fifty guests at the wedding.",
+"היו בערך חמישים אורחים בחתונה.",
+1
+],
+[
+"I woke up around six.",
+"התעוררתי בערך בשש.",
+1
+],
+[
+"The church was built around eight hundred years ago.",
+"הכנסייה נבנתה בערך לפני שמונה מאות שנה.",
+2
+]
+],
+"h": [
+[
+"הוא שוקל [[בערך]] שבעים קילו.",
+"He weighs around seventy kilos."
+],
+[
+"השיעור מתחיל [[בערך]] בתשע.",
+"The lesson starts around nine."
+]
+]
+},
+"use#0": {
+"e": [
+[
+"It's no use crying about it.",
+"אין תועלת בלבכות על זה.",
+1
+],
+[
+"This old key has no use.",
+"למפתח הישן הזה אין תועלת.",
+1
+],
+[
+"The guide explained the use of each room in the palace.",
+"המדריך הסביר את התכלית של כל חדר בארמון.",
+2
+]
+],
+"h": [
+[
+"אין [[תועלת]] בוויכוח הזה.",
+"There is no use in this argument."
+],
+[
+"לכל כלי במטבח יש [[תכלית]].",
+"Every item in the kitchen has a use."
+]
+]
+},
+"system#1": {
+"e": [
+[
+"Our teacher has a new system for giving grades.",
+"למורה שלנו יש שיטה חדשה למתן ציונים.",
+1
+],
+[
+"I need a better system for saving money.",
+"אני צריכה שיטה טובה יותר לחסוך כסף.",
+1
+],
+[
+"The library changed its system for ordering books on the shelves.",
+"הספרייה שינתה את השיטה שלה לסידור ספרים על המדפים.",
+2
+]
+],
+"h": [
+[
+"יש לו [[שיטה]] מוזרה לקפל חולצות.",
+"He has a strange system for folding shirts."
+],
+[
+"ה[[שיטה]] הזו עוזרת לי לזכור שמות.",
+"This system helps me remember names."
+]
+]
+},
+"effect#0": {
+"e": [
+[
+"The effect of the rain was a flood.",
+"התוצאה של הגשם הייתה שיטפון.",
+1
+],
+[
+"Every action has an effect.",
+"לכל מעשה יש תוצאה.",
+1
+],
+[
+"Lack of sleep can have serious effects on your work.",
+"לחוסר שינה יכולות להיות תוצאות חמורות על העבודה שלך.",
+2
+]
+],
+"h": [
+[
+"לשינוי הקטן הייתה [[תוצאה]] גדולה.",
+"The small change had a big effect."
+],
+[
+"ה[[תוצאה]] של הדיאטה הייתה ירידה במשקל.",
+"The effect of the diet was weight loss."
+]
+]
+},
+"state#1": {
+"e": [
+[
+"California is a state near the ocean.",
+"קליפורניה היא מדינה ליד האוקיינוס.",
+1
+],
+[
+"She was born in another state.",
+"היא נולדה במדינה אחרת.",
+1
+],
+[
+"Each state in the country has its own flag and laws.",
+"לכל מדינה בארץ יש דגל וחוקים משלה.",
+2
+]
+],
+"h": [
+[
+"אלסקה היא ה[[מדינה]] הגדולה ביותר בארצות הברית.",
+"Alaska is the largest state in the USA."
+],
+[
+"פלורידה היא [[מדינה]] חמה.",
+"Florida is a hot state."
+]
+]
+},
+"cause#0": {
+"e": [
+[
+"They raise money for a noble cause.",
+"הם מגייסים כסף למטרה נעלה.",
+1
+],
+[
+"Peace is a cause worth working for.",
+"שלום הוא מטרה ששווה לעבוד למענה.",
+1
+],
+[
+"Thousands of people marched in the street to support the cause.",
+"אלפי אנשים צעדו ברחוב כדי לתמוך במטרה.",
+2
+]
+],
+"h": [
+[
+"היא תרמה כסף ל[[מטרה]] חשובה.",
+"She gave money to an important cause."
+],
+[
+"כולם התאחדו למען [[מטרה]] אחת.",
+"Everyone united for one cause."
+]
+]
+},
+"last#1": {
+"e": [
+[
+"The battery lasts all day.",
+"הסוללה מחזיקה מעמד כל היום.",
+1
+],
+[
+"The storm lasted until morning.",
+"הסופה נמשכה עד הבוקר.",
+1
+],
+[
+"Good shoes can last for many years if you clean them.",
+"נעליים טובות יכולות להחזיק שנים רבות אם מנקים אותן.",
+2
+]
+],
+"h": [
+[
+"הטלפון הישן [[החזיק מעמד]] שש שנים.",
+"The old phone lasted six years."
+],
+[
+"הכעס שלה [[המשיך]] שבוע שלם.",
+"Her anger lasted a whole week."
+]
+]
+},
+"even#1": {
+"e": [
+[
+"Is ten odd or even?",
+"עשר הוא אי זוגי או זוגי?",
+1
+],
+[
+"We need an even number of players for this game.",
+"אנחנו צריכים מספר זוגי של שחקנים למשחק הזה.",
+1
+],
+[
+"Houses on the left side of the street have even numbers.",
+"לבתים בצד שמאל של הרחוב יש מספרים זוגיים.",
+2
+]
+],
+"h": [
+[
+"הטילי קובייה: אם יצא [[זוגי]], ניצחת.",
+"Roll the dice: if it is even, you win."
+],
+[
+"הדפים ה[[זוגיים]] בספר ריקים.",
+"The even pages of the book are blank."
+]
+]
+},
+"claim#1": {
+"e": [
+[
+"Her claim for money was accepted.",
+"התביעה שלה לכסף התקבלה.",
+1
+],
+[
+"He sent a claim after the crash.",
+"הוא שלח תביעה אחרי ההתנגשות.",
+1
+],
+[
+"The court rejected the worker's claim against the factory.",
+"בית המשפט דחה את התביעה של העובד נגד המפעל.",
+2
+]
+],
+"h": [
+[
+"הגשתי [[תביעה]] בגלל הנזק לרכב.",
+"I made a claim for the damage to my car."
+],
+[
+"השופטת קראה את ה[[תביעה]] בעיון.",
+"The judge read the claim carefully."
+]
+]
+},
+"case#0": {
+"e": [
+[
+"It was a strange case of theft.",
+"זה היה מקרה מוזר של גניבה.",
+1
+],
+[
+"Every case is different.",
+"כל מקרה הוא שונה.",
+1
+],
+[
+"The nurse had seen only two cases of this illness before.",
+"האחות ראתה קודם רק שני מקרים של המחלה הזו.",
+2
+]
+],
+"h": [
+[
+"המשטרה חוקרת [[מקרה]] של שוד.",
+"The police are investigating a case of robbery."
+],
+[
+"זה [[מקרה]] נדיר מאוד.",
+"It is a very rare case."
+]
+]
+},
+"few": {
+"e": [
+[
+"Few people came to the lecture.",
+"מעט אנשים הגיעו להרצאה.",
+1
+],
+[
+"There are few trees on this street.",
+"יש מעט עצים ברחוב הזה.",
+1
+],
+[
+"Very few students were able to answer the last question.",
+"מעט מאוד תלמידים הצליחו לענות על השאלה האחרונה.",
+2
+]
+],
+"h": [
+[
+"[[מעט]] אנשים יודעים את הסוד.",
+"Few people know the secret."
+],
+[
+"נשארו [[מעט]] תפוחים בסל.",
+"There are few apples left in the basket."
+]
+]
+},
+"well#0": {
+"e": [
+[
+"The well behind the house is very deep.",
+"הבאר מאחורי הבית עמוקה מאוד.",
+1
+],
+[
+"A cat fell into the well.",
+"חתול נפל לתוך הבאר.",
+1
+],
+[
+"The villagers dug a new well because the old one was dry.",
+"תושבי הכפר חפרו באר חדשה כי הישנה הייתה יבשה.",
+2
+]
+],
+"h": [
+[
+"הם מצאו מטבע ב[[באר]].",
+"They found a coin in the well."
+],
+[
+"ליד הכנסייה יש [[באר]] עתיקה.",
+"Near the church there is an ancient well."
+]
+]
+},
+"play#1": {
+"e": [
+[
+"The play starts at eight.",
+"המחזה מתחיל בשמונה.",
+1
+],
+[
+"She wrote a play about her family.",
+"היא כתבה מחזה על המשפחה שלה.",
+1
+],
+[
+"The actors practiced the play for three months.",
+"השחקנים התאמנו על המחזה במשך שלושה חודשים.",
+2
+]
+],
+"h": [
+[
+"ה[[מחזה]] היה מצחיק מאוד.",
+"The play was very funny."
+],
+[
+"למדנו בבית הספר [[מחזה]] על מלך זקן.",
+"At school we studied a play about an old king."
+]
+]
+},
+"use#1": {
+"e": [
+[
+"Can I use your phone?",
+"אני יכולה להשתמש בטלפון שלך?",
+1
+],
+[
+"They use a map to find the way.",
+"הם משתמשים במפה כדי למצוא את הדרך.",
+1
+],
+[
+"You should use this time to prepare for the interview.",
+"כדאי לך לנצל את הזמן הזה כדי להתכונן לריאיון.",
+2
+]
+],
+"h": [
+[
+"מותר [[להשתמש]] במילון במבחן.",
+"You may use a dictionary in the test."
+],
+[
+"אני לא יודעת איך [[להשתמש]] במכונה הזו.",
+"I don't know how to use this machine."
+]
+]
+},
+"include": {
+"e": [
+[
+"The tour includes a visit to the castle.",
+"הסיור כולל ביקור בטירה.",
+1
+],
+[
+"Please include your name in the email.",
+"בבקשה תכללי את השם שלך במייל.",
+1
+],
+[
+"The list should include every member of the team.",
+"הרשימה צריכה לכלול כל חבר בצוות.",
+2
+]
+],
+"h": [
+[
+"התפריט צריך [[לכלול]] מנה צמחונית.",
+"The menu should include a vegetarian dish."
+],
+[
+"כדאי [[לכלול]] תמונה במצגת.",
+"You should include a picture in the presentation."
+]
+]
+},
+"according": {
+"e": [
+[
+"According to my watch, it is noon.",
+"לפי השעון שלי, השעה שתים עשרה בצהריים.",
+1
+],
+[
+"According to Dana, the shop is closed.",
+"לפי דנה, החנות סגורה.",
+1
+],
+[
+"According to the study, children learn languages faster than adults.",
+"לפי המחקר, ילדים לומדים שפות מהר יותר ממבוגרים.",
+2
+]
+],
+"h": [
+[
+"[[לפי]] המפה, הנהר קרוב.",
+"According to the map, the river is close."
+],
+[
+"[[לפי]] הרופא, אני בריאה.",
+"According to the doctor, I am healthy."
+]
+]
+},
+"question#0": {
+"e": [
+[
+"Nobody questioned her decision.",
+"אף אחד לא הטיל ספק בהחלטה שלה.",
+1
+],
+[
+"I never questioned his honesty.",
+"אף פעם לא הטלתי ספק ביושר שלו.",
+1
+],
+[
+"Some experts question the results of the experiment.",
+"כמה מומחים מטילים ספק בתוצאות הניסוי.",
+2
+]
+],
+"h": [
+[
+"אין סיבה [[להטיל ספק]] ביכולת שלו.",
+"There is no reason to question his ability."
+],
+[
+"היא התחילה [[להטיל ספק]] בכל מה ששמעה.",
+"She began to question everything she heard."
+]
+]
+},
+"often": {
+"e": [
+[
+"She often forgets her keys.",
+"היא שוכחת לעיתים קרובות את המפתחות שלה.",
+1
+],
+[
+"Do you often cook at home?",
+"את מבשלת לעיתים קרובות בבית?",
+1
+],
+[
+"People who live near the sea often eat fish.",
+"אנשים שגרים ליד הים אוכלים לעיתים קרובות דגים.",
+2
+]
+],
+"h": [
+[
+"אנחנו [[לעיתים קרובות]] נפגשים בפארק.",
+"We often meet in the park."
+],
+[
+"הוא [[לעיתים קרובות]] מאחר לעבודה.",
+"He is often late for work."
+]
+]
+},
+"type#0": {
+"e": [
+[
+"I can type very fast.",
+"אני יכולה להקליד מהר מאוד.",
+1
+],
+[
+"She typed the message on her phone.",
+"היא הקלידה את ההודעה בטלפון שלה.",
+1
+],
+[
+"You need to type a password before you can open the file.",
+"צריך להקליד סיסמה לפני שאפשר לפתוח את הקובץ.",
+2
+]
+],
+"h": [
+[
+"למדתי [[להקליד]] בלי להסתכל על המקשים.",
+"I learned to type without looking at the keys."
+],
+[
+"צריך [[להקליד]] את הכתובת המלאה.",
+"You need to type the full address."
+]
+]
+},
+"interest#1": {
+"e": [
+[
+"How much interest do you pay on the loan?",
+"כמה ריבית את משלמת על ההלוואה?",
+1
+],
+[
+"The interest on this account is high.",
+"הריבית בחשבון הזה גבוהה.",
+1
+],
+[
+"He paid back the money with interest after two years.",
+"הוא החזיר את הכסף עם ריבית אחרי שנתיים.",
+2
+]
+],
+"h": [
+[
+"ה[[ריבית]] על המשכנתה עלתה שוב.",
+"The interest on the mortgage went up again."
+],
+[
+"הוא החזיר את החוב בלי [[ריבית]].",
+"He returned the debt without interest."
+]
+]
+},
+"order#0": {
+"e": [
+[
+"The order built a church on the hill.",
+"המסדר הדתי בנה כנסייה על הגבעה.",
+1
+],
+[
+"She lived in a holy order for years.",
+"היא חיה במסדר דתי במשך שנים.",
+1
+],
+[
+"The members of the order promised to live a simple life.",
+"חברי המסדר הדתי הבטיחו לחיות חיים פשוטים.",
+2
+]
+],
+"h": [
+[
+"ה[[מסדר]] עזר לעניים.",
+"The order helped the poor."
+],
+[
+"הנזירות שייכות ל[[מסדר דתי]] עתיק.",
+"The nuns belong to an ancient order."
+]
+]
+},
+"treat#1": {
+"e": [
+[
+"Ice cream is a special treat for the kids.",
+"גלידה היא פינוק מיוחד לילדים.",
+1
+],
+[
+"A hot bath is a treat after work.",
+"אמבטיה חמה היא פינוק אחרי העבודה.",
+1
+],
+[
+"As a birthday treat, we stayed in a hotel for the night.",
+"כפינוק ליום ההולדת, ישנו לילה במלון.",
+2
+]
+],
+"h": [
+[
+"ארוחת בוקר במיטה היא [[פינוק]] אמיתי.",
+"Breakfast in bed is a real treat."
+],
+[
+"מגיע לך [[פינוק]] אחרי שבוע כזה.",
+"You deserve a treat after such a week."
+]
+]
+},
+"common#1": {
+"e": [
+[
+"The two sisters share a common room.",
+"שתי האחיות חולקות חדר משותף.",
+1
+],
+[
+"We have a common goal.",
+"יש לנו מטרה משותפת.",
+1
+],
+[
+"The two languages have a common origin.",
+"לשתי השפות יש מוצא משותף.",
+2
+]
+],
+"h": [
+[
+"יש לנו תחביב [[משותף]].",
+"We have a common hobby."
+],
+[
+"לשכנים יש גג [[משותף]].",
+"The neighbors have a common roof."
+]
+]
+},
+"case#1": {
+"e": [
+[
+"There is a good case for a shorter school day.",
+"יש טיעון טוב בעד יום לימודים קצר יותר.",
+1
+],
+[
+"He explained his case to the manager.",
+"הוא הסביר את הטיעון שלו למנהל.",
+1
+],
+[
+"The students presented their case for a longer break to the principal.",
+"התלמידים הציגו למנהלת את הטיעון שלהם בעד הפסקה ארוכה יותר.",
+2
+]
+],
+"h": [
+[
+"ה[[טיעון]] שלה שכנע את כולם.",
+"Her case convinced everyone."
+],
+[
+"אין לו [[טיעון]] טוב נגד התוכנית.",
+"He has no good case against the plan."
+]
+]
+},
+"own": {
+"e": [
+[
+"I want to open my own shop.",
+"אני רוצה לפתוח חנות משלי.",
+1
+],
+[
+"They own three houses.",
+"יש בבעלותם שלושה בתים.",
+1
+],
+[
+"Every child should have his own bed and desk.",
+"לכל ילד צריכים להיות מיטה ושולחן משלו.",
+2
+]
+],
+"h": [
+[
+"לכל אחד יש סגנון [[משלו]].",
+"Everyone has his own style."
+],
+[
+"הוא רוצה טלפון [[משלו]].",
+"He wants his own phone."
+]
+]
+},
+"order#2": {
+"e": [
+[
+"The judge ordered him to pay.",
+"השופט ציווה עליו לשלם.",
+1
+],
+[
+"The king ordered his men to build a wall.",
+"המלך ציווה על אנשיו לבנות חומה.",
+1
+],
+[
+"The doctor ordered her to stay in bed for a week.",
+"הרופא ציווה עליה להישאר במיטה שבוע.",
+2
+]
+],
+"h": [
+[
+"המפקד יכול [[לצוות]] עליהם לעזוב.",
+"The commander can order them to leave."
+],
+[
+"רק המלכה רשאית [[לצוות]] על השומרים.",
+"Only the queen may order the guards."
+]
+]
+},
+"form#1": {
+"e": [
+[
+"The students want to form a club.",
+"התלמידים רוצים להקים מועדון.",
+1
+],
+[
+"Ice forms on the lake in winter.",
+"קרח נוצר על האגם בחורף.",
+1
+],
+[
+"Five small villages joined together to form one city.",
+"חמישה כפרים קטנים התאחדו כדי ליצור עיר אחת.",
+2
+]
+],
+"h": [
+[
+"השכנים החליטו [[להקים]] ועד חדש.",
+"The neighbors decided to form a committee."
+],
+[
+"אפשר [[ליצור]] מילה מהאותיות האלה.",
+"You can form a word from these letters."
+]
+]
+},
+"follow#1": {
+"e": [
+[
+"Soldiers must follow orders.",
+"חיילים חייבים לציית לפקודות.",
+1
+],
+[
+"He never follows my advice.",
+"הוא אף פעם לא מציית לעצות שלי.",
+1
+],
+[
+"Drivers who do not follow the law will pay a fine.",
+"נהגים שלא מצייתים לחוק ישלמו קנס.",
+2
+]
+],
+"h": [
+[
+"חשוב [[לציית]] להוראות של הרופא.",
+"It is important to follow the doctor's instructions."
+],
+[
+"הילד סירב [[לציית]] למורה.",
+"The boy refused to follow the teacher."
+]
+]
+},
+"however#0": {
+"e": [
+[
+"You can decorate the room however you want.",
+"את יכולה לקשט את החדר בכל דרך שתרצי.",
+1
+],
+[
+"Wear your hair however you like.",
+"סדרי את השיער שלך בכל דרך שתאהבי.",
+1
+],
+[
+"However you look at it, the plan is a mistake.",
+"בכל דרך שתסתכלי על זה, התוכנית היא טעות.",
+2
+]
+],
+"h": [
+[
+"אפשר לבשל את הדג [[בכל דרך]] שתבחרי.",
+"You can cook the fish however you choose."
+],
+[
+"תארזי את המתנה [[בכל דרך]] שנוחה לך.",
+"Wrap the gift however is easy for you."
+]
+]
+},
+"such as": {
+"e": [
+[
+"We need tools such as a hammer and a saw.",
+"אנחנו צריכים כלים כמו למשל פטיש ומסור.",
+1
+],
+[
+"Big cities such as London are expensive.",
+"ערים גדולות כמו למשל לונדון הן יקרות.",
+1
+],
+[
+"Outdoor activities such as hiking and swimming are good for your health.",
+"פעילויות בחוץ כמו למשל טיולים ושחייה טובות לבריאות.",
+2
+]
+],
+"h": [
+[
+"היא אוהבת צבעים חמים [[כמו למשל]] אדום וכתום.",
+"She likes warm colors such as red and orange."
+],
+[
+"יש כאן חיות [[כמו למשל]] שועלים וארנבות.",
+"There are animals here such as foxes and rabbits."
+]
+]
+},
+"once#1": {
+"e": [
+[
+"Once the rain stops, we will go out.",
+"ברגע שהגשם ייפסק, נצא.",
+1
+],
+[
+"Call me once you arrive.",
+"תתקשרי אליי ברגע שתגיעי.",
+1
+],
+[
+"Once you learn the basic rules, the game becomes easy.",
+"ברגע שלומדים את הכללים הבסיסיים, המשחק נעשה קל.",
+2
+]
+],
+"h": [
+[
+"[[ברגע ש]]המים רותחים, מוסיפים פסטה.",
+"Once the water boils, add the pasta."
+],
+[
+"נתחיל לאכול [[ברגע ש]]כולם ישבו.",
+"We will eat once everyone sits down."
+]
+]
+},
+"given": {
+"e": [
+[
+"Given his age, he is very strong.",
+"בהינתן הגיל שלו, הוא חזק מאוד.",
+1
+],
+[
+"Meet me at a given place.",
+"פגשי אותי במקום נתון.",
+1
+],
+[
+"On any given day, hundreds of people visit the museum.",
+"בכל יום נתון, מאות אנשים מבקרים במוזיאון.",
+2
+]
+],
+"h": [
+[
+"יש לפתור את התרגיל לפי נוסחה [[נתונה]].",
+"Solve the exercise by a given formula."
+],
+[
+"המחשב בוחר מספר מתוך טווח [[נתון]].",
+"The computer picks a number from a given range."
+]
+]
+},
+"date#1": {
+"e": [
+[
+"This date is soft and sticky.",
+"התמר הזה רך ודביק.",
+1
+],
+[
+"She put a chopped date in each cookie.",
+"היא שמה תמר קצוץ בכל עוגייה.",
+1
+],
+[
+"The farmer sells fresh dates at the market every autumn.",
+"החקלאי מוכר תמרים טריים בשוק בכל סתיו.",
+2
+]
+],
+"h": [
+[
+"יש גרעין בתוך ה[[תמר]].",
+"There is a stone inside the date."
+],
+[
+"הוא אכל [[תמר]] אחד אחרי הארוחה.",
+"He ate one date after the meal."
+]
+]
+},
+"position#1": {
+"e": [
+[
+"I can't sleep in this position.",
+"אני לא יכולה לישון בתנוחה הזו.",
+1
+],
+[
+"Change your position every hour.",
+"שני תנוחה כל שעה.",
+1
+],
+[
+"The dancer held the difficult position for a full minute.",
+"הרקדנית החזיקה את התנוחה הקשה במשך דקה שלמה.",
+2
+]
+],
+"h": [
+[
+"כואב לי הגב ב[[תנוחה]] הזו.",
+"My back hurts in this position."
+],
+[
+"הצלם ביקש ממנה להישאר באותה [[תנוחה]].",
+"The photographer asked her to stay in the same position."
+]
+]
+},
+"light#0": {
+"e": [
+[
+"My new laptop is thin and light.",
+"המחשב הנייד החדש שלי דק וקל.",
+1
+],
+[
+"A feather is light.",
+"נוצה היא קלה.",
+1
+],
+[
+"She packed only light clothes because she had to carry the suitcase herself.",
+"היא ארזה רק בגדים קלים כי הייתה צריכה לסחוב את המזוודה בעצמה.",
+2
+]
+],
+"h": [
+[
+"הכיסא הזה [[קל]] ונוח לנשיאה.",
+"This chair is light and easy to carry."
+],
+[
+"הארגז היה [[קל]] כי הוא היה ריק.",
+"The box was light because it was empty."
+]
+]
+},
+"several": {
+"e": [
+[
+"She called me several times.",
+"היא התקשרה אליי כמה פעמים.",
+1
+],
+[
+"There are several parks near our house.",
+"יש כמה פארקים ליד הבית שלנו.",
+1
+],
+[
+"Several workers were hurt when the roof fell.",
+"כמה עובדים נפצעו כשהגג נפל.",
+2
+]
+],
+"h": [
+[
+"ניסיתי [[כמה]] מפתחות עד שהדלת נפתחה.",
+"I tried several keys until the door opened."
+],
+[
+"חיכינו שם [[כמה]] שעות.",
+"We waited there for several hours."
+]
+]
+},
+"likely": {
+"e": [
+[
+"Snow is likely this week.",
+"סביר שיירד שלג השבוע.",
+1
+],
+[
+"He is likely to win the race.",
+"סביר שהוא ינצח במרוץ.",
+1
+],
+[
+"Young drivers are more likely to have accidents at night.",
+"סביר יותר שנהגים צעירים יעברו תאונות בלילה.",
+2
+]
+],
+"h": [
+[
+"[[סביר]] שהיא תאחר.",
+"She is likely to be late."
+],
+[
+"לא [[סביר]] שהם יסכימו.",
+"They are not likely to agree."
+]
+]
+},
+"treat#2": {
+"e": [
+[
+"I treated myself to a new dress.",
+"פינקתי את עצמי בשמלה חדשה.",
+1
+],
+[
+"Grandma treated us to ice cream.",
+"סבתא פינקה אותנו בגלידה.",
+1
+],
+[
+"He treated his wife to a weekend in Paris.",
+"הוא פינק את אשתו בסוף שבוע בפריז.",
+2
+]
+],
+"h": [
+[
+"אני רוצה [[לפנק]] את אמא במסאז'.",
+"I want to treat Mom to a massage."
+],
+[
+"החלטתי [[לפנק]] את הצוות בפיצה.",
+"I decided to treat the team to pizza."
+]
+]
+},
+"case#2": {
+"e": [
+[
+"The violin is in its case.",
+"הכינור נמצא בתיבה שלו.",
+1
+],
+[
+"She put the camera back in the case.",
+"היא החזירה את המצלמה לתיבה.",
+1
+],
+[
+"The museum shows the old crown in a locked case.",
+"המוזיאון מציג את הכתר העתיק בתיבה נעולה.",
+2
+]
+],
+"h": [
+[
+"הגיטרה מוגנת בתוך ה[[תיבה]].",
+"The guitar is safe inside its case."
+],
+[
+"הוא פתח את ה[[תיבה]] והוציא את התכשיט.",
+"He opened the case and took out the jewel."
+]
+]
+},
+"still#1": {
+"e": [
+[
+"It was raining. Still, we had fun.",
+"ירד גשם. למרות זאת, נהנינו.",
+1
+],
+[
+"He is rich. Still, he is not happy.",
+"הוא עשיר. למרות זאת, הוא לא מאושר.",
+1
+],
+[
+"The hotel was old and noisy; still, the staff were very kind.",
+"המלון היה ישן ורועש; למרות זאת, הצוות היה אדיב מאוד.",
+2
+]
+],
+"h": [
+[
+"היא הייתה עייפה. [[למרות זאת]], היא המשיכה לרוץ.",
+"She was tired. Still, she kept running."
+],
+[
+"המכונית ישנה. [[למרות זאת]], היא נוסעת היטב.",
+"The car is old. Still, it drives well."
+]
+]
+},
+"treat#3": {
+"e": [
+[
+"The dog sat down and got a treat.",
+"הכלב התיישב וקיבל ממתק.",
+1
+],
+[
+"Chocolate is my favorite treat.",
+"שוקולד הוא הממתק האהוב עליי.",
+1
+],
+[
+"She keeps a jar of treats on the top shelf, far from the kids.",
+"היא שומרת צנצנת ממתקים על המדף העליון, רחוק מהילדים.",
+2
+]
+],
+"h": [
+[
+"הילדה קיבלה [[ממתק]] אחרי הארוחה.",
+"The girl got a treat after dinner."
+],
+[
+"סבא תמיד מביא לנו [[ממתק]].",
+"Grandpa always brings us a treat."
+]
+]
+},
+"period#1": {
+"e": [
+[
+"The machine repeats its movement with a period of ten seconds.",
+"המכונה חוזרת על התנועה שלה במחזור של עשר שניות.",
+1
+],
+[
+"Each period of the wave is the same length.",
+"כל מחזור של הגל הוא באותו אורך.",
+1
+],
+[
+"Scientists measured the period of the planet around its star.",
+"מדענים מדדו את המחזור של כוכב הלכת סביב השמש שלו.",
+2
+]
+],
+"h": [
+[
+"ה[[מחזור]] של המטוטלת קבוע.",
+"The period of the pendulum is constant."
+],
+[
+"לכל כוכב לכת יש [[מחזור]] אחר.",
+"Every planet has a different period."
+]
+]
+},
+"condition#2": {
+"e": [
+[
+"Runners condition their legs before a race.",
+"רצים מכשירים את הרגליים שלהם לפני מרוץ.",
+1
+],
+[
+"The coach conditions the team in summer.",
+"המאמן מכשיר את הקבוצה בקיץ.",
+1
+],
+[
+"Swimmers condition themselves for cold water by training in the sea.",
+"שחיינים מכשירים את עצמם למים קרים באמצעות אימון בים.",
+2
+]
+],
+"h": [
+[
+"המאמן יודע איך [[להכשיר]] את השחקנים לעונה.",
+"The trainer knows how to condition players for the season."
+],
+[
+"לוקח זמן [[להכשיר]] סוס למרוצים.",
+"It takes time to condition a horse for races."
+]
+]
+},
+"program#1": {
+"e": [
+[
+"She learned to program at school.",
+"היא למדה לתכנת בבית הספר.",
+1
+],
+[
+"I programmed the robot to dance.",
+"תכנתתי את הרובוט לרקוד.",
+1
+],
+[
+"Engineers programmed the car to stop when it sees a red light.",
+"מהנדסים תכנתו את המכונית לעצור כשהיא רואה אור אדום.",
+2
+]
+],
+"h": [
+[
+"קל יותר [[לתכנת]] בשפה הזו.",
+"It is easier to program in this language."
+],
+[
+"הוא רוצה ללמוד [[לתכנת]] אתרים.",
+"He wants to learn to program websites."
+]
+]
+},
+"commercial#1": {
+"e": [
+[
+"The commercial lasts only ten seconds.",
+"סרטון הפרסומת נמשך רק עשר שניות.",
+1
+],
+[
+"My cousin acted in a commercial.",
+"בן דוד שלי שיחק בסרטון פרסומת.",
+1
+],
+[
+"The company paid a famous singer to appear in its commercial.",
+"החברה שילמה לזמר מפורסם כדי להופיע בסרטון הפרסומת שלה.",
+2
+]
+],
+"h": [
+[
+"ראינו [[סרטון פרסומת]] לשוקולד.",
+"We watched a commercial for chocolate."
+],
+[
+"הם צילמו [[סרטון פרסומת]] על חוף הים.",
+"They filmed a commercial on the beach."
+]
+]
+},
+"decline#1": {
+"e": [
+[
+"The decline in sales worried the owner.",
+"הירידה במכירות הדאיגה את הבעלים.",
+1
+],
+[
+"Doctors noticed a decline in his health.",
+"הרופאים שמו לב לירידה במצב הבריאותי שלו.",
+1
+],
+[
+"The town suffered a sharp decline after the factory closed.",
+"העיירה סבלה מירידה חדה אחרי שהמפעל נסגר.",
+2
+]
+],
+"h": [
+[
+"יש [[ירידה]] במספר התלמידים.",
+"There is a decline in student numbers."
+],
+[
+"ה[[ירידה]] במחירים שימחה את הקונים.",
+"The decline in prices made shoppers happy."
+]
+]
+}
+}
