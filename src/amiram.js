@@ -3050,7 +3050,7 @@ function sPoolX(){if(SPOOLX||!AMD)return SPOOLX;const out=[],seen=new Set(),set=
     if(q.t==='sc'&&Array.isArray(q.o)&&q.a)add(q.q.replace(/_{3,}/g,q.o[q.a-1]),'sc',q.he,labOf(id,'sc'));
     else if(q.t==='rs'){add(q.q,'rs',q.he,labOf(id,'rs'));if(Array.isArray(q.o)&&q.a)add(q.o[q.a-1],'rs',(q.oh||[])[q.a-1],labOf(id,'rs',1))}});
   Object.entries(AMD.x).forEach(([id,T])=>(T.l.filter(Boolean).join(' ').match(/[^.!?]+[.!?]+/g)||[]).forEach(t=>add(t,'rc','',QSRC.rc+(set[id]&&set[id].u?' · יחידה '+set[id].u:/^b(\d+)-/.test(id)?' · פרק '+id.match(/^b(\d+)-/)[1]+' בספר החזרות':'')+(/^\d+$/.test(String(id).split('-').pop())?' · קטע '+String(id).split('-').pop():''))));
-  (AMD.rd||[]).forEach(T=>T.en.forEach(p=>(p.match(/[^.!?]+[.!?]+/g)||[]).forEach(t=>add(t,'rd','',''))));
+  (AMD.rd||[]).forEach(T=>T.en.forEach(p=>(p.match(/[^.!?]+[.!?]+/g)||[]).forEach(t=>add(t,'rd','','קטע '+T.n))));
   Object.values(AMD.lists||{}).forEach(L=>L.forEach(x=>add(x.s,'list','','')));return SPOOLX=out}
 /* the word only inside a name ("the Guide Horse Foundation"): capitalised in mid-sentence while the word itself is lower-case (Dec 2, her screenshot) */
 const wProper=(t,w)=>{const e=String(w.e||'');if(!/^[a-z]/.test(e))return false;const re=new RegExp('\\b'+e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','gi');let m,n=0,pr=0;
@@ -3094,7 +3094,7 @@ const wSM=w=>{if(!WS||!w)return null;{const R=WS.res;/* answered: the slot of th
   if(WS.perWord&&WS.mode==='new'&&WS.step==='tr')return {tag:'L1',lv:1};if(WS.perWord&&WS.mode==='r2'&&WS.phase==='mc')return {tag:'L4',lv:1};/* Dec 9 (her request): round 3 falling back to an English sentence gets a fresh one – it used to take the card's example, the sentence she had just translated in round 1 */if(WS.perWord&&WS.mode==='r2'&&WS.phase==='he')return {tag:'L3',lv:1};return null};
 const wRevNow=w=>!!wSM(w);
 let SPXL=null,SPXW=0;const srcLabOf=t=>{const e=t&&(t.en||t.t);if(!e)return t.lab;if(!sPoolX()){/* questions not loaded yet (a reload straight into a round): load them and draw again, so the number shows */if(!SPXW){SPXW=1;amLoad().then(()=>{if(String(S.screen).startsWith('am'))amRedrawKeep()}).catch(()=>{})}return t.lab}if(!SPXL){SPXL={};SPOOLX.forEach(p=>SPXL[p.t]=p.lab)}return SPXL[String(e).replace(/\s+/g,' ').trim()]||t.lab};
-function srcLab(t){return t&&QSRC[t.src]?`<p class="am-srcl">📘 מתוך שאלות האמירנט · ${esc(srcLabOf(t)||QSRC[t.src])}</p>`:t&&t.src==='rd'?'<p class="am-srcl">📖 מתוך קטעי הקריאה בספר</p>':''}
+function srcLab(t){return t&&QSRC[t.src]?`<p class="am-srcl">📘 מתוך שאלות האמירנט · ${esc(srcLabOf(t)||QSRC[t.src])}</p>`:t&&t.src==='rd'?`<p class="am-srcl">📖 מתוך הספר יסודות אנגלית${srcLabOf(t)?' · '+esc(srcLabOf(t)):''}</p>`:''}
 const WOC={};
 function wOther(w){const k=wK(w);if(k in WOC)return WOC[k];const P=sPool();if(!P)return '';const own=[w.my,w.c,(wCard(w)||{}).s].filter(Boolean);
   const c=P.filter(t=>!own.includes(t)&&blankOut(t,w.e)&&new RegExp('\\b'+w.e.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing|ly)?\\b','i').test(t)).sort((a,b)=>a.length-b.length).slice(0,6);
