@@ -2836,7 +2836,7 @@ function wTrack(w,o){o=o||{};const pw=!!(WS&&WS.perWord&&WS.round&&w&&!o.free&&W
   const res=WS&&WS.res&&WS.step!=='tr'&&!o.free;let now='';
   if(w&&!w.k&&o.free)now='המילה עוד לא נכנסה ללמידה';
   else if(w&&s>=WMAST)now='🏆 המילה נלמדה';
-  else if(w&&inRev)now=res?(WS.res.ok===false?(WS.res.st0!=null&&WS.res.st0!==s?`✗ לא נכון – המילה ירדה לחזרה ${s} ותחזור מחר, עם שאלה אחרת`:`✗ לא נכון – המילה נשארת בחזרה ${s} ותחזור מחר, עם שאלה אחרת`):(WS.re||[]).includes(wK(w))&&WS.res.ok?`✓ נכון – המילה עוברת · עכשיו חזרה ${s}${w.kn?'':` מתוך ${WNR}`} · הבאה ${wWhen(w.due)}`:(()=>{const s0=WS.res.st0;/* say which review she just did and where the word went (her question: "how is this review 2?") */return s0!=null&&s0>=1&&s0!==s?`✓ חזרה ${s0} הושלמה – המילה עברה ${s>=WMAST?'ל־🏆 נלמדה':`לחזרה ${s} · הבאה ${wWhen(w.due)}`}`:s0===s?`✓ נכון עם רמז – המילה נשארת בחזרה ${s} · הבאה ${wWhen(w.due)}`:`עכשיו: חזרה ${s}${w.kn?'':` מתוך ${WNR}`} · הבאה ${wWhen(w.due)}`})()):`${w.kn?`חזרה ${s} (${s<3?'ראשונה':'שנייה'} מתוך 2)`:`חזרה ${s} מתוך ${WNR} (${WPN[s]} אחרי הלמידה)`} · ${WPATHN[s]}${o.free?'':wFb(w,s)}${o.free?'':` · ${WPATH[s]==='en2he'?'נכון בלי רמז':'נכון'} ← ${wNextSt(w,s)<WMAST?`חזרה ${wNextSt(w,s)} (בעוד ${WPN[wNextSt(w,s)]})`:'🏆 נלמדה'}`}`;
+  else if(w&&inRev)now=res?(WS.res.ok===false?(WS.res.st0!=null&&WS.res.st0!==s?`✗ לא נכון – המילה ירדה לחזרה ${s} ותחזור מחר, עם שאלה אחרת`:`✗ ${WS.res.no?'סימנת "לא יודעת"':'לא נכון'} – המילה נשארת בחזרה ${s} ותחזור מחר, עם שאלה אחרת`):(WS.re||[]).includes(wK(w))&&WS.res.ok?`✓ נכון – המילה עוברת · עכשיו חזרה ${s}${w.kn?'':` מתוך ${WNR}`} · הבאה ${wWhen(w.due)}`:(()=>{const s0=WS.res.st0;/* say which review she just did and where the word went (her question: "how is this review 2?") */return s0!=null&&s0>=1&&s0!==s?`✓ חזרה ${s0} הושלמה – המילה עברה ${s>=WMAST?'ל־🏆 נלמדה':`לחזרה ${s} · הבאה ${wWhen(w.due)}`}`:s0===s?`✓ נכון עם רמז – המילה נשארת בחזרה ${s} · הבאה ${wWhen(w.due)}`:`עכשיו: חזרה ${s}${w.kn?'':` מתוך ${WNR}`} · הבאה ${wWhen(w.due)}`})()):`${w.kn?`חזרה ${s} (${s<3?'ראשונה':'שנייה'} מתוך 2)`:`חזרה ${s} מתוך ${WNR} (${WPN[s]} אחרי הלמידה)`} · ${WPATHN[s]}${o.free?'':wFb(w,s)}${o.free?'':` · ${WPATH[s]==='en2he'?'נכון בלי רמז':'נכון'} ← ${wNextSt(w,s)<WMAST?`חזרה ${wNextSt(w,s)} (בעוד ${WPN[wNextSt(w,s)]})`:'🏆 נלמדה'}`}`;
   else if(pw&&WS.res&&(WS.res.rec||WS.res.ok!=null)&&!WS.res.pend){const R=WS.res;
     now=R.ok?(lr<4?`✓ נכון – המילה עוברת לסבב ${lr+1} · ${WLRN[lr][0]}`:`✓ נכון – המילה סיימה את הלמידה ועוברת לחזרה 1 (${wWhen(w.due)})`)
       :`✗ המילה תחזור שוב בסוף סבב ${lr}, עם ${lr===2?'שאלה אחרת':'שאלה אחרת'} – עוברים לסבב הבא רק כשכל המילים של הסבב נכונות`}
@@ -3482,7 +3482,7 @@ function amWordLearn0(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wA
     else if(res){
       if(task==='hecl'){const c=wCard(w),full=(heR&&heR.en)||(c&&c.s);if(full)h+=`<div class="am-box"><p dir="ltr" style="margin:0;text-align:left;font-family:var(--en)">${SAYB(full,'sm inl')}${esc(full)}</p></div>`}
       if(res.pend){h+=`<p class="am-fb">⏳ בודקת את התשובה…</p>`;/* a check cut off by a reload starts again */if(task==='en2he'&&!E2HLIVE[wK(w)])setTimeout(()=>e2hCheck(w,res.typed),0)}else if(task==='en2he'&&!res.self)h+=e2hDone(w,res);else
-      h+=`<p class="am-fb ${res.ok?'ok':'bad'}">${res.ok?(res.near?'כמעט מושלם ✓':'נכון! ✓'):res.self?'':'עוד לא – הנה התשובה:'}</p>
+      h+=`<p class="am-fb ${res.ok?'ok':'bad'}">${res.ok?(res.near?'כמעט מושלם ✓':'נכון! ✓'):res.self?'':res.no?'התשובה נכונה, וסימנת "לא יודעת"':'עוד לא – הנה התשובה:'}</p>
         <div class="am-card">${task==='en2he'?`<p class="hint center" style="margin:0">הפירוש</p>`:`<div class="w"><button class="spk" data-amsay="${esc(w.e)}">${SPK}</button><span>${esc(w.e)}</span></div>`}<div class="m">${esc(w.h)}</div>${task==="en2he"?"":wAllMeans(w)}${res.typed?`<p class="hint center" style="margin:0">כתבת: <bdi>${esc(res.typed)}</bdi></p>`:''}${res.fb?`<p style="margin:0">${bdiEsc(res.fb)}</p>`:''}${w.as&&task!=='en2he'?`<div class="am-hint">💡 ${bdiEsc(w.as)}</div>`:''}${w.my?`<div class="ctx">${SAYB(w.my,'sm inl')}✍️ ${esc(w.my)}</div>`:''}</div>`;
       if(!res.ok)h+=wMethodBox(w);
       if(res.pend){}else if(res.self)h+=`<p class="center" style="margin:0">הפירוש שכתבת נכון?</p><div class="am-nav"><button class="btn" id="wSelfY">✓ כן, התכוונתי לזה</button><button class="btn secondary" id="wSelfN">✗ לא</button></div>`;
@@ -3636,6 +3636,18 @@ function wAlsoRight(R,v,why){const sn=R&&R.snap,k=WS.list[WS.i];if(!sn||R.ok)ret
   WS.optBan=WS.optBan||{};WS.optBan[k]=[...new Set((WS.optBan[k]||[]).concat(String(v).toLowerCase()))];
   const keep={typed:v,opts:R.opts,task:R.task,he:R.he,en:R.en,src:R.src,lab:R.lab,at:Date.now()};WS.res=Object.assign({ok:true},keep);old.t=amNow();wAfter(old,true);Object.assign(WS.res,{also:v,alsoWhy:why});
   wSave();amSave();if(S.screen==='amwl')amRedrawKeep()}
+/* Dec 23 (her request): "לא יודעת" also after a right answer (a guess, or she isn't sure) – the answer is graded again as a miss: in a review the word stays
+   in the same review and comes tomorrow, in a learning round it comes again at the end of the round; "ביטול" grades it as right again. No fit check, her answer stays on screen */
+function wRemark(ok){const R=WS&&WS.res,sn=R&&R.snap,k=WS&&WS.list[WS.i];if(!sn||!!R.ok===ok)return;let old=null;try{old=JSON.parse(sn.w)}catch(e){}if(!old)return;
+  AMS.w[k]=old;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad;WS.qok=sn.qok||0;WS.qbad=sn.qbad||0;
+  /* a ✓ that the right answer put in the dictionary (end of the learning rounds) goes back to what it was */
+  if(!ok&&sn.kw&&sn.kw[1]!=='y'&&(KNOW[sn.kw[0]]||[])[0]==='y')setKnow(sn.kw[0],sn.kw[1]);
+  const N=Object.assign({},R,{ok,no:ok?0:1});delete N.snap;delete N.counted;delete N.st0;WS.res=N;old.t=amNow();
+  if(WS.mode==='new'&&WS.step==='tr'){WS.step='first';wAfter(old,ok);WS.step='tr';if(ok)old.lr=Math.max(old.lr!=null?old.lr:1,2);else wRequeue(old)}else wAfter(old,ok);
+  wSave();amSave();if(S.screen==='amwl')amRedrawKeep()}
+function wNoBox(){const R=WS&&WS.res;if(!R||WS.view!=null||!R.snap||!$('wOn')||R.badS||!(R.ok||R.no))return;const cta=$('wOn').closest('.am-cta');if(!cta)return;
+  cta.insertAdjacentHTML('beforebegin',R.no?`<div class="am-altn am-nonote">✗ סימנת "לא יודעת" – המילה תחזור ${WS.mode==='rev'&&!WS.perWord?'מחר':'שוב בסוף הסבב'}. <button class="link small-link" id="wNoU">ביטול</button></div>`:`<button class="btn secondary am-idk" id="wNoK">לא יודעת</button>`);
+  const b=$('wNoK')||$('wNoU'),t0=R.at||Date.now();b.onclick=()=>{if(Date.now()-t0<600)return;wRemark(b.id==='wNoU')}}
 function wAlsoFits(auto){const R0=WS&&WS.res,sn=R0&&R0.snap,k=WS.list[WS.i];if(!R0||!sn||R0.ok||!R0.typed)return;
   let old=null;try{old=JSON.parse(sn.w)}catch(e){}if(!old)return;AMS.w[k]=old;WS.again=sn.again.slice();WS.list.length=sn.n;if(sn.re)WS.re=sn.re.slice();WS.ok=sn.ok;WS.bad=sn.bad;WS.qok=sn.qok||0;WS.qbad=sn.qbad||0;
   WS.optBan=WS.optBan||{};WS.optBan[k]=[...new Set((WS.optBan[k]||[]).concat(String(R0.typed).toLowerCase()))];if(WS.opts)delete WS.opts[k];
@@ -3720,8 +3732,8 @@ function wTrBind(w){setTimeout(wBadBind,0);
    what she wrote, the right meaning as a green option, נכון! / לא נכון, Gemini's note, then the full tip + notes (xfull) */
 function e2hDone(w,res){const c=wCard(w);
   return `<p class="mine"><span>מה שכתבת:</span> ${res.typed?esc(res.typed):'<span>(לא נכתב)</span>'}</p>
-    <div class="opt ${res.ok?'right':'missed'}" style="cursor:default">✓ ${esc(w.h)}${res.ok?'':'<span class="rtag">התשובה הנכונה</span>'}</div>
-    <p class="fb ${res.ok?'ok':'bad'}" role="status">${res.ok?'נכון!':'לא נכון'}</p>
+    <div class="opt ${res.ok||res.no?'right':'missed'}" style="cursor:default">✓ ${esc(w.h)}${res.ok||res.no?'':'<span class="rtag">התשובה הנכונה</span>'}</div>
+    <p class="fb ${res.ok?'ok':'bad'}" role="status">${res.ok?'נכון!':res.no?'התשובה נכונה, וסימנת "לא יודעת"':'לא נכון'}</p>
     ${res.fb?`<p class="hint center" style="margin:0">${bdiEsc(res.fb)}</p>`:''}
     ${c?xfull(c):''}`}
 /* the word's other meanings, as in the dictionary quiz (her request: in every step, so she knows which meaning is meant) */
@@ -3762,7 +3774,7 @@ function trCheck(w,v,t,key){
 /* the answered page as she saw it, for "→ למילה הקודמת" (Nov 16, her request): saved on this device only (localStorage dictWsHistH, last 40) */
 let WHH=null,WHHS=null;const whh=()=>{if(!WHH){try{WHH=JSON.parse(localStorage.getItem('dictWsHistH')||'{}')||{}}catch(e){WHH={}}WHHS=pObj('wshist',WHH,'dictWsHistH',40)}return WHH};setTimeout(whh,0);
 function wSnap(){const sc=app.querySelector('.screen');if(!sc)return '';const c=sc.cloneNode(true);
-  c.querySelectorAll('.nav,.am-cta,.am-wnav,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,#wGive,.am-hist-nav').forEach(e=>e.remove());
+  c.querySelectorAll('.nav,.am-cta,.am-wnav,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,#wGive,#wNoK,#wNoU,.am-hist-nav').forEach(e=>e.remove());
   c.querySelectorAll('[id]').forEach(e=>{if(['wGen1','wPrevAs','trW'].includes(e.id))e.dataset.hid=e.id;e.removeAttribute('id')});c.querySelectorAll('input,textarea,select').forEach(e=>e.setAttribute('disabled',''));return c.innerHTML}
 /* Dec 16 (her request): in the reviews she can skip a word and answer others, then come back to it ("⏭ לדלג"); skipped words wait in WS.skip
    (moved to the end of the list) and show as chips to go back to at any time; leaving the reviews and coming back starts with the skipped words, then the rest */
@@ -3772,7 +3784,7 @@ function amWordLearn(){
     if(WS.res)WS.skip=WS.skip.filter(k=>k!==WS.list[WS.i]);
     /* coming back (another screen before, or a reload): the skipped words first */
     if(!WS.res&&WS.skip.length&&!['amwl','ampath'].includes(window.PREVSCR)){const rest=WS.list.slice(WS.i).filter(k=>!WS.skip.includes(k));WS.list=WS.list.slice(0,WS.i).concat(WS.skip.filter(k=>WS.list.indexOf(k)>=WS.i),rest);wSave()}}
-  const r=amWordLearn0();
+  const r=amWordLearn0();try{wNoBox()}catch(e){console.warn('no box',e)}
   /* Dec 16 (her correction – the chips showed the English word = the answer): no chips and no big button; a "המילה הבאה ←" link beside "→ למילה הקודמת", and "→ למילה הקודמת" right after a skip brings the skipped word back */
   try{const w0=WS&&WS.list&&AMS.w[WS.list[WS.i]];if(w0&&w0.kn&&WS.mode==='rev'&&!WS.perWord&&S.screen==='amwl'&&WS.view==null&&!app.querySelector('.am-knn')){const mp=app.querySelector('.am-mpath');if(mp)mp.insertAdjacentHTML('afterend','<p class="hint center am-knn" style="margin:0">'+KNT+'</p>')}}catch(e){}
   try{if(wSkipOn()&&S.screen==='amwl'&&WS.i<WS.list.length&&WS.view==null){
@@ -3809,7 +3821,7 @@ function wNextWord(){WS.nwOpen=0;WS.e2hOther='';WS.draft='';WS.busy=false;WS.cur
   if(WS.i>=WS.list.length&&WS.mode==='r2')WS.mode='rev';
   wSave();draw();window.scrollTo(0,0)}
 /* result of a recall: the stage goes up (a hint keeps it), a miss goes back and comes again at the end of this session */
-function wAfter(w,ok){w=wLive(w);if(WS.res&&!WS.res.snap)WS.res.snap={w:JSON.stringify(w),again:(WS.again||[]).slice(),re:(WS.re||[]).slice(),n:(WS.list||[]).length,ok:WS.ok||0,bad:WS.bad||0,qok:WS.qok||0,qbad:WS.qbad||0};if(WS.res&&!WS.res.counted){WS.res.counted=1;if(ok)WS.qok=(WS.qok||0)+1;else WS.qbad=(WS.qbad||0)+1}if(WS.res&&!WS.res.task)WS.res.task=wTaskNow(w);if(WS.res&&WS.res.st0==null)WS.res.st0=w.st;if(!ok)wMiss(w);/* the answered task stays on screen even after the stage changes */
+function wAfter(w,ok){w=wLive(w);if(WS.res&&!WS.res.snap)WS.res.snap={w:JSON.stringify(w),kw:(()=>{const c=wCard(w);return c?[c.id,(KNOW[c.id]||[''])[0]]:null})(),again:(WS.again||[]).slice(),re:(WS.re||[]).slice(),n:(WS.list||[]).length,ok:WS.ok||0,bad:WS.bad||0,qok:WS.qok||0,qbad:WS.qbad||0};if(WS.res&&!WS.res.counted){WS.res.counted=1;if(ok)WS.qok=(WS.qok||0)+1;else WS.qbad=(WS.qbad||0)+1}if(WS.res&&!WS.res.task)WS.res.task=wTaskNow(w);if(WS.res&&WS.res.st0==null)WS.res.st0=w.st;if(!ok)wMiss(w);/* the answered task stays on screen even after the stage changes */
   if(WS.mode==='r2'){/* second round of the new words, same session: practice only */if(WS.perWord&&WS.round){if(ok){w.lr=Math.max(lrOf(w),WS.round+1);if(w.lr>=5)wLrDoneMark(w);if(w.lr>=5&&w.st>=1&&w.st<WMAST)wR1Wait(w)/* review 1 = once the whole day's learning is done, else tomorrow */}else wRequeue(w)}wHeUsed(w);if(w.rvh){if(w.rvh.en)w.used=(w.used||[]).filter(x=>x!==w.rvh.en).concat(w.rvh.en).slice(-24);delete w.rvh}if(w.rv&&String(w.rv.st)[0]==='L'){w.used=(w.used||[]).filter(x=>x!==w.rv.en).concat(w.rv.en).slice(-24);delete w.rv}wLog(w,'r2',ok?1:0,WS.hint||0);w.t=amNow();if(!ok&&!(WS.again||[]).includes(wK(w)))WS.again=(WS.again||[]).concat(wK(w));if(ok)WS.ok=(WS.ok||0)+1;amSave();return}
   if(WS.step==='first'){/* the first recall right after learning */
     wLog(w,'first',ok?(WS.hint?.5:1):0,WS.hint||0);if(ok)w.ok=(w.ok||0)+1;else w.bad=(w.bad||0)+1;w.st=1;w.due=amNow()+WINT[1];w.t=amNow();if(!(WS.counted&&WS.counted.includes(wK(w)))&&WS.jr)jrCount(WS.jr);AMS.nd[dayKey()]=(AMS.nd[dayKey()]||0)+(WS.counted&&WS.counted.includes(wK(w))?0:1);WS.counted=(WS.counted||[]).concat(wK(w));
