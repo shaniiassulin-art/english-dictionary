@@ -23,4 +23,9 @@ with sync_playwright() as p:
     return {a:[W(a).st>=WMAST,!!W(a).kn,W(a).t,isY(g('slow')),wKnewSort(W(a))],b:[W(b).st>=WMAST,wKnewSort(W(b)),wMastered(W(b)),wReplayOff(W(b))],h:[W(h).st,W(h).kn],due:wDue().map(w=>w.e),
      easy:wKnownPick(9999).filter(c=>['slow','adult','famous','painting','king'].includes(c.e)).length,n:wKnownPick(9999).length,all:DW.filter(wKnHard).length}})()""")
   print(r);assert r['a']==[True,False,7,True,True] and r['b']==[True,True,False,None] and r['h']==[1,1] and r['due']==['replace'] and r['easy']==0
+  # Dec 24: nothing new joins while a known word is unfinished; the day after all are finished the next 10 come
+  r=pg.evaluate("""(()=>{AMS.w={};AMS.ka={};const D=dayKey();wKnownDaily();const n1=Object.keys(AMS.w).length,W=Object.values(AMS.w);
+    delete AMS.ka[D];W.slice(1).forEach(w=>{w.st=WMAST});wKnownDaily();const n2=Object.keys(AMS.w).length;W[0].st=WMAST;wKnownDaily();const n3=Object.keys(AMS.w).length;
+    delete AMS.ka[D];wKnownDaily();return [n1,n2,n3,Object.keys(AMS.w).length]})()""")
+  print(r);assert r==[10,10,10,20]
   assert not e,e;print('OK');b.close()
