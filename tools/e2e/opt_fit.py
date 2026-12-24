@@ -19,9 +19,9 @@ with sync_playwright() as p:
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
   pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
-  pg.evaluate("""(()=>{AMS.w={};[['usually',2],['important',3]].forEach(([e,st])=>{const c=DW.find(c=>c.e===e);const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st,lr:5,pv:2,due:Date.now()-1000,log:[],t:Date.now(),used:[]}});WS=null;go({screen:'amw'});wStart('rev')})()""")
+  pg.evaluate("""(()=>{AMS.w={};[['usually',2],['important',3]].forEach(([e,st])=>{const c=DW.find(c=>c.e===e);const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st,lr:5,pv:2,due:Date.now()-1000,log:[],t:Date.now(),used:[]}});WS=null;go({screen:'amw'});WS={mode:'rev',step:'recall',list:Object.keys(AMS.w).reverse(),i:0,hint:0,res:null,re:[],opts:{},ok:0,bad:0,t0:Date.now(),hist:[],from:'amw'};wSave();go({screen:'amwl'});draw();const ku=Object.keys(AMS.w)[0];optCheck(AMS.w[ku],blankOut((wRevSent(AMS.w[ku])||{en:'I usually walk to work.'}).en,'usually'),false,'');window.KU=ku})()""")
   pg.wait_for_timeout(500);seen_wait=pg.locator('text=מכינה תשובות').count()+pg.locator('text=מכינה משפט').count()
-  pg.wait_for_timeout(4000)
+  pg.wait_for_timeout(4000);pg.evaluate("WS.i=1;WS.res=null;WS.cur=null;wSave();draw()");pg.wait_for_timeout(300)
   O=pg.locator('[data-wmc]').all_inner_texts();print(G,O,seen_wait)
   assert G['n']==1 and len(O)==4 and G['bad'] not in [o.strip() for o in O] and 'usually' in [o.strip() for o in O]
   # reload: checked options stay, no new check

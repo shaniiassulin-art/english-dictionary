@@ -13,6 +13,7 @@ for f in sorted((src / "amxpl").glob("*.json")) if (src / "amxpl").exists() else
 _am["sb"] = {}
 for f in sorted((src / "sbank").glob("*.json")) if (src / "sbank").exists() else []:
     _am["sb"].update(__import__("json").loads(f.read_text(encoding="utf-8")))
+_am["nr"] = __import__("json").loads((src / "near.json").read_text(encoding="utf-8")) if (src / "near.json").exists() else {}
 _am["mf"] = __import__("json").loads((src / "mfreq.json").read_text(encoding="utf-8")) if (src / "mfreq.json").exists() else {}
 import sys as _s0; _s0.path.insert(0, str(Path(__file__).parent / "tools")); from audio_util import fnv as _f0
 _bt = {x[0] for v in _am["sb"].values() for x in v.get("e", [])} | {x[1] for v in _am["sb"].values() for x in v.get("h", [])}
