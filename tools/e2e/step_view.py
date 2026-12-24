@@ -26,8 +26,8 @@ with sync_playwright() as p:
   pg.click('#bk');pg.wait_for_timeout(500);look();pg.click('#hBack');pg.wait_for_timeout(300)
   assert pg.evaluate("JSON.stringify(Object.values(AMS.w).map(w=>[w.st,w.log.length]))")==before
   # another device: only the words' log
-  pg.evaluate("delete JV['%s'];for(const k in whh())delete whh()[k];draw()"%x[0]);pg.click(f'[data-jstep="{x[0]}"]');pg.wait_for_timeout(400)
-  assert pg.locator('[data-jvq]').count()==4 and 'לא נשמר במכשיר הזה' in pg.inner_text('#app');pg.click('#bk');pg.wait_for_timeout(300)
+  pg.evaluate("delete JV['%s'];AMS.jv={};for(const k in whh())delete whh()[k];draw()"%x[0]);pg.click(f'[data-jstep="{x[0]}"]');pg.wait_for_timeout(400)
+  assert pg.locator('[data-jvq]').count()==4 and 'לפני שהאתר התחיל' in pg.inner_text('#app');pg.click('#bk');pg.wait_for_timeout(300)
   # questions: a finished step shows its answers; a half-done one goes on where it was
   q=pg.evaluate("""(()=>{const P=AMS.jp[dayKey()],A=P.b.find(x=>x.qt==='sc'),B=P.b.find(x=>x.qt==='rs');const ids=amDayIds(4,'sc');ids.forEach((id,i)=>{AMS.a[id]={h:[[i?AMD.q[id].a:(AMD.q[id].a%4)+1,i?1:0,900,Date.now()]]}});A.qs=ids;A.qv=2;A.d=A.n;A.done=Date.now();
     jrRun(B);AQ.i=2;amSaveQ();go({screen:'am'});return [A.id,B.id,AQ.ids[2]]})()""");pg.wait_for_timeout(300)

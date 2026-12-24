@@ -15,7 +15,7 @@ function amLoad(){if(AMD)return Promise.resolve(AMD);if(AMDP)return AMDP;
 const AMV='6';
 let AMS={a:{},w:{},n:8,nd:{},t:0};try{Object.assign(AMS,JSON.parse(LS.get('dictAm')||'{}'))}catch(e){}
 try{setTimeout(()=>{amFixW&&amFixW();try{wLrUnmark()}catch(e){}try{wLrBack()}catch(e){}try{wR1Release()}catch(e){}try{wLearnedSync()}catch(e){}},0)}catch(e){}
-function amSave(){AMS.t=Date.now();LS.set('dictAm',JSON.stringify(AMS));dirty()}
+function amSave(){if(JVR)return;AMS.t=Date.now();LS.set('dictAm',JSON.stringify(AMS));dirty()}
 let AMAI={};try{AMAI=JSON.parse(LS.get('dictAmAi')||'{}')}catch(e){}
 const AMAIS=pObj('amai',AMAI,'dictAmAi',5000),amAiSave=AMAIS.save;let AMAIOK=false;const AMAIR=AMAIS.ready.then(()=>{AMAIOK=true;/* read after the first draw (slow storage): draw again with the ready answers */Promise.all(PREADYS).then(()=>{try{if(window.BOOTED&&S&&(S.screen==='amq'||S.screen==='amwl'))amRedrawKeep()}catch(e){}})});
 /* once (Oct 30, her request): all solved questions and simulations start again from zero; mistakes are handled on the spot, no retry list */
@@ -44,6 +44,9 @@ function amMerge(a,b){a=a||{};b=b||{};const o={a:{},w:{},n:(b.t||0)>(a.t||0)?b.n
   for(const f of ['ls','hc','rd','ex','wpa','uw','ka']){o[f]={};for(const s of [a[f]||{},b[f]||{}])for(const k in s){const v=s[k],w=o[f][k],tv=Array.isArray(v)?v[1]:v&&v.t||v,tw=Array.isArray(w)?w[1]:w&&w.t||w;if(w===undefined||(tv||0)>(tw||0))o[f][k]=v}}
   if(o.ar)for(const k in o.ex)if((o.ex[k].t||0)<=o.ar)delete o.ex[k];
   /* the open learning round / question session, so another device goes on from the same place (newest wins) */
+  /* the answered pages of the last journey steps (Dec 25): both devices' answers together */
+  o.jv={};for(const s of [a.jv||{},b.jv||{}])for(const k in s){const y=o.jv[k];if(!y){o.jv[k]={t:s[k].t,L:s[k].L.slice()};continue}const hv=new Set(y.L.map(e=>e.k+'|'+e.t));y.L=y.L.concat(s[k].L.filter(e=>!hv.has(e.k+'|'+e.t))).sort((p,q)=>p.t-q.t);y.t=Math.max(y.t||0,s[k].t||0)}
+  jvCap(o.jv);
   {const x=a.rp,y=b.rp;const v=!x?y:!y?x:(y.t||0)>(x.t||0)?y:x;if(v)o.rp=v}
   o.ss={};for(const f of ['ws','aq','fp']){const x=(a.ss||{})[f],y=(b.ss||{})[f];const v=!x?y:!y?x:(y[1]||0)>(x[1]||0)?y:x;if(v)o.ss[f]=v}
   return o}
@@ -2004,11 +2007,15 @@ function amDayIds(n,qt){if(!AMD)return [];const SQ=amSeenQ(),M=amLvMap(),un=id=>
   return all.sort((a,b)=>a.sc-b.sc).flatMap(b=>b.ids)}
 function amSrcOf(id){const x=(AMD.s||[]).find(z=>z.ids.includes(id));return x?(x.b?'פרק ':'יחידה ')+x.u+' · שאלה '+(x.ids.indexOf(id)+1):''}
 function amStartUnit(s,name,from,t){amStart(s.ids,name,'learn',from,t);
-  let first=-1;s.ids.forEach((id,i)=>{const l=amLast(id);if(l){AQ.st[i]={stage:'opts',guess:'',sel:l[0],elim:{},done:true,ok:!!l[1],ms:l[2]||0,seen:amNow(),why:[],note:'',words:false,pass:true,fb:'',old:1}}else if(first<0)first=i});
+  let first=-1;s.ids.forEach((id,i)=>{const l=amLast(id);if(l){AQ.st[i]={stage:'opts',guess:'',sel:l[0],elim:{},done:true,ok:!!l[1],ms:l[2]||0,seen:amNow(),why:[],note:'',words:false,pass:true,fb:'',old:1};const x=(AMS.a[id]||{}).x;if(x){const z=JSON.parse(JSON.stringify(x));if(z.e)AQ.st[i].elim=z.e;if(z.u)AQ.st[i].unk=z.u;if(z.i)AQ.st[i].idk=1}}else if(first<0)first=i});
   AQ.i=first<0?s.ids.length:first;AQ.unit=s.id;if(AQ.i<AQ.ids.length)aqSt().seen=amNow();amSaveQ();draw();window.scrollTo(0,0)}
 function amResume(){if(AQ.paused){AQ.t0+=amNow()-AQ.paused;AQ.paused=0}aqSt().seen=amNow();amSaveQ();go({screen:'amq'})}
 function amStartMist(){if(!AMD)return;const ids=Object.keys(AMD.q).filter(amMistDue);if(!ids.length)return;amStart(ids,'מחברת הטעויות · ניסיון חוזר','learn','amx','mist')}
-function amSaveQ(){try{LS.set('dictAmQ',JSON.stringify(AQ));amSessPut('aq',AQ)}catch(e){}}
+function amSaveQ(){try{
+  /* Dec 25: what she marked on a question (✗ reasons, "לא ידעתי את המילה", "לא יודעת") stays with her answer, so opening it again shows the same page – on every device */
+  {const id=AQ&&AQ.ids&&AQ.ids[AQ.i],st=id&&AQ.st&&AQ.st[AQ.i],a=id&&(AMS.a||{})[id];if(st&&st.done&&!st.pend&&a&&AQ.mode!=='exam'){const x={};if(st.elim&&Object.keys(st.elim).length)x.e=st.elim;if(st.unk&&st.unk.length)x.u=st.unk;if(st.idk)x.i=1;
+    if(Object.keys(x).length?JSON.stringify(x)!==JSON.stringify(a.x||{}):a.x&&!st.old){if(Object.keys(x).length)a.x=JSON.parse(JSON.stringify(x));else delete a.x;a.t=amNow()}}}
+  LS.set('dictAmQ',JSON.stringify(AQ));amSessPut('aq',AQ)}catch(e){}}
 try{AQ=JSON.parse(LS.get('dictAmQ')||'null')}catch(e){}
 function aqSt(i){i=i??AQ.i;return AQ.st[i]=AQ.st[i]||{stage:'read',guess:'',sel:0,elim:{},done:false,ms:0,seen:amNow(),why:[],note:'',words:false,pass:true}}
 let AMTICK=null;
@@ -2928,7 +2935,7 @@ function amWordPage(){if(!AMD)return amLoading();const w=AMS.w[S.wk];if(!w){go({
   $('wdSent').onclick=()=>{WS={mode:'one',list:[wK(w)],i:0,step:'write',hint:0,from:'amwd',sentOnly:1,draft:''};wSave();go({screen:'amwl'})};
   $('wdReset').onclick=()=>{delete w.kn;delete w.kx;w.st=0;w.due=0;w.t=amNow();amSave();draw()};
   const kn=$('wdKnow');if(kn)kn.onclick=()=>{wLog(w,'known',1,0);wMaster(w);w.t=amNow();amSave();draw()}}
-function wSave(){try{LS.set('dictAmWs',JSON.stringify(WS));amSessPut('ws',WS)}catch(e){}}
+function wSave(){if(JVR)return;try{LS.set('dictAmWs',JSON.stringify(WS));amSessPut('ws',WS)}catch(e){}}
 try{WS=JSON.parse(LS.get('dictAmWs')||'null')}catch(e){}
 /* a round saved on this device before sessions were synced (or never sent) is sent now, so the other devices see it */
 setTimeout(()=>{try{if(WS&&!((AMS.ss||{}).ws&&AMS.ss.ws[0]))amSessPut('ws',WS);if(AQ&&!((AMS.ss||{}).aq&&AMS.ss.aq[0]))amSessPut('aq',AQ)}catch(e){}},0);
@@ -3347,12 +3354,32 @@ const fbNote=(pl,task,why)=>`<div class="am-fbnote">💬 כאן אמור היה 
    JV[step id] = {t, L:[{k,h,res,task,st,t,lt}]} (this device, IndexedDB 'jvlog', last JVCAP steps) and its page in IndexedDB 'jvh:<h>'; answers made on another
    device (or before this was in place) are listed from the words' log (word + result only). */
 const JV={},JVCAP=30,JVS=pObj('jvlog',JV,null),JVSN={};
+/* Dec 25 (her request – "take me back exactly to the screen of the question after I answered"): the answered page is drawn again by the round's own page
+   from the stored answer (sentence, options as shown, what she chose, feedback), when the page itself isn't on this device */
+var JVR=false;const JVSYNC=200;
+function jvCap(o){const ks=Object.keys(o).sort((a,b)=>o[a].t-o[b].t);let n=ks.reduce((a,k)=>a+o[k].L.length,0);while(ks.length>1&&n>JVSYNC){const k=ks.shift();n-=o[k].L.length;delete o[k]}}
+const jvMode=()=>({mode:WS.mode,step:WS.step,phase:WS.phase,round:WS.round,perWord:WS.perWord,hint:WS.hint||0});
+function jvReal(e){const w=AMS.w[e.k],r=e.res||{},t=r.task||e.task;if(!w||e.log)return '';
+  const op=Array.isArray(r.opts)&&r.opts.length;if(!(t==='mc'?r.en&&op:t==='hecl'?r.he&&op:t==='tr'?r.en&&r.he:t==='en2he'?r.ok!=null&&(r.typed||r.idk):false))return '';
+  const W0=WS,sc=S.screen,to=window.setTimeout;JVR=true;window.setTimeout=()=>0;
+  try{WS=Object.assign({mode:'rev',step:t==='tr'?'tr':'recall',hint:0},e.m||{},{list:[e.k],i:0,hist:[],t0:1,res:Object.assign(JSON.parse(JSON.stringify(r)),{rec:1,task:t})});
+    if(WS.mode==='rev')WS.step='recall';S.screen='amwl';amWordLearn0();return wSnap()}
+  catch(x){console.warn('answered page',x);return ''}finally{WS=W0;S.screen=sc;window.setTimeout=to;JVR=false}}
+/* an answer from before the archive: its sentence is found among the word's used sentences when it was the word's last answer */
+function jvOldSent(w,g){const L=w.log||[],T=w.trs||[],U=w.used||[],gap=h=>String(h).replace(/\[\[.*?\]\]/g,'_____');
+  if(g[1]==='first'){const t=T[T.length-1];return L.filter(r=>r[1]==='first').length===1&&t&&t.en?{en:t.en,he:t.he||''}:null}
+  if(!L.length||L[L.length-1][0]!==g[0]||!U.length)return null;const u=U[U.length-1],he=u.startsWith('he:');
+  if(g[1]==='mc'||g[1]==='r2'&&lrOf(w)>=5)return he?null:{en:u,he:'',task:'mc'};
+  if(g[1]!=='hecl')return null;if(he){const c=wCard(w);return {he:u.slice(3),en:c&&c.s||''}}
+  for(const B of Object.values(AMD&&AMD.sb||{})){const x=(B.h||[]).find(x=>x&&x[1]===u);if(x)return {he:gap(x[0]),en:u}}return null}
 function jvAdd(k,r,snap,h){const id=WS&&WS.jr;if(!id||!jrBlock(id))return;const w=AMS.w[k]||{},lg=w.log||[],lt=lg.length?lg[lg.length-1][0]:0,A=JV[id]=JV[id]||{t:0,L:[]};
   const res={};['ok','typed','opts','he','en','src','lab','ai','also','alsoWhy','altR','idk','no','st0','task','pl','plw','skip'].forEach(f=>{if(r[f]!=null)res[f]=JSON.parse(JSON.stringify(r[f]))});
-  A.t=Date.now();A.L.push({k,h:snap?h:'',res,task:r.task,st:w.st,t:A.t,lt});if(snap)IDB.set('jvh:'+h,snap);
+  A.t=Date.now();const e={k,h:snap?h:'',res,task:r.task,st:w.st,t:A.t,lt,m:jvMode()};A.L.push(e);
+  /* also synced (without the page itself – it is drawn again from the answer, jvReal), so it opens the same on every device */
+  AMS.jv=AMS.jv||{};const Y=AMS.jv[id]=AMS.jv[id]||{t:0,L:[]};Y.t=A.t;Y.L.push(Object.assign({},e,{h:''}));jvCap(AMS.jv);if(snap)IDB.set('jvh:'+h,snap);
   const ks=Object.keys(JV).sort((a,b)=>JV[a].t-JV[b].t);while(ks.length>JVCAP){const o=ks.shift();JV[o].L.forEach(x=>x.h&&IDB.del('jvh:'+x.h));delete JV[o]}
   JVS.save()}
-function jvList(x){const D=jrDayOf(x),L=((JV[x.id]||{}).L||[]).filter(e=>AMS.w[e.k]),have=new Set(L.map(e=>e.k+'|'+e.lt)),out=L.slice();
+function jvList(x){const D=jrDayOf(x),L0=((JV[x.id]||{}).L||[]),h0=new Set(L0.map(e=>e.k+'|'+e.t)),L=L0.concat((((AMS.jv||{})[x.id]||{}).L||[]).filter(e=>!h0.has(e.k+'|'+e.t))).filter(e=>AMS.w[e.k]),have=new Set(L.map(e=>e.k+'|'+e.lt)),out=L.slice();
   /* pages kept for "→ למילה הקודמת" (their id starts with the time) fill in answers made before the archive existed */
   const old=Object.keys(whh()).map(h=>[parseInt(h.slice(0,-4),36),h]).filter(a=>a[0]>1.7e12&&!L.some(e=>e.h===a[1])).sort((a,b)=>a[0]-b[0]),rows=[];
   Object.entries(AMS.w).forEach(([k,w])=>(w&&w.log||[]).forEach(g=>{if(g&&dayKey(g[0])===D)rows.push([g[0],k,g])}));rows.sort((a,b)=>a[0]-b[0]);
@@ -3360,7 +3387,7 @@ function jvList(x){const D=jrDayOf(x),L=((JV[x.id]||{}).L||[]).filter(e=>AMS.w[e
   rows.forEach(([t,k,g],i)=>{if(have.has(k+'|'+t))return;const lrn=g[1]==='first'||g[1]==='r2';
     if(x.k==='new'?!(lrn&&(x.ws||[]).includes(k)):(lrn||g[4]==null||!WTN[g[1]]||(x.k==='rev2')!==(g[4]===1&&r2(k,t))))return;
     const nx=rows[i+1]?rows[i+1][0]:Infinity,sn=old.find(a=>a[0]>=t&&a[0]<nx),task=g[1]==='first'?'tr':g[1];
-    out.push({k,h:'',old:sn?sn[1]:'',log:sn?0:1,task,st:(AMS.w[k]||{}).st,t,lt:t,res:{ok:g[2]>0,task,st0:g[4]}})});
+    const os=sn?null:jvOldSent(AMS.w[k],g);out.push(Object.assign({k,h:'',old:sn?sn[1]:'',log:sn?0:1,task,st:(AMS.w[k]||{}).st,t,lt:t,res:Object.assign({ok:g[2]>0,task,st0:g[4]},os||{})}))});
   return out.sort((a,b)=>a.t-b.t)}
 const jvTitle=x=>'✓ '+(x.more?'עוד מילים':JBx(x)[1]);
 /* the step's questions: its own set, else the questions of its type answered that day */
@@ -3384,7 +3411,7 @@ function amStepView(){if(!AMD)return amLoading();const x=jrBlock(S.jv);if(!x)ret
 function wPrevBind(){const pv=$('wPrev');if(pv&&!pv.onclick)pv.onclick=()=>{WS.view=WS.hist.length-1;wSave();draw();window.scrollTo(0,0)}}
 function wHistPage(J){const H=J?J.H:WS.hist||[],v=Math.max(0,Math.min(J?J.v:WS.view,H.length-1)),it=H[v],w=it&&AMS.w[it.k];if(J&&(!it||!w))return go({screen:'am'});if(!it||!w){WS.view=null;wSave();return draw()}
   const r=it.res||{},t=r.task||it.task||'',nm=t==='tr'?'תרגום משפט':WTN[t]||WTASKN[t]||'';
-  const snap=J?J.snap:it.hid&&whh()[it.hid];
+  const snap=(J?J.snap:it.hid&&whh()[it.hid])||jvReal(it);
   let h=`<div class="screen qz am-scr">
     <div class="nav"><button class="back" id="bk">${J?'המסע':'יציאה'}</button><span class="nav-ic">${HOME}</span></div>
     <div class="am-bar"><span class="am-chip t">${J?esc(J.title):'↩ מילה שכבר עשית'}</span><span>${v+1}/${H.length}</span></div>${J?jvNav(H,v):''}`;
@@ -3393,13 +3420,13 @@ function wHistPage(J){const H=J?J.H:WS.hist||[],v=Math.max(0,Math.min(J?J.v:WS.v
   else{h+=`<div class="am-card"><div class="w"><button class="spk" data-amsay="${esc(w.e)}">${SPK}</button><span>${esc(w.e)}</span></div><div class="m">${esc(w.h)}</div>${wAllMeans(w)}
       <p class="hint center" style="margin:0">${esc(nm)}${it.st?` · עכשיו ${wRevLbl(it.st)}`:''}</p></div>`;
   if(t==='hecl'&&r.he)h+=`<div class="am-card"><div class="m" style="font-weight:600;line-height:1.6">${heGapHtml(r.he,w.e,1)}</div></div>`;
-  if(r.en&&t!=='hecl'){const b=blankOut(r.en,w.e);h+=`<div class="am-card"><div class="ctx" dir="ltr" style="font-size:1.05rem;color:var(--ink)">${SAYB(r.en,'sm inl')}${t==='tr'?tapEn(r.en):mcFilled(r.en,b||r.en)}</div>${srcLab(r)}</div>`}
+  if(r.en&&t!=='hecl'){const b=blankOut(r.en,w.e);h+=`<div class="am-card"><div class="ctx" dir="ltr" style="font-size:1.05rem;color:var(--ink)">${SAYB(r.en,'sm inl')}${t==='tr'?tapEn(r.en):mcFilled(r.en,b||r.en)}</div>${srcLab(r)}${it.log&&t!=='tr'?wTrHtml(r.en,null,'',w):''}</div>`}
   if(r.ai)h+=`<p class="am-fb ${r.ai.ok?'ok':'bad'}">${r.ai.ok?'נכון ✓':'לא נכון – המילה לא תורגמה בפירוש הנכון'}</p>${r.ai.feedback?`<div class="am-box ${r.ai.ok?'good':'why'}"><p style="margin:0">${bdiEsc(r.ai.feedback)}</p></div>`:''}`;
   else if(r.ok!=null)h+=`<p class="am-fb ${r.ok?'ok':'bad'}">${r.skip?'דילגת בלי בדיקה':r.ok?'נכון ✓':'טעית'}</p>`;
   if(t==='tr'&&r.he)h+=`<div class="am-box"><h4>התרגום הנכון</h4><p style="margin:0">${esc(r.he)}</p></div>`;
   if(Array.isArray(r.opts)&&r.opts.length&&(t==='mc'||t==='hecl')){const OL=wOptLab(w,r.en||'');h+=`<div class="am-opts am-histsnap">${r.opts.map(o=>`<button class="am-opt${o===w.e||r.also&&o===r.typed?' right':o===r.typed?' wrong':''}" data-wmc="${esc(o)}" aria-disabled="true"><span>${esc(OL(o))}</span><i class="am-osay" data-amsay="${esc(OL(o))}" role="button" aria-label="השמעה">${SPK}</i></button>`).join('')}</div>`;
     if(r.altR&&r.altR.why)h+=`<div class="am-altn">🔎 למה <bdi dir="ltr">${esc(r.altR.v)}</bdi> לא מתאימה: ${bdiEsc(r.altR.why)}</div>`}
-  if(it.log)h+='<p class="hint center" style="margin:0">המשפט עצמו לא נשמר במכשיר הזה – רק המילה והתוצאה.</p>';
+  if(it.log)h+='<p class="hint center" style="margin:0">'+(r.en||r.he?'השאלה הזו נענתה לפני שהאתר התחיל לשמור את המסך המלא – האפשרויות ומה שבחרת לא נשמרו.':'השאלה הזו נענתה לפני שהאתר התחיל לשמור את המסך המלא – נשארו רק המילה והתוצאה.')+'</p>';
   if(r.typed)h+=`<p class="hint center" style="margin:0">${t==='tr'?'התרגום שלך':'בחרת / כתבת'}: <bdi>${esc(r.typed)}</bdi></p>`}
   /* the "sentence not logical" report works here too (the copy inside the snapshot is hidden) – the sentence never comes back for this word */
   const bsEn=r.en||'',bsHe=t==='hecl'?r.he||'':'';if((bsEn||bsHe)&&['hecl','mc','cloze','cloze2','tr'].includes(t))h+=r.badS?`<p class="hint center" style="margin:0">⚠️ סימנת שהמשפט לא תקין – הוא לא יחזור</p>`:`<button class="link small-link" id="hBad" style="align-self:center">⚠️ המשפט לא הגיוני או לא נכון</button>`;
@@ -3417,9 +3444,13 @@ function wHistPage(J){const H=J?J.H:WS.hist||[],v=Math.max(0,Math.min(J?J.v:WS.v
 /* Dec 20 (her request – "on the previous word every button stays active"): the buttons inside the answered page's snapshot work again –
    translation open / close (made with the word's meaning when missing), its "לתקן" (delegated), options and the highlighted word open
    their meaning popup (never a new answer), the example sentence button, speakers, the path / reviews links, questions about the feedback */
-function wHistBind(w,r,J){const sn=app.querySelector('.am-histsnap');if(!sn)return;
+function wHistBind(w,r,J){const sn=app.querySelector('.am-histsnap')||(J&&app.querySelector('.screen'));if(!sn)return;
+  sn.querySelectorAll('.am-altn').forEach(e=>{if(e.textContent.trim().startsWith('⏳'))e.remove()});
   sn.querySelectorAll('[data-wtr]').forEach(b=>b.onclick=()=>{const s=b.dataset.wtr;WTRO[s]=WTRO[s]===false;const sp=b.nextElementSibling;b.textContent=WTRO[s]?'הסתרת התרגום':'תרגום לעברית';if(sp)sp.hidden=!WTRO[s];
     if(WTRO[s]&&sp&&(!sp.textContent.trim()||/מתרגמת/.test(sp.textContent))){sp.textContent='⏳ מתרגמת…';trSentMean(s,AMS.w[b.dataset.wtrk]||w).then(x=>{if(sp.isConnected){sp.textContent=x&&x.h?x.h:'לא הצלחתי לתרגם עכשיו';trFixAdd(sp,x)}})}});
+  /* a translation that hadn't arrived when the page was kept is fetched now */
+  sn.querySelectorAll('[data-wtr]').forEach(b=>{const sp=b.nextElementSibling,s=b.dataset.wtr;if(!sp||sp.hidden||!/^(⏳|לא הצלחתי|$)/.test(sp.textContent.trim()))return;sp.textContent='⏳ מתרגמת…';
+    trSentMean(s,AMS.w[b.dataset.wtrk]||w).then(x=>{if(sp.isConnected){sp.textContent=x&&x.h?x.h:'לא הצלחתי לתרגם עכשיו';trFixAdd(sp,x)}})});
   sn.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const sp=b.nextElementSibling;if(!sp)return;sp.hidden=!sp.hidden;b.textContent=sp.hidden?'תרגום לעברית':'הסתרת התרגום'});
   sn.querySelectorAll('[data-wmc]').forEach(b=>b.onclick=ev=>{if(ev.target.closest('[data-amsay]'))return;ev.preventDefault();amPop(b.dataset.wmc,'','',r.en||'')});
   sn.querySelectorAll('.am-nw').forEach(b=>b.onclick=ev=>{ev.preventDefault();amPop(w.e,'','',r.en||'')});
@@ -3436,7 +3467,7 @@ function wHistBind(w,r,J){const sn=app.querySelector('.am-histsnap');if(!sn)retu
 }
 /* a "בדיקת היום" session opened before Dec 9 may hold other due words – the ones not answered yet that didn't finish learning today are left to the morning review */
 function wRev2Prune(){if(!WS||WS.mode!=='rev'||!WS.jr||WS.res||WS.p2)return;const x=jrBlock(WS.jr);if(!x||x.k!=='rev2')return;WS.p2=1;const head=WS.list.slice(0,WS.i),rest=WS.list.slice(WS.i).filter(k=>(WS.re||[]).includes(k)||wLrnToday(AMS.w[k]));if(rest.length!==WS.list.length-WS.i){WS.list=head.concat(rest);wSave()}}
-function amWordLearn0(){wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wAutoTick,60);setTimeout(()=>{try{wPrepAll()}catch(e){}},30);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
+function amWordLearn0(){if(!JVR)wRoundMigrate();try{wRev2Prune()}catch(e){}setTimeout(wAutoTick,60);setTimeout(()=>{try{wPrepAll()}catch(e){}},30);if(!WS||!WS.list||WS.i>=WS.list.length)return wDone();
   if(WS.view!=null&&(WS.hist||[]).length)return wHistPage();
   if(WS.mode==='r2'&&WS.phase==='dq'){WS.phase='e2h';WS.i=0;wSave()}
   const w=AMS.w[WS.list[WS.i]];if(!w){WS.i++;wSave();return draw()}
@@ -3863,7 +3894,7 @@ function wNextWord(){WS.nwOpen=0;WS.e2hOther='';WS.draft='';WS.busy=false;WS.cur
   /* remember the answered word, so she can go back to it */
   {const k=WS.list[WS.i],r=WS.res;if(k&&r&&(r.rec||r.ok!=null||r.ai)){const hid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     try{const H=whh(),snap=S.screen==='amwl'?wSnap():'';if(snap){H[hid]=snap;WHHS.save()}try{jvAdd(k,r,snap,hid)}catch(e){console.warn('step archive',e)}}catch(e){}
-    WS.hist=(WS.hist||[]).concat({k,hid,res:JSON.parse(JSON.stringify(r)),task:r.task,st:(AMS.w[k]||{}).st}).slice(-60)}WS.view=null}
+    WS.hist=(WS.hist||[]).concat({k,hid,res:JSON.parse(JSON.stringify(r)),task:r.task,st:(AMS.w[k]||{}).st,m:jvMode()}).slice(-60)}WS.view=null}
   /* a review starts with round 1 for all its words (a new sentence each), then each word's own task */
   if(WS.step==='tr'&&WS.mode!=='new'){WS.res=null;WS.hint=0;WS.i++;if(WS.i>=WS.list.length){WS.i=0;WS.step='recall'}wSave();draw();window.scrollTo(0,0);return}
   if(WS.perWord){wRoundMigrate();
