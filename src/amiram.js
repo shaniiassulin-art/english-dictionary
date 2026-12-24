@@ -1076,7 +1076,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
 .jh-st .i{font-size:1.25rem;line-height:1.2}.jh-st .n{font-size:.78rem;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.jh-st .s{font-size:.7rem;color:var(--muted);white-space:nowrap}
 .jh-st .m{font-size:.68rem;color:var(--muted);white-space:nowrap}
 .jh-st.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
-.jh-st.done{opacity:.55;cursor:default}.jh-st.done .i{color:var(--ok);font-weight:800}
+.jh-st.done{opacity:.8}.jh-st.done .i{color:var(--ok);font-weight:800}
 .jh-st.skip{opacity:.5}.jh-st.skip .n{text-decoration:line-through}
 .jh-st:active:not(:disabled){transform:scale(.97)}
 .jh-foot{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.screen.jh>.jh-foot{margin-top:auto!important}
@@ -1140,7 +1140,7 @@ html.noscroll,html.noscroll body{overflow:hidden;overscroll-behavior:none;height
 html.noscroll .dhome,html.noscroll .dpage{min-height:0!important}
 .dlv.fit{grid-template-rows:repeat(5,minmax(0,1fr))}.dlv .dtile{padding:6px 10px;gap:3px;min-height:0;overflow:hidden}.dlv .dt-n{width:24px;height:24px;font-size:.8rem}.dlv .dtile b{font-size:.86rem}.dlv .dtile small{font-size:.7rem}.dlv .dtile .dt-t small{overflow:hidden;text-overflow:ellipsis;line-height:1.2}.dlv .dtile b{line-height:1.25}.dlv .dtile .kbar{margin:0}.dlv .dtile b{flex:none;white-space:nowrap!important}.dlv.tight .dtile{padding:4px 10px}.dlv.tight .dt-t{flex-direction:row;align-items:baseline;gap:6px}.dlv.tight .kk{display:none}.dlv.tight .dt-n{width:22px;height:22px;font-size:.75rem}.dpage .cat-panel{gap:4px;flex-direction:row!important;flex-wrap:nowrap!important}.dpage .jh-hero{gap:8px!important;padding-top:12px!important;padding-bottom:12px!important}.dpage .jh-hero h2{margin:0;font-size:1.3rem}.dpage .cat-row{width:auto!important;flex:0 1 auto!important}.dpage .cat-row .btn{min-height:30px!important;padding:3px 8px!important;font-size:.72rem!important;white-space:nowrap}
 /* history: the answered page as she saw it – read only, speakers still play */
-.am-histsnap{display:flex;flex-direction:column;gap:12px}.am-histsnap .am-badsent{display:none}
+.am-histsnap{display:flex;flex-direction:column;gap:12px}.am-histsnap .am-badsent{display:none!important}
 .am-histsnap .am-opt{cursor:pointer}
 /* even spacing inside a question card (Nov 30, her request): one gap between every line – no margins, no padding around text links (a bigger tap area without moving anything) */
 .am-card{gap:14px}
@@ -1430,6 +1430,7 @@ function jrRun(x){
     if(!jnBatch(x).length){const y=DW.filter(isY).length,nn=DW.filter(isN).length;amToast(`לא נמצאו מילים חדשות: במילון ${DW.length} פירושים – ${y} סימנת ✓, ${nn} ✗, ${DW.length-y-nn} לא סומנו`);go({screen:'am'});return}
     go({screen:'amnw',jb:x.id})}
   else if(x.k==='q'||x.k==='sim'){if(x.k==='q'&&x.qs&&x.qv!==2){x.qs=null;if(AQ&&AQ.jr===x.id){AQ=null;amSaveQ()}}/* sets made before 'easy first' are rebuilt */
+    if(!(AQ&&AQ.jr===x.id))jvUnkeep(x);
     if(AQ&&AQ.jr===x.id&&AQ.i<AQ.ids.length&&!AQ.fin)return amResume();
     if(x.k==='q'){const t0=x.qt0||0,todo=id=>{const l=amLast(id);return !l||(l[3]||0)<=t0};let ids=(Array.isArray(x.qs)?x.qs:[]).filter(todo);if(!ids.length){if(isNT(x.qt)){const i0=JNT.indexOf(x.qt);for(let j=0;j<JNT.length&&!ids.length;j++){const t=JNT[(i0+j)%JNT.length];ids=amNxIds(Math.max(1,(t===x.qt?x.n:jrNxNM(t,jrLong(jrDayOf(x))).n)-x.d),t);if(ids.length&&t!==x.qt){const z=jrNxNM(t,jrLong(jrDayOf(x)));x.qt=t;x.n=z.n;x.m=z.m;x.d=0;amToast('אין עוד שאלות ב'+AMTN[JNT[i0]]+' – היום '+AMTN[t])}}}else ids=amDayIds(Math.max(1,x.n-x.d),x.qt);x.qs=ids.slice();x.qv=2;x.qt0=amNow();amSave()}if(!ids.length){if(isNT(x.qt))amToast('סיימת את כל השאלות בחלקים הנוספים של המבחן ✓');jrFinish(x.id,1);go({screen:'am'});return}JRGO=x.id;amStart(ids,x.qt?AMTN[x.qt]+' · שאלות היום':'שאלות היום','learn','am',x.qt||'mix')}
     else{const done=AMS.ex||{};let u=[1,2,3,4].find(i=>!done['b'+i]);let bb=true;if(!u){u=Array.from({length:20},(_,i)=>i+1).find(i=>!done[i]);bb=false}
@@ -1487,7 +1488,7 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
       ${!nb&&ck===T&&wQueueCount()>0?'<button class="link jh-l" id="jrMoreW">➕ ללמוד עוד קבוצת מילים</button>':''}
       ${nb&&nb.x?'<button class="link jh-l" id="jrNext">לעבור לתוכנית של מחר בכל זאת</button>':''}${ck!==T?`<button class="link jh-l" id="jrToday">← חזרה למסע של היום</button>`:''}
     </section>
-    <div class="jh-steps">${P.b.filter(x=>!x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" ${!x.done?`data-jstep="${esc(x.id)}"`:'disabled'}><span class="i">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}${(()=>{const R=revOver(x);return R&&R.over?`<span class="ov">+${R.over} דק׳</span>`:''})()}</button>`).join('')}${P.b.some(x=>x.bo)?`<p class="jh-bo">⭐ בונוס · לא חובה</p>`+P.b.filter(x=>x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" ${!x.done?`data-jstep="${esc(x.id)}"`:'disabled'}><span class="i">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}</button>`).join(''):''}</div>
+    <div class="jh-steps">${P.b.filter(x=>!x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" data-jstep="${esc(x.id)}"><span class="i">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}${(()=>{const R=revOver(x);return R&&R.over?`<span class="ov">+${R.over} דק׳</span>`:''})()}</button>`).join('')}${P.b.some(x=>x.bo)?`<p class="jh-bo">⭐ בונוס · לא חובה</p>`+P.b.filter(x=>x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" data-jstep="${esc(x.id)}"><span class="i">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}</button>`).join(''):''}</div>
     <div class="jh-foot">
       <button data-go="amp"><span class="i">📊</span>התקדמות</button>
       <button data-go="amgap" class="${gp?'warn':''}"><span class="i">${gp?'⏳':'✓'}</span>${gp?'פערים':'אין פערים'}</button>
@@ -1495,11 +1496,11 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
       <button id="fpOpen"><span class="i">🧰</span>תרגול חופשי</button>
     </div>
   </div>`;
-  const hb=$('jhHelp');if(hb)hb.onclick=()=>amSheet('המסע של היום',(AMHELP.daily?AMHELP.daily[3]:'')+[...new Set(P.b.map(x=>JBx(x)))].filter(Boolean).map(j=>`<h4>${j[0]} ${j[1]}</h4><p>${j[3]}</p>`).join(''));
+  const hb=$('jhHelp');if(hb)hb.onclick=()=>amSheet('המסע של היום','<p>👀 אפשר ללחוץ גם על משבצת שכבר סיימת ✓ – רואים את כל השאלות שענית בה ועוברים ביניהן.</p>'+(AMHELP.daily?AMHELP.daily[3]:'')+[...new Set(P.b.map(x=>JBx(x)))].filter(Boolean).map(j=>`<h4>${j[0]} ${j[1]}</h4><p>${j[3]}</p>`).join(''));
   const fo=$('fpOpen');if(fo)fo.onclick=()=>amSheet('תרגול חופשי','<p class="hint">לא חלק מהמסע – לתרגל מה שבא לך.</p><div class="jh-sheetb"><button class="btn secondary" data-sgo="amqh">✏️ שאלות</button><button class="btn secondary" data-sgo="amwp">🧬 תחיליות וסופיות</button></div>');
   amBindNav();
   const g=$('jrGo');if(g)g.onclick=()=>{try{jrRun(nb)}catch(err){drawFail(err)}};const gb=$('jrBo');if(gb)gb.onclick=()=>{try{jrRun(bn)}catch(err){drawFail(err)}};
-  app.querySelectorAll('[data-jstep]').forEach(li=>li.onclick=()=>{const x=jrBlock(li.dataset.jstep);if(!x||x.done)return;try{jrRun(x)}catch(err){drawFail(err)}});
+  app.querySelectorAll('[data-jstep]').forEach(li=>li.onclick=()=>{const x=jrBlock(li.dataset.jstep);if(!x)return;try{x.done?jvOpen(x):jrRun(x)}catch(err){drawFail(err)}});
   const nx=$('jrNext');if(nx)nx.onclick=()=>{let k=kAdd(ck>T?ck:T,1);while(AMS.jp&&AMS.jp[k]&&jrDone(AMS.jp[k]))k=kAdd(k,1);jrPlan(k);S.jday=k;persist();draw()};
   const mw=$('jrMoreW');if(mw)mw.onclick=()=>{const TP=jrPlan(T);const id=T+'|x'+TP.b.length;const nx={id,k:'new',m:12,n:wNPer(),d:0,done:0,used:0,x:1,more:1};TP.b.push(nx);TP.t=amNow();amSave();try{jrRun(nx)}catch(err){drawFail(err)}};
   const td=$('jrToday');if(td)td.onclick=()=>{S.jday=null;persist();draw()};
@@ -2790,7 +2791,7 @@ function amFreeRun(){if(!AMD)return amLoading();if(!FP||!FP.ids||!FP.ids.length|
 function jpQuizDone(){if(!Q||!/^JP/.test(String(Q.key||''))||!FP||FP.key!==Q.key)return false;FP=null;fpSave();go({screen:'amfp'});amToast('✓ סיימת את התרגול');return true}
 
 /* ================= 🛤 the path of a word – a detailed explanation page (from the words page, a word's page and progress) ================= */
-function amPath(){const back=['amw','amwd','amp','am','amwl'].includes(S.pfrom)?S.pfrom:'amw';
+function amPath(){const back=['amw','amwd','amp','am','amwl','amjv'].includes(S.pfrom)?S.pfrom:'amw';
   const T=[['היום','למידה','4 סבבים, כל סבב לכל המילים של היום (פירוט למטה).'],...RVI.map(i=>['אחרי '+WREV[i][0],'חזרה '+i+' · '+WREV[i][1],WREV[i][2]]),['כ־55 יום מההתחלה','🏆 נלמדה','המילה מסומנת ✓ במילון ויוצאת מהחזרות.']];
   app.innerHTML=`<div class="screen am-scr">
     ${amNav(back,back==='amwd'?'המילה':back==='amp'?'התקדמות':back==='am'?'המסע':back==='amwl'?'חזרה לתרגול':'מילים')}
@@ -3340,13 +3341,53 @@ function wDqPage(){const key=wDqKey(),open=SESS[key]&&SESS[key].kind==='quiz',n=
 /* the planned question was replaced (no fitting sentence) – kept with the answer, so it shows again in "→ למילה הקודמת" (her request) */
 const fbNote=(pl,task,why)=>`<div class="am-fbnote">💬 כאן אמור היה להיות <b>${esc(WTN[pl])}</b>, אבל ${pl==='en2he'?'טעית בשאלה הזו קודם בסבב הזה, אז הפעם שאלה אחרת':pl==='hecl'?'לא הצלחתי להכין משפט בעברית למילה הזו':'אין משפט מתאים למילה הזו'} – לכן ${esc(WTN[task]||'שאלה אחרת')}.${why?`<br><small>הסיבה: ${esc(why)}</small>`:''}</div>`;
 /* "→ למילה הקודמת" works on every page of a round, also while a sentence is still being made */
+/* ================= looking back at a finished step of the journey (Dec 24, her request) =================
+   Every tile can be opened, also a finished one: words / reviews → screen amjv, every question she answered in that step (as the page looked, numbers on top,
+   ← → between them, read only); questions → the step's questions with her answers in the usual question page. Each answered word of a journey step is kept in
+   JV[step id] = {t, L:[{k,h,res,task,st,t,lt}]} (this device, IndexedDB 'jvlog', last JVCAP steps) and its page in IndexedDB 'jvh:<h>'; answers made on another
+   device (or before this was in place) are listed from the words' log (word + result only). */
+const JV={},JVCAP=30,JVS=pObj('jvlog',JV,null),JVSN={};
+function jvAdd(k,r,snap,h){const id=WS&&WS.jr;if(!id||!jrBlock(id))return;const w=AMS.w[k]||{},lg=w.log||[],lt=lg.length?lg[lg.length-1][0]:0,A=JV[id]=JV[id]||{t:0,L:[]};
+  const res={};['ok','typed','opts','he','en','src','lab','ai','also','alsoWhy','altR','idk','no','st0','task','pl','plw','skip'].forEach(f=>{if(r[f]!=null)res[f]=JSON.parse(JSON.stringify(r[f]))});
+  A.t=Date.now();A.L.push({k,h:snap?h:'',res,task:r.task,st:w.st,t:A.t,lt});if(snap)IDB.set('jvh:'+h,snap);
+  const ks=Object.keys(JV).sort((a,b)=>JV[a].t-JV[b].t);while(ks.length>JVCAP){const o=ks.shift();JV[o].L.forEach(x=>x.h&&IDB.del('jvh:'+x.h));delete JV[o]}
+  JVS.save()}
+function jvList(x){const D=jrDayOf(x),L=((JV[x.id]||{}).L||[]).filter(e=>AMS.w[e.k]),have=new Set(L.map(e=>e.k+'|'+e.lt)),out=L.slice();
+  /* pages kept for "→ למילה הקודמת" (their id starts with the time) fill in answers made before the archive existed */
+  const old=Object.keys(whh()).map(h=>[parseInt(h.slice(0,-4),36),h]).filter(a=>a[0]>1.7e12&&!L.some(e=>e.h===a[1])).sort((a,b)=>a[0]-b[0]),rows=[];
+  Object.entries(AMS.w).forEach(([k,w])=>(w&&w.log||[]).forEach(g=>{if(g&&dayKey(g[0])===D)rows.push([g[0],k,g])}));rows.sort((a,b)=>a[0]-b[0]);
+  const r2=(k,t)=>rows.some(a=>a[1]===k&&a[0]<=t&&a[2][1]==='r2');
+  rows.forEach(([t,k,g],i)=>{if(have.has(k+'|'+t))return;const lrn=g[1]==='first'||g[1]==='r2';
+    if(x.k==='new'?!(lrn&&(x.ws||[]).includes(k)):(lrn||g[4]==null||!WTN[g[1]]||(x.k==='rev2')!==(g[4]===1&&r2(k,t))))return;
+    const nx=rows[i+1]?rows[i+1][0]:Infinity,sn=old.find(a=>a[0]>=t&&a[0]<nx),task=g[1]==='first'?'tr':g[1];
+    out.push({k,h:'',old:sn?sn[1]:'',log:sn?0:1,task,st:(AMS.w[k]||{}).st,t,lt:t,res:{ok:g[2]>0,task,st0:g[4]}})});
+  return out.sort((a,b)=>a.t-b.t)}
+const jvTitle=x=>'✓ '+(x.more?'עוד מילים':JBx(x)[1]);
+/* the step's questions: its own set, else the questions of its type answered that day */
+function jvQids(x){const D=jrDayOf(x),on=id=>{const l=amLast(id);return l&&dayKey(l[3]||0)===D};const S1=(x.qs||[]).filter(id=>AMD.q[id]);if(S1.some(id=>amLast(id)))return S1;
+  return Object.keys(AMS.a||{}).filter(id=>AMD.q[id]&&(!x.qt||AMD.q[id].t===x.qt)&&on(id)).sort((a,b)=>amLast(a)[3]-amLast(b)[3])}
+/* a question step left in the middle is kept aside while she looks at another one */
+function jvKeep(){if(AQ&&AQ.jr&&!AQ.fin&&AQ.i<AQ.ids.length)LS.set('dictAmQK',JSON.stringify(AQ))}
+function jvUnkeep(x){try{const k=JSON.parse(LS.get('dictAmQK')||'null');if(k&&k.jr===x.id&&k.ids&&k.i<k.ids.length&&!k.fin){AQ=k;LS.set('dictAmQK','null');amSaveQ()}}catch(e){}}
+function jvOpen(x){if(x.k==='meth'||x.k==='brk')return go({screen:'amjb',jb:x.id});
+  if(x.k==='q'||x.k==='sim'){const ids=jvQids(x);if(!ids.length)return amToast('לא נשמרו שאלות בשלב הזה');jvKeep();JRGO=null;amStartUnit({ids},(x.qt?AMTN[x.qt]:'שאלות')+' · מה שעניתי','am',x.qt||'mix');AQ.i=0;AQ.vw=1;amSaveQ();draw();window.scrollTo(0,0);return}
+  if(!jvList(x).length){if(x.k==='new'&&Array.isArray(x.ws)&&x.ws.length)return go({screen:'amnw',jb:x.id});return amToast(x.skip?'לא היו מילים בשלב הזה היום, אז אין מה להציג':'לא נשמרו שאלות בשלב הזה')}
+  go({screen:'amjv',jv:x.id,jvi:0})}
+function jvNav(H,v){return `<div class="am-qnav"><div class="aq-row"><button class="aq-a" data-jvm="-1" ${v?'':'disabled'} aria-label="הקודמת">←</button><div class="am-qnums">${H.map((e,i)=>`<button data-jvq="${i}" class="${i===v?'on':(e.res||{}).ok&&!(e.res||{}).no?'ok':'bad'}">${i+1}</button>`).join('')}</div><button class="aq-a" data-jvm="1" ${v+1<H.length?'':'disabled'} aria-label="הבאה">→</button></div></div>`}
+function jvNavBind(v){app.querySelectorAll('[data-jvq]').forEach(b=>b.onclick=()=>go({jvi:+b.dataset.jvq}));app.querySelectorAll('[data-jvm]').forEach(b=>b.onclick=()=>go({jvi:v+ +b.dataset.jvm}));
+  const on=app.querySelector('.am-qnums .on');if(on){const bx=on.parentElement;bx.scrollLeft+=on.getBoundingClientRect().left-bx.getBoundingClientRect().left-bx.clientWidth/2+on.offsetWidth/2}}
+function amStepView(){if(!AMD)return amLoading();const x=jrBlock(S.jv);if(!x)return go({screen:'am'});const H=jvList(x);if(!H.length)return go({screen:'am'});
+  const v=Math.max(0,Math.min(S.jvi||0,H.length-1)),it=H[v],h=it.h;
+  if(h&&JVSN[h]===undefined){JVSN[h]=null;IDB.get('jvh:'+h).then(s=>{JVSN[h]=s||'';if(S.screen==='amjv')amRedrawKeep()})}
+  if(h&&JVSN[h]===null){app.innerHTML=`<div class="screen qz am-scr"><div class="nav"><button class="back" id="bk">המסע</button><span class="nav-ic">${HOME}</span></div></div>`;$('bk').onclick=()=>go({screen:'am'});return}
+  wHistPage({H,v,snap:h?JVSN[h]:it.old?whh()[it.old]:'',title:jvTitle(x)})}
 function wPrevBind(){const pv=$('wPrev');if(pv&&!pv.onclick)pv.onclick=()=>{WS.view=WS.hist.length-1;wSave();draw();window.scrollTo(0,0)}}
-function wHistPage(){const H=WS.hist||[],v=Math.max(0,Math.min(WS.view,H.length-1)),it=H[v],w=it&&AMS.w[it.k];if(!it||!w){WS.view=null;wSave();return draw()}
+function wHistPage(J){const H=J?J.H:WS.hist||[],v=Math.max(0,Math.min(J?J.v:WS.view,H.length-1)),it=H[v],w=it&&AMS.w[it.k];if(J&&(!it||!w))return go({screen:'am'});if(!it||!w){WS.view=null;wSave();return draw()}
   const r=it.res||{},t=r.task||it.task||'',nm=t==='tr'?'תרגום משפט':WTN[t]||WTASKN[t]||'';
-  const snap=it.hid&&whh()[it.hid];
+  const snap=J?J.snap:it.hid&&whh()[it.hid];
   let h=`<div class="screen qz am-scr">
-    <div class="nav"><button class="back" id="bk">יציאה</button><span class="nav-ic">${HOME}</span></div>
-    <div class="am-bar"><span class="am-chip t">↩ מילה שכבר עשית</span><span>${v+1}/${H.length}</span></div>`;
+    <div class="nav"><button class="back" id="bk">${J?'המסע':'יציאה'}</button><span class="nav-ic">${HOME}</span></div>
+    <div class="am-bar"><span class="am-chip t">${J?esc(J.title):'↩ מילה שכבר עשית'}</span><span>${v+1}/${H.length}</span></div>${J?jvNav(H,v):''}`;
   const fbn=r.pl&&WTN[r.pl]&&r.pl!==t&&!(snap&&/am-fbnote/.test(snap))?fbNote(r.pl,t,r.plw):'';h+=fbn;
   if(snap){h+=`<div class="am-histsnap">${snap}</div>${it.st?`<p class="hint center" style="margin:0">איפה המילה עכשיו: ${esc(wRevLbl(it.st))}</p>`:''}`}
   else{h+=`<div class="am-card"><div class="w"><button class="spk" data-amsay="${esc(w.e)}">${SPK}</button><span>${esc(w.e)}</span></div><div class="m">${esc(w.h)}</div>${wAllMeans(w)}
@@ -3356,23 +3397,27 @@ function wHistPage(){const H=WS.hist||[],v=Math.max(0,Math.min(WS.view,H.length-
   if(r.ai)h+=`<p class="am-fb ${r.ai.ok?'ok':'bad'}">${r.ai.ok?'נכון ✓':'לא נכון – המילה לא תורגמה בפירוש הנכון'}</p>${r.ai.feedback?`<div class="am-box ${r.ai.ok?'good':'why'}"><p style="margin:0">${bdiEsc(r.ai.feedback)}</p></div>`:''}`;
   else if(r.ok!=null)h+=`<p class="am-fb ${r.ok?'ok':'bad'}">${r.skip?'דילגת בלי בדיקה':r.ok?'נכון ✓':'טעית'}</p>`;
   if(t==='tr'&&r.he)h+=`<div class="am-box"><h4>התרגום הנכון</h4><p style="margin:0">${esc(r.he)}</p></div>`;
+  if(Array.isArray(r.opts)&&r.opts.length&&(t==='mc'||t==='hecl')){const OL=wOptLab(w,r.en||'');h+=`<div class="am-opts am-histsnap">${r.opts.map(o=>`<button class="am-opt${o===w.e||r.also&&o===r.typed?' right':o===r.typed?' wrong':''}" data-wmc="${esc(o)}" aria-disabled="true"><span>${esc(OL(o))}</span><i class="am-osay" data-amsay="${esc(OL(o))}" role="button" aria-label="השמעה">${SPK}</i></button>`).join('')}</div>`;
+    if(r.altR&&r.altR.why)h+=`<div class="am-altn">🔎 למה <bdi dir="ltr">${esc(r.altR.v)}</bdi> לא מתאימה: ${bdiEsc(r.altR.why)}</div>`}
+  if(it.log)h+='<p class="hint center" style="margin:0">המשפט עצמו לא נשמר במכשיר הזה – רק המילה והתוצאה.</p>';
   if(r.typed)h+=`<p class="hint center" style="margin:0">${t==='tr'?'התרגום שלך':'בחרת / כתבת'}: <bdi>${esc(r.typed)}</bdi></p>`}
   /* the "sentence not logical" report works here too (the copy inside the snapshot is hidden) – the sentence never comes back for this word */
   const bsEn=r.en||'',bsHe=t==='hecl'?r.he||'':'';if((bsEn||bsHe)&&['hecl','mc','cloze','cloze2','tr'].includes(t))h+=r.badS?`<p class="hint center" style="margin:0">⚠️ סימנת שהמשפט לא תקין – הוא לא יחזור</p>`:`<button class="link small-link" id="hBad" style="align-self:center">⚠️ המשפט לא הגיוני או לא נכון</button>`;
   h+=`<div class="am-nav">${v>0?'<button class="btn secondary" id="hPrev">→ הקודמת</button>':''}${v<H.length-1?'<button class="btn secondary" id="hNext">הבאה ←</button>':''}</div>
-    <div class="am-cta"><button class="btn" id="hBack">חזרה למילה הנוכחית</button></div></div>`;
-  app.innerHTML=h;$('bk').onclick=()=>{WS.view=null;wSave();go({screen:WS.from||'amw'})};
-  const mv=d=>{WS.view=v+d;wSave();draw();window.scrollTo(0,0)};
+    <div class="am-cta"><button class="btn" id="hBack">${J?'חזרה למסע':'חזרה למילה הנוכחית'}</button></div></div>`;
+  app.innerHTML=h;$('bk').onclick=()=>{if(J)return go({screen:'am'});WS.view=null;wSave();go({screen:WS.from||'amw'})};
+  if(J)jvNavBind(v);
+  const mv=d=>{if(J)return go({jvi:v+d});WS.view=v+d;wSave();draw();window.scrollTo(0,0)};
   const p=$('hPrev');if(p)p.onclick=()=>mv(-1);const n=$('hNext');if(n)n.onclick=()=>mv(1);
-  $('hBack').onclick=()=>{WS.view=null;wSave();draw();window.scrollTo(0,0)};
+  $('hBack').onclick=()=>{if(J)return go({screen:'am'});WS.view=null;wSave();draw();window.scrollTo(0,0)};
   const hb=$('hBad');if(hb)hb.onclick=()=>{const W=AMS.w[it.k];if(!W)return;const ens=bsEn?[bsEn]:[],hes=bsHe?['he:'+bsHe]:[];
     W.used=(W.used||[]).filter(x=>!ens.includes(x)&&!hes.includes(x)).concat(ens,hes).slice(-30);if(bsEn)W.bads=(W.bads||[]).concat(bsEn).slice(-12);
-    if(W.rv&&W.rv.en===bsEn)delete W.rv;if(W.rvh&&W.rvh.he===bsHe)delete W.rvh;W.t=amNow();r.badS=1;amSave();wSave();amToast('תודה – המשפט הזה לא יחזור למילה הזו');draw()};
-  app.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{wSave();go({screen:'ampath',pfrom:'amwl'})});wHistBind(w,r)}
+    if(W.rv&&W.rv.en===bsEn)delete W.rv;if(W.rvh&&W.rvh.he===bsHe)delete W.rvh;W.t=amNow();r.badS=1;amSave();if(J)JVS.save();else wSave();amToast('תודה – המשפט הזה לא יחזור למילה הזו');draw()};
+  app.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{if(!J)wSave();go({screen:'ampath',pfrom:J?'amjv':'amwl'})});wHistBind(w,r,J)}
 /* Dec 20 (her request – "on the previous word every button stays active"): the buttons inside the answered page's snapshot work again –
    translation open / close (made with the word's meaning when missing), its "לתקן" (delegated), options and the highlighted word open
    their meaning popup (never a new answer), the example sentence button, speakers, the path / reviews links, questions about the feedback */
-function wHistBind(w,r){const sn=app.querySelector('.am-histsnap');if(!sn)return;
+function wHistBind(w,r,J){const sn=app.querySelector('.am-histsnap');if(!sn)return;
   sn.querySelectorAll('[data-wtr]').forEach(b=>b.onclick=()=>{const s=b.dataset.wtr;WTRO[s]=WTRO[s]===false;const sp=b.nextElementSibling;b.textContent=WTRO[s]?'הסתרת התרגום':'תרגום לעברית';if(sp)sp.hidden=!WTRO[s];
     if(WTRO[s]&&sp&&(!sp.textContent.trim()||/מתרגמת/.test(sp.textContent))){sp.textContent='⏳ מתרגמת…';trSentMean(s,AMS.w[b.dataset.wtrk]||w).then(x=>{if(sp.isConnected){sp.textContent=x&&x.h?x.h:'לא הצלחתי לתרגם עכשיו';trFixAdd(sp,x)}})}});
   sn.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const sp=b.nextElementSibling;if(!sp)return;sp.hidden=!sp.hidden;b.textContent=sp.hidden?'תרגום לעברית':'הסתרת התרגום'});
@@ -3385,9 +3430,9 @@ function wHistBind(w,r){const sn=app.querySelector('.am-histsnap');if(!sn)return
   sn.querySelectorAll('[data-hid="wGen1"]').forEach(b=>{b.disabled=!!WSGEN[k];if(WSGEN[k])b.textContent='⏳ ממציאה אסוציאציה…';b.onclick=()=>{wGenAssoc(w);b.disabled=true;b.textContent='⏳ ממציאה אסוציאציה…'}});
   sn.querySelectorAll('[data-hid="wPrevAs"]').forEach(b=>b.onclick=()=>{const L=(w.asSeen||[]).filter(a=>a!==w.as);if(L.length){w.as=L[L.length-1];w.asSeen=(w.asSeen||[]).filter(a=>a!==w.as).concat(w.as);w.t=amNow();amSave();amRedrawKeep()}});
   if(WSGERR[k]&&as1)as1.insertAdjacentHTML('afterend',`<p class="hint" style="margin:0">${esc(WSGERR[k])}</p>`);
-  sn.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{WS.view=null;wSave();wRoundSwitch(+b.dataset.round)});
+  sn.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{if(J)return;WS.view=null;wSave();wRoundSwitch(+b.dataset.round)});
   sn.querySelectorAll('[data-hid="trW"]').forEach(b=>b.onclick=ev=>{ev.preventDefault();amPop(w.e,'','',r.en||'');meanSay(w.e)});
-  sn.querySelectorAll('[data-e2hs]').forEach(b=>b.onclick=()=>{const t=b.dataset.e2hs;if(!t)return;const d=document.createElement('div');d.className='sentence';d.innerHTML=`<button class="spk sm" data-amsay="${esc(t)}" aria-label="השמעת המשפט">${SPK}</button><div class="scol"><span dir="ltr">${highlight(t,w.e)}</span>${wTrHtml(t,null,'',w)}</div>`;b.replaceWith(d);wHistBind(w,r)});
+  sn.querySelectorAll('[data-e2hs]').forEach(b=>b.onclick=()=>{const t=b.dataset.e2hs;if(!t)return;const d=document.createElement('div');d.className='sentence';d.innerHTML=`<button class="spk sm" data-amsay="${esc(t)}" aria-label="השמעת המשפט">${SPK}</button><div class="scol"><span dir="ltr">${highlight(t,w.e)}</span>${wTrHtml(t,null,'',w)}</div>`;b.replaceWith(d);wHistBind(w,r,J)});
 }
 /* a "בדיקת היום" session opened before Dec 9 may hold other due words – the ones not answered yet that didn't finish learning today are left to the morning review */
 function wRev2Prune(){if(!WS||WS.mode!=='rev'||!WS.jr||WS.res||WS.p2)return;const x=jrBlock(WS.jr);if(!x||x.k!=='rev2')return;WS.p2=1;const head=WS.list.slice(0,WS.i),rest=WS.list.slice(WS.i).filter(k=>(WS.re||[]).includes(k)||wLrnToday(AMS.w[k]));if(rest.length!==WS.list.length-WS.i){WS.list=head.concat(rest);wSave()}}
@@ -3817,7 +3862,7 @@ function amWordLearn(){
 function wNextWord(){WS.nwOpen=0;WS.e2hOther='';WS.draft='';WS.busy=false;WS.cur=null;
   /* remember the answered word, so she can go back to it */
   {const k=WS.list[WS.i],r=WS.res;if(k&&r&&(r.rec||r.ok!=null||r.ai)){const hid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    try{const H=whh(),snap=S.screen==='amwl'?wSnap():'';if(snap){H[hid]=snap;WHHS.save()}}catch(e){}
+    try{const H=whh(),snap=S.screen==='amwl'?wSnap():'';if(snap){H[hid]=snap;WHHS.save()}try{jvAdd(k,r,snap,hid)}catch(e){console.warn('step archive',e)}}catch(e){}
     WS.hist=(WS.hist||[]).concat({k,hid,res:JSON.parse(JSON.stringify(r)),task:r.task,st:(AMS.w[k]||{}).st}).slice(-60)}WS.view=null}
   /* a review starts with round 1 for all its words (a new sentence each), then each word's own task */
   if(WS.step==='tr'&&WS.mode!=='new'){WS.res=null;WS.hint=0;WS.i++;if(WS.i>=WS.list.length){WS.i=0;WS.step='recall'}wSave();draw();window.scrollTo(0,0);return}
