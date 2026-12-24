@@ -66,7 +66,7 @@ function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const
     if(!cid){try{const cc=wCard(w);cid=cc&&cc.id}catch(e){}}const c=cid&&A['c:'+cid];if(!c||c===w)continue;
     if(w.st>c.st||(w.st===c.st&&(w.t||0)>(c.t||0)))Object.assign(c,{st:w.st,due:w.due,ok:Math.max(w.ok||0,c.ok||0),bad:Math.max(w.bad||0,c.bad||0)});
     c.log=[...(c.log||[]),...(w.log||[])].sort((a,b)=>a[0]-b[0]).slice(-40);c.as=c.as||w.as;c.used=[...new Set([...(c.used||[]),...(w.used||[])])].slice(-24);c.t=Math.max(w.t||0,c.t||0);delete A[k]}}
-function amApply(m){AMS=Object.assign({a:{},w:{},n:8,nd:{}},m||{});try{uwSync()}catch(e){}amFixW();LS.set('dictAm',JSON.stringify(AMS));amTakeSess();setTimeout(()=>{try{wLearnedSync()}catch(e){}},0)}
+function amApply(m){AMS=Object.assign({a:{},w:{},n:8,nd:{}},m||{});try{uwSync()}catch(e){}amFixW();LS.set('dictAm',JSON.stringify(AMS));amTakeSess();setTimeout(()=>{try{wLearnedSync();wKnownTrim()}catch(e){}},0)}
 /* a session saved later on another device replaces this device's copy (not while it is open on this screen) */
 function amTakeSess(force){const ss=AMS.ss||{};try{
   const w=ss.ws;if(w&&(w[1]||0)>(+LS.get('dictAmWsT')||0)&&(force||S.screen!=='amwl'&&!(S.screen==='quiz'&&/^JW/.test(String(S.active||''))))){WS=w[0];LS.set('dictAmWs',JSON.stringify(WS));LS.set('dictAmWsT',String(w[1]))}
@@ -282,7 +282,7 @@ function wReplay(w){const L=(w.log||[]).slice().sort((a,b)=>a[0]-b[0]);let st=0,
   if(full&&WTROFF){const M={4:4,5:4,6:5,7:5};if(M[st]!=null)st=M[st]}
   return {st:Math.min(st,WMAST),rows,cut,known}}
 /* a word whose stage is higher than its log supports (or lower) – only when the whole log is there */
-function wReplayOff(w){if(!w||!(w.st>=1)||lrOf(w)<5)return null;const R=wReplay(w);if(R.known)return w.st<WMAST?{now:w.st,log:WMAST,R}:null;if(R.cut||!R.rows.length&&w.st<=1)return null;const e=R.st||1;return e!==Math.min(w.st,WMAST)?{now:w.st,log:e,R}:null}
+function wReplayOff(w){if(!w||w.kx||!(w.st>=1)||lrOf(w)<5)return null;const R=wReplay(w);if(R.known)return w.st<WMAST?{now:w.st,log:WMAST,R}:null;if(R.cut||!R.rows.length&&w.st<=1)return null;const e=R.st||1;return e!==Math.min(w.st,WMAST)?{now:w.st,log:e,R}:null}
 function wReplayHtml(w){const R=wReplay(w),off=wReplayOff(w),lb=n=>n>=WMAST?'🏆':'חזרה '+n;
   if(!R.rows.length)return '<p class="hint" style="margin:0">המילה עוד לא עברה אף חזרה'+(w.kn?' – כבר ידעת אותה, ולכן יש לה רק חזרה 1 וחזרה 3.':' – רק את סבבי הלמידה')+(w.kn?'':w.st>=1&&lrOf(w)>=5?', והיא מחכה לחזרה 1.':'.')+'</p>';
   return `<ol class="am-rpl">${R.rows.map(r=>`<li class="${r.res>=1?'ok':r.res>0?'mid':'bad'}"><span>${r.res>=1?'✓':r.res>0?'≈':'✗'}</span><div><b>${lb(r.from)}${r.old?' (מהמסלול הישן)':''}</b> · ${WTASKN[r.task]||r.task}${r.hint?' · עם רמז':''}<small>${wDate(r.t)} · ${r.to>r.from?'עברה ל'+(r.to>=WMAST?'־🏆':lb(r.to)):r.to<r.from?'ירדה ל'+lb(r.to):'נשארה ב'+lb(r.to)}</small></div></li>`).join('')}</ol>`
@@ -1441,13 +1441,21 @@ const jrOpen=x=>(x.k==='new'&&Array.isArray(x.ws))||(WS&&WS.jr===x.id&&WS.i<WS.l
    and, out of those, are hardest (the card's level); when none that appear in the questions are left, the hardest of the rest.
    They enter at review 1 (learning done, kn:1) and go through review 1 and review 3 only (wNextSt, Dec 23); once a day (AMS.ka[day] = [keys, t], synced). */
 const KNOWN_PER_DAY=10,KNOWN_TOP=150;
+/* Dec 24 (her report: slow and adult came back – they are easy): the dictionary's level is only how common a word is in English, and almost every word she had
+   marked ✓ is level 1–2, so "the hardest of them" were still easy. Now a word must pass a bar chosen by hand: levels 1–2 only the words in KHARD (connectors, abstract
+   words), levels 3–5 all but KEASY (everyday and international words), level 6+ all; and it must appear in at least KMINT different exam texts. No such words left → none are added. */
+const KMINT=2,KHARD=new Set('according|account|available|as a result|along with|due|due to|even if|even though|except for|further|however|including|in addition|in case|in contrast to|in favor of|in light of|in spite of|instead of|likely|prior to|rather|rather than|several|so that|although|thanks to|whether... or…|within|given|given that|former|latter|concern|cause|addition|administration|approach|avoid|award|beyond|claim|consider|content|currently|defense|degree|described|despite|disease|doubt|effect|effective|effort|equipment|eventually|evidence|except|growth|impact|increase|independent|individual|judge|knowledge|lack|majority|necessary|no longer|notice|offer|otherwise|overall|particularly|perhaps|policy|population|potential|previous|property|protect|provide|purpose|range|recently|region|release|responsible|review|significant|source|statement|theory|throughout|thus|treatment|trial|truly|unless|upon|value|various|via|view|wide|author'.split('|')),
+  KEASY=new Set('accident|actor|adult|afraid|angry|animal|arm|artist|beauty|began|begin|begun|birth|boat|bridge|chapter|climate|comfortable|concept|conflict|copy|correct|count|dangerous|decide|device|draw|edition|editor|enemy|engine|enter|evening|exercise|expensive|famous|farm|fashion|fix|flight|fly|forest|garden|generation|glass|golden|hall|hero|horse|hundred|impossible|joke|journey|kick|kingdom|kitchen|lake|laugh|lie|mail|marketing|medicine|memory|mistake|mix|mountain|mouth|neck|negative|nuclear|ocean|opposite|planet|powerful|prison|queen|quiet|rain|restaurant|ride|run|ran|score|screen|seat|slow|smoke|snow|stone|strange|stress|strategy|sugar|surprise|teach|taught|thousand|throw|village|violence|wind|wonderful|wood|writer|worry|actress|adventure|anger|architecture|blind|bone|boring|bright|brilliant|burn|bush|castle|celebrate|chemical|childhood|circle|clock|cloud|coal|combat|comic|compare|custom|customer|danger|depression|designer|detail|diet|differences|document|electricity|engineer|entertainment|expert|factory|familiar|fiction|finger|flower|giant|highway|horror|hunt|ideal|interior|label|license|loud|marine|mirror|monster|mood|moral|muscle|mystery|nervous|newspaper|noise|nose|package|painting|parent|personality|pet|philosophy|plate|practical|pregnant|prize|protest|repeat|revolution|roof|rough|salt|singer|skill|soldier|solve|speak|steam|stomach|temple|ticket|tiny|topic|tradition|universe|victim|warning|weapon|wing|alarm|bat|bite|breathe|brick|canal|citizen|clay|coat|collect|comfort|disaster|discover|drag|dust|exhibition|experiment|explore|friendship|genetic|genius|grandfather|gulf war|habit|hilarious|illness|imagination|inspiration|instrument|intellectual|invite|laboratory|landscape|leather|lifestyle|lifetime|magical|monitor|neutral|nurse|old-fashioned|palm|pan|parallel|peaceful|photograph|pipe|pole|portrait|radiation|rail|reader|relax|root|rubber|scientist|sheet|snake|spider|steal|sum|symbol|syndrome|theater|tongue|toxic|tube|vacation|wildlife'.split('|'));
+const wKnHard=c=>{const e=String(c.e||'').toLowerCase().trim(),l=c.l||1;return (l<=2?KHARD.has(e):l<=5?!KEASY.has(e):true)&&wSpreadW({e:c.e,k:'c:'+c.id})>=KMINT};
+/* easy ones that joined before leave the reviews (back to simply known); no w.t bump – every device works out the same */
+function wKnownTrim(){if(!AMD||!AMS||!AMS.w)return 0;let n=0;for(const w of Object.values(AMS.w)){if(!w||!w.kn||w.st>=WMAST)continue;const c=wCard(w);if(!c||!isY(c)||wKnHard(c))continue;
+    delete w.kn;delete w.rv;delete w.rvh;w.kx=1;w.st=WMAST;w.due=0;n++}if(n)amSave();return n}
 function wKnownPick(n){const have=new Set();Object.values(AMS.w||{}).forEach(w=>{const c=wCard(w);if(c)have.add(c.id)});
-  const C=DW.filter(c=>isY(c)&&!have.has(c.id)&&!isPrivId(c.id)&&!String(c.id).startsWith('u|'));
+  const C=DW.filter(c=>isY(c)&&!have.has(c.id)&&!isPrivId(c.id)&&!String(c.id).startsWith('u|')&&wKnHard(c));
   /* Dec 23 (her request): first the most common in the questions (the KNOWN_TOP words that appear in the most different texts), and out of them the hardest */
-  const L=C.map(c=>[c,wSpreadW({e:c.e,k:'c:'+c.id}),c.l||1]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]||String(a[0].id).localeCompare(String(b[0].id)));
-  const seen=L.filter(x=>x[1]>0),top=(seen.length?seen:L).slice(0,KNOWN_TOP),rest=L.filter(x=>!top.includes(x));
-  return top.sort((a,b)=>b[2]-a[2]||b[1]-a[1]).concat(rest).slice(0,n).map(x=>x[0])}
-function wKnownDaily(){try{if(!AMS||!AMS.js||!AMD||typeof DW==='undefined')return;const day=dayKey();AMS.ka=AMS.ka||{};if(AMS.ka[day])return;
+  return C.map(c=>[c,wSpreadW({e:c.e,k:'c:'+c.id}),c.l||1]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]||String(a[0].id).localeCompare(String(b[0].id))).slice(0,KNOWN_TOP)
+    .sort((a,b)=>b[2]-a[2]||b[1]-a[1]).slice(0,n).map(x=>x[0])}
+function wKnownDaily(){try{if(!AMS||!AMS.js||!AMD||typeof DW==='undefined')return;wKnownTrim();const day=dayKey();AMS.ka=AMS.ka||{};if(AMS.ka[day])return;
   const t=amNow(),P=AMS.jp&&AMS.jp[day],rv=P&&(P.b||[]).find(x=>x.k==='rev'&&!x.x),late=rv&&rv.done&&!rv.skip;
   const L=wKnownPick(KNOWN_PER_DAY),keys=[];
   for(const c of L){const k='c:'+c.id;if(AMS.w[k])continue;AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:5,pv:2,kn:1,due:late?wNextMorning()+60e3:t,log:[],used:[],add:t,t};keys.push(k)}
@@ -2507,7 +2515,7 @@ function amBindFeedback(id,st){const q=AMD.q[id];
 /* mark one meaning of a dictionary word from a question's words page */
 function amKnowMean(c,y){setKnow(c.id,y?'y':'n');const w=AMS.w['c:'+c.id];
   if(y){if(w&&w.st>0){wMaster(w);const L=wLive(w);L.lr=5;delete L.r1w;L.t=amNow()}}
-  else if(w&&(w.st>0||w.lr)){const L=wLive(w);L.st=0;L.due=0;delete L.kn;delete L.lr;delete L.r1w;delete L.rv;delete L.rvh;L.add=amNow();L.t=amNow()}
+  else if(w&&(w.st>0||w.lr)){const L=wLive(w);L.st=0;L.due=0;delete L.kn;delete L.kx;delete L.lr;delete L.r1w;delete L.rv;delete L.rvh;L.add=amNow();L.t=amNow()}
   amSave()}
 function amBindWordBtns(id){const q=id&&AMD.q[id];
   const addD=e=>{const d=dictFind(e);if(!d)return;const ctx=q?(q.t==='rc'?amSentenceWith(q,e):q.t==='sc'?q.q.replace(/_{3,}/g,q.o[q.a-1]):q.q):'';
@@ -2583,7 +2591,7 @@ function amLessons(){if(!AMD)return amLoading();const LS0=Object.entries(AMS.ls|
 /* ---------- progress ---------- */
 /* Dec 22 (her request – the progress page wasn't clear): words split by where they really are; questions per part in plain words;
    month by month = the goal of each month next to what she did (past months too), future months only as a plan */
-const wKnewSort=w=>w.st>=WMAST&&!w.kn&&(!(w.log||[]).length||(w.log||[]).some(r=>r[1]==='known'));
+const wKnewSort=w=>w.st>=WMAST&&!w.kn&&(w.kx||!(w.log||[]).length||(w.log||[]).some(r=>r[1]==='known'));
 const wMastered=w=>w.st>=WMAST&&!w.kn&&!wKnewSort(w);
 function wFirstLearn(w){let m=0;for(const r of w.log||[])if(r&&r[1]!=='known'&&r[0]&&(!m||r[0]<m))m=r[0];return m}
 function progWords(){const W=Object.values(AMS.w||{});return {mast:W.filter(wMastered).length,knew:W.filter(wKnewSort).length,rev:W.filter(w=>wInRev(w)&&!w.kn).length,
@@ -2916,7 +2924,7 @@ function amWordPage(){if(!AMD)return amLoading();const w=AMS.w[S.wk];if(!w){go({
   $('wdGo').onclick=()=>{const k=wK(w);WS={mode:w.st===0?'new':'one',list:[k],i:0,step:w.st===0?'meet':'recall',hint:0,from:'amwd',ok:0,bad:0};wSave();go({screen:'amwl'})};
   $('wdAs').onclick=()=>{const k=wK(w);WS={mode:'new',list:[k],i:0,step:'meet',hint:0,from:'amwd',assocOnly:1};wSave();go({screen:'amwl'})};
   $('wdSent').onclick=()=>{WS={mode:'one',list:[wK(w)],i:0,step:'write',hint:0,from:'amwd',sentOnly:1,draft:''};wSave();go({screen:'amwl'})};
-  $('wdReset').onclick=()=>{delete w.kn;w.st=0;w.due=0;w.t=amNow();amSave();draw()};
+  $('wdReset').onclick=()=>{delete w.kn;delete w.kx;w.st=0;w.due=0;w.t=amNow();amSave();draw()};
   const kn=$('wdKnow');if(kn)kn.onclick=()=>{wLog(w,'known',1,0);wMaster(w);w.t=amNow();amSave();draw()}}
 function wSave(){try{LS.set('dictAmWs',JSON.stringify(WS));amSessPut('ws',WS)}catch(e){}}
 try{WS=JSON.parse(LS.get('dictAmWs')||'null')}catch(e){}
