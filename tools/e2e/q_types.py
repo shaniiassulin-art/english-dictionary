@@ -27,7 +27,7 @@ with sync_playwright() as p:
     qs=[y for y in x if y.startswith('q:')];assert sorted(y[2:4] for y in qs)==['rc','rs','sc'] and all(int(y[4:])==L[y[2:4]] for y in qs),x
   assert r['2026-11-16'][3]!=r['2026-11-17'][3]  # the first question step changes from day to day
   assert S(r['old'])==S(['rev','q:sc','q:rs','q:rc','rev2'])
-  assert 'q:sc:3' in r['started'] and S(r['started'][1:])==S(['q:sc:3','q:rs:1','q:rc:0','rev2']) and r['aq'] is None,r
+  assert 'q:sc:3' in r['started'] and S(r['started'])==S(['rev','q:sc:3','q:rs:1','q:rc:0']) and r['aq'] is None,r
   pg.evaluate("go({screen:'am'});const k=jrCurKey(),P=AMS.jp[k];for(const y of P.b){if(y.k==='q'&&y.qt==='rs')break;y.done=1;y.skip=1}amSave();draw()");pg.wait_for_timeout(800)
   pg.screenshot(path='/tmp/claude-0/-home-claude/57ff57e9-f98a-5dad-a91a-88f510546bae/scratchpad/qtypes.png')
   pg.evaluate("const k=jrCurKey(),x=AMS.jp[k].b.find(x=>x.qt==='rs');jrRun(x)");pg.wait_for_timeout(1200)

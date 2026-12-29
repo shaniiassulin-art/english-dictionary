@@ -16,7 +16,7 @@ with sync_playwright() as p:
   print(st)
   ks=[x[0] for x in st];first=[x for x in st if x[0]=='new' and not x[1]][0]
   assert first[2],'the first words tile stays done'
-  assert ks.index('rev2')>max(i for i,x in enumerate(st) if x[1]),'extra group before the day check'
+  assert ks.index('rev')>max(i for i,x in enumerate(st) if x[1]),'extra group before the day check'
   pg.evaluate("go({screen:'am'})");pg.wait_for_timeout(600);t=pg.inner_text('.jh-steps');print(t.replace('\n',' | '))
   assert 'עוד מילים' in t
   m=pg.evaluate("[MOJI.test('d×e×d×9 ×4×9×6×e×d×9'),MOJI.test('אני הולכת 3×4 פעמים'),MOJI.test('×\u0094×\u0099')]");print(m);assert m==[True,False,True]

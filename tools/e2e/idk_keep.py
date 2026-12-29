@@ -20,5 +20,5 @@ with sync_playwright() as p:
     WS=null;go({screen:'amw'});wRound(1,Object.keys(AMS.w));draw()}""");pg.wait_for_timeout(2000)
   print(pg.inner_text('.screen')[:300])
   pg.locator('#trIdk').click();pg.wait_for_timeout(800);t=pg.inner_text('.screen');print(t[:300])
-  assert 'לא ידעת' in t
+  assert 'עכשיו את מכירה אותה' in t
   assert not e,e;print('OK')
