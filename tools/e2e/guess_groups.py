@@ -1,4 +1,4 @@
-# Dec 29 (her requests): round 1 = pick the word's meaning out of 3; groups of 4; the day = new words, then one review step with today's words last
+# Dec 29 (her requests): round 1 = type the word's meaning from the sentence (Dec 30, was a choice of 3); groups of 4; the day = new words, then one review step with today's words last
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_context(viewport={'width':390,'height':844}).new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)))
@@ -11,9 +11,9 @@ with sync_playwright() as p:
     ['illness','brain','river'].forEach(x=>{const c=DW.find(c=>c.e===x),k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:2,lr:5,pv:2,due:Date.now()-1000,log:[],t:Date.now(),used:[]}});amSave();go({screen:'am'})})()""");pg.wait_for_timeout(500)
   o=pg.evaluate("AMS.jp[dayKey()].b.filter(x=>!x.bo).map(x=>x.k+x.m)");print(o);assert o==['new32','rev28'],o
   pg.screenshot(path='/tmp/g0.png');pg.click('#jrGo');pg.wait_for_selector('#jsSkip');pg.click('#jsSkip');pg.wait_for_timeout(400);pg.screenshot(path='/tmp/g1.png')
-  total=pg.evaluate("jnPend(jrBlock(S.jb)).length");pg.click('#nwGo');pg.wait_for_selector('[data-gs]')
+  total=pg.evaluate("jnPend(jrBlock(S.jb)).length");pg.click('#nwGo');pg.wait_for_selector('#gsIn')
   assert pg.evaluate("[WS.list.length,WS.pool.length]")==[4,total]
-  t=pg.inner_text('#app');assert 'תרגום לעברית' not in t and 'הסתרת התרגום' not in t and pg.locator('#trIn').count()==0 and pg.locator('[data-gs]').count()==3
+  t=pg.inner_text('#app');assert 'תרגום לעברית' not in t and 'הסתרת התרגום' not in t and pg.locator('#trIn').count()==0 and pg.locator('[data-gs]').count()==0 and pg.locator('#wOn').count()==0
   pg.screenshot(path='/tmp/g2.png')
   seen=[];n=0;first=None
   def ans(sel):
@@ -21,23 +21,28 @@ with sync_playwright() as p:
   while pg.evaluate("S.screen")=='amwl' and n<60:
     n+=1;s=pg.evaluate("({r:WS.round,i:WS.i,n:WS.list.length,k:WS.list[WS.i],e:AMS.w[WS.list[WS.i]].e,h:AMS.w[WS.list[WS.i]].h})");seen.append(s['r'])
     if s['r']==1:
-      O=pg.evaluate("WS.gopts[WS.list[WS.i]]");assert len(set(O))==3 and s['h'] in O,O
       if n==1:
-        ans(f'[data-gs="{[i for i,x in enumerate(O) if x!=s["h"]][0]}"]');assert pg.evaluate("WS.list.length")==5;first=s['k']
-        assert 'הסתרת התרגום' in pg.inner_text('#app') and s['h'] in pg.inner_text('#app');pg.screenshot(path='/tmp/g3.png',full_page=True)
+        # Gemini: slow, then wrong – the meaning is already on screen, the draft survives a reload before that
+        pg.fill('#gsIn','שולחן');pg.evaluate("window.aiRun=(a,b,c,o)=>!/verdict/.test(o&&o.prompt||'')?Promise.resolve({why:'quota'}):new Promise(z=>window.REL=()=>z({j:{verdict:'wrong',feedback:'שולחן זה table'}}));0");pg.click('#gsGo');pg.wait_for_timeout(200)
+        t=pg.inner_text('#app');assert 'בודקת את התשובה' in t and s['h'] in t and pg.locator('#wOn').count()==0
+        pg.evaluate("REL()");pg.wait_for_timeout(750);assert pg.evaluate("WS.list.length")==5;first=s['k'];t=pg.inner_text('#app')
+        assert 'הסתרת התרגום' in t and s['h'] in t and 'שולחן זה' in t and 'מה שכתבת' in t;pg.screenshot(path='/tmp/g3.png',full_page=True)
       elif n==2:
         pg.click('#gsTr');pg.wait_for_selector('#trIn');pg.reload();pg.wait_for_timeout(2500);assert pg.locator('#trIn').count()==1
-        pg.evaluate("window.aiRun=async(a,b,c,o)=>/verdict/.test(o&&o.prompt||'')?{j:{verdict:'right',feedback:''}}:{why:'quota'};WS.trw='';draw()");pg.wait_for_selector('[data-gs]')
-        O=pg.evaluate("WS.gopts[WS.list[WS.i]]");ans(f'[data-gs="{O.index(s["h"])}"]')
-      else:ans(f'[data-gs="{O.index(s["h"])}"]')
+        # no answer from Gemini → she marks herself
+        pg.evaluate("window.aiRun=async()=>({why:'quota'});WS.trw='';draw()");pg.fill('#gsIn','משהו');pg.click('#gsGo');pg.wait_for_selector('#gsY');pg.click('#gsY');pg.wait_for_timeout(750)
+        pg.evaluate("window.aiRun=async(a,b,c,o)=>/verdict/.test(o&&o.prompt||'')?{j:{verdict:'right',feedback:''}}:{why:'quota'};0")
+      elif n==3:pg.fill('#gsIn','מילה נרדפת');pg.click('#gsGo');pg.wait_for_timeout(900);assert pg.evaluate("WS.res.ok")
+      else:pg.fill('#gsIn',s['h'].split(',')[0].split('/')[0].strip());pg.keyboard.press('Enter');pg.wait_for_timeout(750);assert pg.evaluate("WS.res.ok&&!WS.res.ai")
     elif s['r']==2:pg.fill('#wAns',s['h']);pg.click('#wGo');pg.wait_for_selector('#wOn');pg.wait_for_timeout(700)
     else:ans(f'[data-wmc="{s["e"]}"]') if pg.locator('[data-wmc]').count() else (pg.fill('#wAns',s['h']),pg.click('#wGo'),pg.wait_for_timeout(750))
     pg.click('#wOn');pg.wait_for_timeout(250)
+  # another meaning of the word isn't graded; לא יודעת is
   print(seen);assert seen==[1]*5+[2]*4+[3]*4+[4]*4
   assert pg.evaluate("[S.screen,jnPend(jrBlock(S.jb)).length,jrBlock(S.jb).d,wDue().length]")==['amnw',total-4,4,7]
   pg.screenshot(path='/tmp/g4.png')
   # looking back at round 1 draws the same page
-  r=pg.evaluate("Object.values(AMS.jv)[0].L.filter(x=>x.task==='gs').map(x=>jvReal(x).includes('data-gs'))");assert r==[True]*5,r;pg.evaluate("draw()")
+  r=pg.evaluate("Object.values(AMS.jv)[0].L.filter(x=>x.task==='gs').map(x=>jvReal(x).includes('מה שכתבת'))");assert r==[True]*5,r;pg.evaluate("draw()")
   # the reviews: today's words last
   pg.evaluate("document.querySelector('#bk').click()");pg.wait_for_timeout(600);pg.set_default_timeout(4000);pg.locator('[data-jstep*="rev"]').click();pg.wait_for_timeout(500)
   l=pg.evaluate("WS.list.map(k=>wLrnToday(AMS.w[k]))");print(l);assert l==[False]*3+[True]*4

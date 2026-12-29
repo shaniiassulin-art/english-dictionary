@@ -2485,7 +2485,7 @@ const WINT=WKEEP.map(i=>WINT_ALL[i]),WMAST=WKEEP.length,WNR=WMAST-1,RVI=Array.fr
 const KNREV=[1,3],wRevs=w=>w&&w.kn?KNREV:RVI,wNextSt=(w,st)=>{const n=wRevs(w).find(i=>i>st);return n||WMAST};
 const KNT='⭐ מילה שכבר ידעת – חזרה לחיזוק';
 /* ONE table for the whole path – every explanation and every word's display is built from these two */
-const WLRN=[['ניחוש הפירוש','משפט קל באנגלית עם המילה החדשה – בוחרים מה הפירוש שלה מתוך 3 אפשרויות, בלחיצה אחת. מיד רואים את התשובה, את האסוציאציה ואת תרגום המשפט. מי שרוצה יכולה לתרגם את כל המשפט במקום.'],
+const WLRN=[['הפירוש מההקשר','משפט קל באנגלית עם המילה החדשה – מקלידים את הפירוש שלה, לפי מה שמבינים מההקשר. מיד רואים את התשובה, את האסוציאציה ואת תרגום המשפט. מי שרוצה יכולה לתרגם את כל המשפט במקום.'],
   ['הפירוש בעברית','רואים את המילה באנגלית וכותבים את הפירוש בעברית; Gemini בודק את התשובה (מילה נרדפת או ניסוח אחר של אותו פירוש נחשבים נכונים).'],
   ['משפט בעברית','משפט בעברית עם מקום ריק – בוחרים את המילה באנגלית מתוך 4.'],
   ['משפט באנגלית','משפט באנגלית עם מקום ריק – בוחרים את המילה מתוך 4.']];
@@ -2500,7 +2500,7 @@ const WREV_ALL=[null,['סיום הסבבים','משפט בעברית','משפט 
 const WLV_ALL=[0,0,1,0,2,3,3];
 const WREV=WKEEP.map(i=>WREV_ALL[i]),WLV=WKEEP.map(i=>WLV_ALL[i]);/* sentence level per review: 1 easy · 2 medium · 3 hard; 0 (a Hebrew task – its English fallback) counts as easy */
 const WPN=WREV.map(r=>r?r[0]:'');
-const WTASKN={he2en:'עברית ← אנגלית',cloze:'השלמה במשפט',mc:'משפט באנגלית',hecl:'משפט בעברית',cloze2:'משפט חדש',en2he:'הפירוש בעברית',tr:'תרגום משפט',write:'משפט חדש',gs:'ניחוש הפירוש',first:'שליפה ראשונה',r2:'סיבוב שני',learn:'למידה',known:'ידעתי מראש'};
+const WTASKN={he2en:'עברית ← אנגלית',cloze:'השלמה במשפט',mc:'משפט באנגלית',hecl:'משפט בעברית',cloze2:'משפט חדש',en2he:'הפירוש בעברית',tr:'תרגום משפט',write:'משפט חדש',gs:'הפירוש מההקשר',first:'שליפה ראשונה',r2:'סיבוב שני',learn:'למידה',known:'ידעתי מראש'};
 /* Nov 30 (her request): before a translation is checked, her translation opens in a window – she reads it, can fix it in the box, and confirms with "אישור" */
 function trConfirm(v,en,ok){let d=$('trCf');if(d)d.remove();d=document.createElement('div');d.id='trCf';d.className='am-cf';
   d.innerHTML=`<div class="am-cf-box" role="dialog" aria-modal="true" aria-label="אישור התרגום"><h3>התרגום שלך</h3>${en?`<p class="am-cf-en" dir="ltr">${esc(en)}</p>`:''}<p class="hint" style="margin:0">קראי את מה שכתבת – אפשר לתקן כאן לפני הבדיקה.</p><textarea class="am-in" id="trCfIn" rows="3" dir="rtl">${esc(v)}</textarea><div class="am-cf-row"><button class="btn secondary" id="trCfNo">חזרה</button><button class="btn" id="trCfOk">אישור</button></div></div>`;
@@ -5088,7 +5088,7 @@ const wAcc=w=>{const L=(w.log||[]).filter(r=>['tr','he2en','cloze','cloze2','mc'
 const wHard=w=>w.st>0&&w.st<WMAST&&((w.bad||0)>=3||((w.bad||0)>=2&&(wAcc(w)??1)<.6));
 /* the word's place on its path, shown in every review (stage dots + what this review does + where a right answer takes it) */
 /* the name of the task a word really gets now (a fallback when it has no fitting sentence) */
-const WTN={gs:'ניחוש הפירוש',hecl:'משפט בעברית',tr:'תרגום משפט',mc:'משפט באנגלית',en2he:'הפירוש בעברית'};
+const WTN={gs:'הפירוש מההקשר',hecl:'משפט בעברית',tr:'תרגום משפט',mc:'משפט באנגלית',en2he:'הפירוש בעברית'};
 const wRevLbl=s=>s>=WMAST?'🏆 נלמדה':s>=1?`חזרה ${s} · ${WREV[s][1]}`:'עוד לא התחילה';
 const wFb=(w,s)=>{const t=wTask(w),n=WTN[t];return n&&t!==WPATH[s]?(WPATH[s]==='en2he'?` (הפעם ${n} – טעית בפירוש קודם בסבב הזה)`:` (במילה הזו: ${n} – אין לה משפט מתאים)`):''};
 /* the learning round a word is in: 1–4 = סבב 1–4, 5 = finished learning (in the reviews) */
@@ -5523,38 +5523,50 @@ function wAllMeans(w,e0,h0){const e=String(e0||w.e||'').toLowerCase().trim(),cur
   const c=wCard(w);if(c&&c.others)c.others.forEach(m=>{if(!L.includes(m))L.push(m)});L=[...new Set(L.filter(Boolean))];if(L.length<2)return '';
   const isCur=m=>m===cur||m.split(' / ').includes(cur)||cur.split(' / ').includes(m);
   return `<div class="am-allm"><small>כל הפירושים של המילה</small><ol>${L.map(m=>`<li class="${isCur(m)?'on':''}">${esc(m)}${isCur(m)?' <span>← לומדים עכשיו</span>':''}</li>`).join('')}</ol></div>`}
-/* Dec 29 (her request – round 1 was hard and slow): the word in an easy English sentence, she picks its meaning out of 3 (one tap, no typing, no Gemini check);
+/* Dec 29–30 (her requests – round 1 was hard and slow): the word in an easy English sentence, she types what it means from the context (only the word, not the sentence);
+   a known wording is graded at once, anything else by Gemini while the meaning is already on screen (before Dec 30 she picked out of 3 – such stored answers still show their options);
    the sentence's translation shows only after answering, like in the reviews. Writing the whole translation is still there as a small link (WS.trw = the word). */
 const wGuessOn=w=>WS&&WS.mode==='new'&&WS.step==='tr'&&(WS.res?WS.res.task==='gs':WS.trw!==wK(w));
-function wGOpts(w){WS.gopts=WS.gopts||{};const k=wK(w);if(WS.gopts[k]&&WS.gopts[k].includes(w.h))return WS.gopts[k];
-  const me=String(w.e).toLowerCase(),ps=wPos(w.e,w.h),c0=wCard(w),lv=c0?c0.l:3,tk=h=>[...heToks(h)].filter(t=>t.length>=3&&!HESTOP.has(t)).map(t=>t.slice(0,4)),NR=AMD&&AMD.nr||{},near=new Set([...((NR.s||{})[me]||[]),...((NR.w||{})[me]||[])]),
-    used=new Set([w.h,...wOtherMeanings(w)].flatMap(tk)),es=new Set([me]),out=[];
-  const add=(e,h,any)=>{const x=String(e||'').toLowerCase();if(out.length>=2||!h||es.has(x)||near.has(x)||(!any&&wPos(e,h)!==ps))return;const t=tk(h);if(out.includes(h)||h===w.h||t.some(z=>used.has(z)))return;es.add(x);t.forEach(z=>used.add(z));out.push(h)};
-  const grp=shuffle([...new Set([...(WS.pool||[]),...(WS.all||[]),...(WS.list||[])])].map(x=>AMS.w[x]).filter(x=>x&&x.h).map(x=>[x.e,x.h])),near1=shuffle(DW.filter(x=>Math.abs((x.l||3)-lv)<=1)).map(x=>[x.e,x.h[0]]);
-  for(const any of [0,1])for(const L of [grp,near1])for(const [e,h] of L){if(out.length>=2)break;add(e,h,any)}
-  return WS.gopts[k]=shuffle([w.h,...out])}
 function wGuessPage(w,h){const k=wK(w),res=WS.res,t=res?{en:res.en,he:res.he||'',src:res.src,lab:res.lab}:trSent(w);
   if(!JVR&&WS.i>=0)setTimeout(()=>{for(let j=1;j<=3;j++){const nx=WS&&WS.list&&AMS.w[WS.list[WS.i+j]];if(nx)try{trSent(nx)}catch(e){}}},300);
   if(!t){h+=`<div class="am-card"><p class="hint center" style="margin:0">${TRERR[k]||RVERR[k]?esc(TRERR[k]||RVERR[k]):'⏳ מכינה משפט עם המילה…'}</p></div>${TRERR[k]||RVERR[k]?'<div class="am-cta"><button class="btn" id="trSkip">המשך ←</button></div>':''}`;return h+'</div>'}
   if(!w.as){const c=wCard(w),tip=c&&(EXTRA[c.xid||c.id]||{}).tip;if(tip&&!JVR){w.as=tip;w.asSeen=[tip];amSave()}}
   WS.shown={k,task:'tr',en:t.en,he:t.he||''};
-  h+=`<div class="am-card"><p class="hint center" style="margin:0">מה הפירוש של המילה המודגשת?</p>
+  h+=`<div class="am-card"><p class="hint center" style="margin:0">מה הפירוש של המילה המודגשת, לפי המשפט?</p>
     <div class="ctx am-trs" dir="ltr">${SAYB(t.en,'sm inl')}${trHtml(t.en,w,0)}</div>${srcLab(t)}${res?wTrHtml(t.en,null,'',w):''}</div>`;
-  const O=res&&res.gopts&&res.gopts.length?res.gopts:wGOpts(w);
-  h+=`<div class="am-opts am-gs">${O.map((o,i)=>`<button class="am-opt${res?(o===w.h?' right':o===res.typed?' wrong':''):''}" data-gs="${i}" ${res?'aria-disabled="true"':''}><span>${esc(o)}</span></button>`).join('')}</div>`;
+  if(res&&res.gopts&&res.gopts.length)h+=`<div class="am-opts am-gs">${res.gopts.map(o=>`<button class="am-opt${o===w.h?' right':o===res.typed?' wrong':''}" data-gs="1" aria-disabled="true"><span>${esc(o)}</span></button>`).join('')}</div>`;
+  if(!res&&WS.e2hOther)h+=`<div class="am-box"><p style="margin:0">${WS.e2hOther}</p></div>`;
   if(!res){const ht=trHintTxt(w);
-    h+=`${WS.hint&&ht?`<div class="am-hints"><div class="am-hint">💡 ${bdiEsc(ht)}</div></div>`:''}<div class="am-nav"><button class="btn secondary" id="trHint" ${WS.hint||!ht?'disabled':''}>💡 רמז</button><button class="btn secondary" id="trIdk">לא יודעת</button></div>
+    h+=`<input class="am-in" id="gsIn" dir="rtl" autocomplete="off" placeholder="הפירוש בעברית" aria-label="הפירוש בעברית" value="${esc(WS.draft||'')}">${WS.hint&&ht?`<div class="am-hints"><div class="am-hint">💡 ${bdiEsc(ht)}</div></div>`:''}<div class="am-nav"><button class="btn secondary" id="trHint" ${WS.hint||!ht?'disabled':''}>💡 רמז</button><button class="btn" id="gsGo">בדיקה</button></div>${IDKB('trIdk')}
     <button class="link small-link" id="gsTr" style="align-self:center">✍️ לתרגם את כל המשפט במקום</button>`;return h+'</div>'}
-  h+=`<p class="am-fb ${res.ok?'ok':'bad'}">${res.no?'התשובה נכונה, וסימנת "לא יודעת"':res.ok?'נכון! ✓':res.idk?'זה הפירוש – עכשיו את מכירה אותה':'לא נורא – זה הפירוש:'}</p>
+  if(res.pend&&!JVR&&!GSLIVE[k])setTimeout(()=>wGuessCheck(w,res.typed,res.en),0);
+  if(!(res.gopts&&res.gopts.length)&&!res.idk)h+=`<p class="mine"><span>מה שכתבת:</span> ${esc(res.typed||'')}</p>`;
+  if(res.pend)h+=`<p class="hint center" style="margin:0">⏳ בודקת את התשובה…</p>`;
+  else if(res.self)h+=`<p class="center" style="margin:0">הבדיקה לא ענתה עכשיו. התשובה שלך נכונה?</p><div class="am-nav"><button class="btn" id="gsY">✓ כן</button><button class="btn secondary" id="gsN">✗ לא</button></div>`;
+  else h+=`<p class="am-fb ${res.ok?'ok':'bad'}">${res.no?'התשובה נכונה, וסימנת "לא יודעת"':res.ok?'נכון! ✓':res.idk?'זה הפירוש – עכשיו את מכירה אותה':'לא נורא – זה הפירוש:'}</p>${res.ai&&res.ai.feedback?`<p class="hint center" style="margin:0">${bdiEsc(res.ai.feedback)}</p>`:''}`;
+  h+=`
     <div class="am-card"><div class="w"><button class="spk" data-amsay="${esc(w.e)}">${SPK}</button><span>${esc(w.e)}</span></div><div class="am-mean"><b>${esc(w.h)}</b></div>${wAllMeans(w)}
     ${w.as?`<p class="am-as1">💡 ${bdiEsc(w.as)}</p>`:WSGEN[k]?'<p class="hint" style="margin:0">⏳ ממציאה אסוציאציה…</p>':''}${WSGERR[k]?`<p class="hint" style="margin:0">${esc(WSGERR[k])}</p>`:''}
     <div class="am-row2">${GKEY()?`<button class="am-pill" id="wGen1" ${WSGEN[k]?'disabled':''}>✨ אסוציאציה ${w.as?'אחרת':'למילה'}</button>`:''}${(w.asSeen||[]).length>1?'<button class="am-pill" id="wPrevAs">↩ הקודמת</button>':''}</div></div>`;
   if(WS.res&&WS.res.snap&&!WS.res.badS&&!WS.res.badChk)h+='<button class="link small-link am-badsent" id="wBadS" style="align-self:center">⚠️ המשפט לא הגיוני או לא נכון – לבדוק ולתקן</button>';
-  return h+'<div class="am-cta"><button class="btn" id="wOn">המילה הבאה ←</button></div></div>'}
-/* the answer of the guess: graded at once */
-function wGuessDone(w,v){const t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv):w.trc,sh=WS.shown||{},T=t&&t.en?t:sh;if(WS.res||!T.en)return;const ok=v===w.h;
-  WS.res={task:'gs',typed:v||'',gopts:(WS.gopts&&WS.gopts[wK(w)]||[]).slice(),en:T.en,he:T.he||'',src:T.src,lab:T.lab};if(!v)WS.res.idk=1;
-  wTrDone(w,ok);WS.res.at=Date.now();wSave();draw();window.scrollTo(0,0)}
+  return h+(res.pend||res.self?'':'<div class="am-cta"><button class="btn" id="wOn">המילה הבאה ←</button></div>')+'</div>'}
+/* the typed meaning: known wording → at once; another meaning of the word → she tries again; else Gemini, in the sentence's context */
+function wGuessDone(w,v){const t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv):w.trc,sh=WS.shown||{},T=t&&t.en?t:sh;if(WS.res||!T.en)return;
+  const j={ok:false};let ok=null;
+  if(!v)ok=false;else if(heMatch(v,w.h))ok=true;else if(wOtherMeanings(w).some(m=>heMatch(v,m))){WS.e2hOther=`<b>${esc(v)}</b> הוא פירוש נכון של <bdi>${esc(w.e)}</bdi>, אבל לא במשפט הזה. נסי שוב.`;WS.draft='';wSave();return amRedrawKeep()}
+  else{trMeanFix(j,w,v);if(j.ok)ok=true}
+  WS.e2hOther='';WS.res={task:'gs',typed:v||'',en:T.en,he:T.he||'',src:T.src,lab:T.lab};if(!v)WS.res.idk=1;
+  if(ok==null){if(GKEY())WS.res.pend=1;else WS.res.self=1;wSave();draw();window.scrollTo(0,0);return}
+  wGuessGrade(w,ok)}
+function wGuessGrade(w,ok,fb){const R=WS&&WS.res;if(!R||R.rec)return;delete R.pend;delete R.self;if(fb)R.ai={ok,feedback:fb};
+  wTrDone(w,ok);WS.res.at=Date.now();wSave();if(S.screen==='amwl')amRedrawKeep()}
+const GSLIVE={};
+async function wGuessCheck(w,v,en){const k=wK(w);if(GSLIVE[k])return;GSLIVE[k]=1;let r=null;
+  const prompt=promptE2H(w,v,wOtherMeanings(w))+`\nShe saw the word in this sentence and worked out its meaning from the context: "${en}". An answer that carries the same idea in this sentence is "right", also in another form or a looser everyday wording.`;
+  try{for(let a=0;a<2;a++){r=await aiRun('','',null,{prompt,temp:.1,cap:10000,hedge:2500});if(r&&r.j&&r.j.verdict||r&&['quota','key','rate'].includes(r.why))break}}catch(e){}
+  delete GSLIVE[k];const R=WS&&WS.res;if(!R||!R.pend||R.task!=='gs'||WS.list[WS.i]!==k||R.typed!==v)return;
+  if(!(r&&r.j&&r.j.verdict)){delete R.pend;R.self=1;wSave();if(S.screen==='amwl')amRedrawKeep();return}
+  const ok=r.j.verdict==='right';wGuessGrade(wLive(w),ok,ok?'':String(r.j.feedback||''))}
 function wTrPage(w,h){if(wGuessOn(w))return wGuessPage(w,h);if(WS.res&&WS.res.rec&&WS.res.en&&!WS.res.he&&!WS.res.heP&&!WS.res.heErr&&!WS.res.pend&&!(w.rv&&w.rv.en===WS.res.en&&w.rv.he)&&!(w.trc&&w.trc.en===WS.res.en&&w.trc.he)){const k0=wK(w),e0=WS.res.en;WS.res.heP=1;setTimeout(()=>trFillHe(w,k0,e0),0)}if(WS.res&&WS.res.pend&&!TRLIVE[wK(w)]&&!WS.res.ai&&!WS.res.rec&&!(WS.res.until>Date.now())){if(GKEY()){TRLIVE[wK(w)]=1;trCheck(w,WS.res.typed,{en:WS.res.en,he:WS.res.he},wK(w))}else{WS.res.pend=0;WS.res.err='אין בדיקה חכמה – השווי לתרגום הנכון וסמני בעצמך.'}}
   const k=wK(w),res=WS.res,t=res&&res.en?{en:res.en,he:res.he||(w.rv&&w.rv.en===res.en&&w.rv.he)||(w.trc&&w.trc.he)||'',src:res.src,lab:res.lab}:trSent(w);
   /* the next sentences are made ahead, so there is no wait between words */
@@ -5653,7 +5665,7 @@ var JVR=false;const JVSYNC=200;
 function jvCap(o){const ks=Object.keys(o).sort((a,b)=>o[a].t-o[b].t);let n=ks.reduce((a,k)=>a+o[k].L.length,0);while(ks.length>1&&n>JVSYNC){const k=ks.shift();n-=o[k].L.length;delete o[k]}}
 const jvMode=()=>({mode:WS.mode,step:WS.step,phase:WS.phase,round:WS.round,perWord:WS.perWord,hint:WS.hint||0});
 function jvReal(e){const w=AMS.w[e.k],r=e.res||{},t=r.task||e.task;if(!w||e.log)return '';
-  const op=Array.isArray(r.opts)&&r.opts.length;if(!(t==='mc'?r.en&&op:t==='hecl'?r.he&&op:t==='gs'?r.en&&Array.isArray(r.gopts)&&r.gopts.length:t==='tr'?r.en&&r.he:t==='en2he'?r.ok!=null&&(r.typed||r.idk):false))return '';
+  const op=Array.isArray(r.opts)&&r.opts.length;if(!(t==='mc'?r.en&&op:t==='hecl'?r.he&&op:t==='gs'?r.en&&r.ok!=null&&(r.typed||r.idk||r.gopts):t==='tr'?r.en&&r.he:t==='en2he'?r.ok!=null&&(r.typed||r.idk):false))return '';
   const W0=WS,sc=S.screen,to=window.setTimeout;JVR=true;window.setTimeout=()=>0;
   try{WS=Object.assign({mode:'rev',step:t==='tr'||t==='gs'?'tr':'recall',hint:0},e.m||{},{list:[e.k],i:0,hist:[],t0:1,res:Object.assign(JSON.parse(JSON.stringify(r)),{rec:1,task:t})});
     if(WS.mode==='rev')WS.step='recall';S.screen='amwl';amWordLearn0();return wSnap()}
@@ -5666,7 +5678,7 @@ function jvOldSent(w,g){const L=w.log||[],T=w.trs||[],U=w.used||[],gap=h=>String
   if(g[1]!=='hecl')return null;if(he){const c=wCard(w);return {he:u.slice(3),en:c&&c.s||''}}
   for(const B of Object.values(AMD&&AMD.sb||{})){const x=(B.h||[]).find(x=>x&&x[1]===u);if(x)return {he:gap(x[0]),en:u}}return null}
 function jvAdd(k,r,snap,h){const id=WS&&WS.jr;if(!id||!jrBlock(id))return;const w=AMS.w[k]||{},lg=w.log||[],lt=lg.length?lg[lg.length-1][0]:0,A=JV[id]=JV[id]||{t:0,L:[]};
-  const res={};['ok','typed','opts','gopts','he','en','src','lab','ai','also','alsoWhy','altR','idk','no','st0','task','pl','plw','skip'].forEach(f=>{if(r[f]!=null)res[f]=JSON.parse(JSON.stringify(r[f]))});
+  const res={};['ok','typed','opts','gopts','he','en','src','lab','ai','fb','also','alsoWhy','altR','idk','no','st0','task','pl','plw','skip'].forEach(f=>{if(r[f]!=null)res[f]=JSON.parse(JSON.stringify(r[f]))});
   A.t=Date.now();const e={k,h:snap?h:'',res,task:r.task,st:w.st,t:A.t,lt,m:jvMode()};A.L.push(e);
   /* also synced (without the page itself – it is drawn again from the answer, jvReal), so it opens the same on every device */
   AMS.jv=AMS.jv||{};const Y=AMS.jv[id]=AMS.jv[id]||{t:0,L:[]};Y.t=A.t;Y.L.push(Object.assign({},e,{h:''}));jvCap(AMS.jv);if(snap)IDB.set('jvh:'+h,snap);
@@ -6097,7 +6109,7 @@ function wBadBind(){try{wSeenNote()}catch(e){}const al=$('wAlso');if(al)al.oncli
 function wTrBind(w){setTimeout(wBadBind,0);
   /* Dec 3 (her request): "💡 רמז" like the other steps – the association (or the dictionary tip) with the meaning cut out, shown above the buttons */
   const thb=$('trHint');if(thb)thb.onclick=()=>{WS.hint=1;wSave();amRedrawKeep()};
-  const tw=$('trW');if(tw)tw.onclick=()=>{if(!WS.res)return amToast('את הפירוש של המילה תראי '+(wGuessOn(w)?'אחרי שתבחרי תשובה':'אחרי שתכתבי את התרגום')+' – אפשר ללחוץ על "💡 רמז"');WS.nwOpen=1;wSave();amRedrawKeep();meanSay(w.e)};
+  const tw=$('trW');if(tw)tw.onclick=()=>{if(!WS.res)return amToast('את הפירוש של המילה תראי '+(wGuessOn(w)?'אחרי שתכתבי תשובה':'אחרי שתכתבי את התרגום')+' – אפשר ללחוץ על "💡 רמז"');WS.nwOpen=1;wSave();amRedrawKeep();meanSay(w.e)};
   const ti=$('trIn');if(ti){ti.oninput=()=>{WS.draft=ti.value;wSave()};if(!WS.draft&&!WS.busy)setTimeout(()=>{try{ti.focus({preventScroll:true})}catch(e){}},50)}
   const sk=$('trSkip');if(sk)sk.onclick=()=>{delete TRERR[wK(w)];if(WS.mode==='rev'){delete RVERR[wK(w)];WS.res={typed:'',rec:1};wNextWord();return}delete RVERR[wK(w)];WS.res={typed:''};wTrDone(w,true);wNextWord()};
   /* the right translation shows at once; Gemini's feedback comes in when ready (she can also mark it herself meanwhile) */
@@ -6107,7 +6119,8 @@ function wTrBind(w){setTimeout(wBadBind,0);
     /* Dec 24: her translation holds a word of this meaning → right at once; Gemini's notes on the rest of the sentence come in when ready */
     if(GKEY()){const j={ok:false,feedback:''};trMeanFix(j,w,v);if(j.ok){WS.res.ai={ok:true,word_ok:true,feedback:j.feedback.trim(),loc:1};wTrDone(w,true)}}
     wSave();draw();window.scrollTo(0,0);if(!GKEY())return;trCheck(w,v,t,key)})};
-  if(!WS.res)app.querySelectorAll('[data-gs]').forEach(b=>b.onclick=()=>wGuessDone(w,(WS.gopts&&WS.gopts[wK(w)]||[])[+b.dataset.gs]));
+  const gi=$('gsIn'),gg=$('gsGo');if(gi){gi.oninput=()=>{WS.draft=gi.value};gi.onkeydown=e=>{if(e.key==='Enter')gg.click()};setTimeout(()=>{try{gi.focus({preventScroll:true})}catch(e){}},50);gg.onclick=()=>{const v=gi.value.trim();if(v)wGuessDone(w,v);else gi.focus()}}
+  {const y=$('gsY'),n=$('gsN');if(y)y.onclick=()=>wGuessGrade(w,true);if(n)n.onclick=()=>wGuessGrade(w,false)}
   const gt=$('gsTr');if(gt)gt.onclick=()=>{WS.trw=wK(w);WS.hint=0;wSave();draw();window.scrollTo(0,0)};
   const tk=$('trIdk');if(tk)tk.onclick=()=>{if(wGuessOn(w))return wGuessDone(w,'');const t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv):w.trc;if(!t)return;WS.draft='';
     WS.res={typed:'',idk:1,en:t.en,he:t.he,src:t.src,lab:t.lab,task:'tr',ai:{ok:false,feedback:''}};wTrDone(w,false);wSave();draw();window.scrollTo(0,0);if(!t.he)trFillHe(w,wK(w),t.en)};

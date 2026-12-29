@@ -21,7 +21,7 @@ async def ws_drive(pg,limit=160,wrong=4,log=None):
       continue
     if await pg.locator('#dqGo').count():await pg.click('#dqGo');await pg.wait_for_timeout(400);continue
     if await pg.locator('#trY').count():await pg.click('#trY');await pg.wait_for_timeout(200);continue
-    if await pg.locator('[data-gs]:not([aria-disabled])').count():await pg.evaluate("wGuessDone(AMS.w[WS.list[WS.i]],AMS.w[WS.list[WS.i]].h)");await pg.wait_for_timeout(750);continue
+    if await pg.locator('#gsIn').count():await pg.evaluate("wGuessDone(AMS.w[WS.list[WS.i]],AMS.w[WS.list[WS.i]].h)");await pg.wait_for_timeout(750);continue
     if await pg.locator('#trIn').count():await pg.fill('#trIn','תרגום');await pg.click('#trChk');await pg.click('#trCfOk');await pg.wait_for_timeout(500);continue
     if await pg.locator('#trSkip').count():await pg.click('#trSkip');await pg.wait_for_timeout(200);continue
     if not await pg.locator('#wOn,#wNext,#wAns,[data-wmc],#wCopy,#wSelfY,#wBack,#wSaveS').count():await pg.wait_for_timeout(400)
