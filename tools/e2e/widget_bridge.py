@@ -7,7 +7,9 @@ with sync_playwright() as p:
         u=r.request.url
         if '/api/widget' in u:
             if r.request.method=='POST':
-                d=json.loads(r.request.post_data);POST.append(d);ANS[:]=[a for a in ANS if a['i'] not in d.get('ack',[])];return r.fulfill(json={'ok':1})
+                d=json.loads(r.request.post_data);POST.append(d)
+                if 'off' in d:return r.fulfill(json={'ok':1})
+                ANS[:]=[a for a in ANS if a['i'] not in d.get('ack',[])];return r.fulfill(json={'ok':1})
             return r.fulfill(json={'answers':ANS})
         if '/api/push' in u:return r.fulfill(json={'ok':1})
         return r.continue_() if 'localhost' in u else r.abort()
@@ -22,6 +24,20 @@ with sync_playwright() as p:
     sync();its=POST[-1]['pub']['items'];assert len(its)>=20 and [POST[-1]['pub'][x] for x in ('typ','tn','rev')]==[8,0,0]
     pg.locator('.ds-tabs [data-tab=wgt]').click();pg.wait_for_timeout(700);T=pg.locator('.wg-r').all_text_contents();print(T);assert '24' in T[0] and '8' in T[3] and 'אחרי ההקלדה' in T[4] and 'אחרי המיון' in T[2]
     pg.screenshot(path='/tmp/wg1.png');assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    # one question for both places: the site's round shows exactly the published sentence and options, in their order
+    ev("wgRun(wgSteps()[0])");pg.wait_for_timeout(700);IT={x['i']:x for x in its};bad=0;m=ev("WS.list.length");assert m==24
+    for j in range(m):
+        ev("j=>{WS.i=j;WS.res=null;wSave();draw()}",j);pg.wait_for_timeout(60);r=ev("(()=>{const k=WS.list[WS.i];return [wgId(k,AMS.w[k]),[...app.querySelectorAll('[data-wmc] span')].map(x=>x.textContent),WS.shown&&(WS.shown.he||WS.shown.en),k]})()");x=IT.get(r[0])
+        if not x:continue
+        s=x['q'].replace('____','_____') if x['t']=='he' else x['en']
+        if r[1]!=x['o'] or r[2]!=s:bad+=1;print('DIFF',x['t'],r[1],x['o'],r[2],s)
+    assert not bad
+    # after a reload of the questions the same ones are sent again; the server's version wins when it differs
+    b0={i:x['o'] for i,x in IT.items()};sync();b1={x['i']:x['o'] for x in POST[-1]['pub']['items']};assert b0==b1
+    # an answer in the site is sent at once
+    ev("WS.i=0;WS.res=null;draw()");pg.wait_for_timeout(300);np=len(POST);oid=ev("wgId(WS.list[0],AMS.w[WS.list[0]])");kk=ev("WS.list[0]");svd=ev("JSON.stringify(AMS.w[WS.list[0]])");ev("app.querySelector('[data-wmc=\"'+AMS.w[WS.list[0]].e+'\"]').click()");pg.wait_for_timeout(1200)
+    of=[x['off'] for x in POST[np:] if 'off' in x];assert of and of[0]['ids']==[oid] and len(of[0]['u'])==6,POST[np:]
+    ev("a=>{AMS.w[a[0]]=JSON.parse(a[1]);AMS.wga={};WS=null;wSave();go({screen:'wgt'})}",[kk,svd]);pg.wait_for_timeout(300)
     # reviews
     t=ev('Date.now()')-3600e3;a0,a1=its[0],its[1]
     A=[{'i':a0['i'],'c':a0['a'],'t':t,'ms':12000,'q':a0},{'i':a1['i'],'c':(a1['a']+1)%4,'t':t+20000,'ms':9000,'q':a1}];ANS[:]=A;sync()

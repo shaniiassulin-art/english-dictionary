@@ -571,12 +571,12 @@ Answer ONLY with JSON: {"tasks":[{"items":[<candidate>,<candidate>,<candidate>]}
       C.forEach(x=>{x.ok=x.cs.find(c=>VERC[kk(x.w,c)]===true)||null})}
     C.forEach(x=>{if(x.ok)x.res(x.ok);else genChecked0(x.w,x.mk,x.accept,x.tries).then(x.res,()=>x.res(null))})}))}
 /* every word of the round (except the one on screen, which asks by itself at once) through the batch */
-async function wBatchPrep(){if(!GKEY()||!WS||!WS.list)return;const Q=[];BQ=Q;try{for(let j=WS.i+1;j<WS.list.length;j++){const w=AMS.w[WS.list[j]];if(!w)continue;let t='';try{t=wTaskNow(w)}catch(e){continue}
+async function wBatchPrep(){if(!GKEY()||!WS||!WS.list)return;const Q=[];BQ=Q;try{for(let j=WS.i+1;j<WS.list.length;j++){const w=AMS.w[WS.list[j]];if(!w||(typeof wgOf==='function'&&wgOf(WS.list[j])))continue;let t='';try{t=wTaskNow(w)}catch(e){continue}
     try{if(t==='tr')trSent(w);else if(t==='mc'&&wRevNow(w))wRevSent(w);else if(t==='hecl')wHeRev(w)}catch(e){}}}finally{BQ=null}
   await genBatch(Q);await optBatch()}
 /* the "only one option fits" check for every prepared word of the round in one request; words with a fitting wrong option get it banned and are checked again one by one */
 async function optBatch(){if(!GKEY()||!WS||!WS.list)return;const L=[];
-  for(let j=WS.i+1;j<WS.list.length&&L.length<14;j++){const k=WS.list[j],w=AMS.w[k];if(!w)continue;let t='';try{t=wTaskNow(w)}catch(e){continue}let sent='',isHe=false,enS='';
+  for(let j=WS.i+1;j<WS.list.length&&L.length<14;j++){const k=WS.list[j],w=AMS.w[k];if(!w||(typeof wgOf==='function'&&wgOf(k)))continue;let t='';try{t=wTaskNow(w)}catch(e){continue}let sent='',isHe=false,enS='';
     try{if(t==='mc'&&wRevNow(w)){const r=wRevSent(w);if(r&&r.en){heClashFix(w);sent=blankOut(r.en,w.e)}}else if(t==='hecl'){const r=wHeRev(w);if(r&&r.he){heClashFix(w);sent=r.he;isHe=true;enS=r.en||''}}}catch(e){}
     if(sent&&!optOk(w,sent)&&!OPTP[optKey(w,sent)]){const LB=wOptLab(w,isHe?enS:(wRevSent(w)||{}).en||''),wr=wOpts(w).filter(o=>o!==w.e),back={};wr.concat(w.e).forEach(o=>back[LB(o).toLowerCase()]=o.toLowerCase());L.push({w,k,sent,isHe,enS,wrong:wr,lw:wr.map(LB),la:LB(w.e),back})}}
   if(!L.length)return;let R=null;
@@ -2997,7 +2997,7 @@ function wTask(w){let t=WPATH[w.st]||'mc';
 const wCtx=w=>{const c=wCard(w);return [w.my,w.c,c&&c.s].find(x=>x&&blankOut(x,w.e))||''};
 const wTaskNow0=w=>WS&&WS.step==='first'?wPick(w,1):WS&&WS.mode==='r2'&&WS.phase==='e2h'?'en2he':WS&&WS.mode==='r2'&&WS.phase==='he'?wPick(w,1):WS&&WS.mode==='r2'?wPick(w,0):wTask(w);
 /* Dec 9: an English-sentence task whose word has no fresh sentence (RVERR – only sentences she already had are left) becomes a Hebrew sentence, else the meaning in Hebrew */
-const wTaskNow=w=>{const t=wTaskNow0(w);if(t==='mc'&&w&&!(WS&&WS.res)&&RVERR[wK(w)]&&wRevNow(w)){const L=wLive(w),tg=(wSM(w)||{}).tag;if(!(L.rv&&L.rv.st===tg&&L.rv.en))return wHeOk(w)&&!(WS&&WS.phase==='he')?'hecl':'en2he'}return t};
+const wTaskNow=w=>{const sd=typeof wgSd==='function'&&wgSd(w);if(sd)return sd.task;const t=wTaskNow0(w);if(t==='mc'&&w&&!(WS&&WS.res)&&RVERR[wK(w)]&&wRevNow(w)){const L=wLive(w),tg=(wSM(w)||{}).tag;if(!(L.rv&&L.rv.st===tg&&L.rv.en))return wHeOk(w)&&!(WS&&WS.phase==='he')?'hecl':'en2he'}return t};
 /* the Hebrew translation of the word's example sentence, with the meaning taken out */
 function heBlank(tr,h){if(!tr||!h)return '';const vs=String(h).replace(/\(.*?\)/g,'').split(/[,;/·]/).map(x=>x.trim().replace(/[-־]$/,'')).filter(x=>x.length>1).sort((a,b)=>b.length-a.length);
   const E=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -3064,7 +3064,7 @@ function wEnShown(w){return [...(w.used||[]).map(String).filter(x=>!x.startsWith
 const heSeenEn=(w,en)=>!!en&&wEnShown(w).some(o=>o===en||sSim(o,en,w));
 function heFail(k,fg){HEERR[k]=1;if(!fg)HEBG[k]=1;const g=GENWHY[k],RJ=HEWHY[k+'|rj']||{},top=Object.entries(RJ).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,2);
   HEWHY[k]=g&&!['rejected','verify'].includes(g)?aiWhyText(g):top.length?'ג׳מיני כתב משפטים, אבל הם לא עברו את הבדיקות ('+top.join(', ')+')':g==='verify'?'ג׳מיני כתב משפטים, אבל הבדיקה מצאה שהם לא טבעיים או לא בפירוש הנכון':'ג׳מיני לא ענה'}
-function wHeRev(w){const s=wHeSent(w),c=wCard(w);if(s&&!(w.used||[]).includes('he:'+s)&&!wCardSeen(w)&&!heSeenEn(w,c&&c.s)&&(heGapOk(w,s)||HEERR[wK(w)]||!GKEY())){const o=heOrdered(s,c&&c.s||'',w,'c:'+(c&&c.id));if(o===null)return null;return {he:o,en:c&&c.s||'',src:'dict'}}
+function wHeRev(w){{const sd=typeof wgSd==='function'&&wgSd(w);if(sd&&sd.he)return sd}const s=wHeSent(w),c=wCard(w);if(s&&!(w.used||[]).includes('he:'+s)&&!wCardSeen(w)&&!heSeenEn(w,c&&c.s)&&(heGapOk(w,s)||HEERR[wK(w)]||!GKEY())){const o=heOrdered(s,c&&c.s||'',w,'c:'+(c&&c.id));if(o===null)return null;return {he:o,en:c&&c.s||'',src:'dict'}}
   w=wLive(w);/* Dec 2 (her request): Hebrew-sentence tasks never use exam-question sentences (those stay for English sentences) – a stored one is dropped */
   if(w.rvh&&w.rvh.he&&(!heGapOk(w,w.rvh.he)||MOJI.test(w.rvh.he)||(!(WS&&WS.res)&&heSeenEn(w,w.rvh.en))||(w.rvh.src&&w.rvh.src!=='ai'&&w.rvh.src!=='dict2'&&w.rvh.src!=='bank')))delete w.rvh;if(WS&&WS.cur&&WS.cur.k===wK(w)&&WS.cur.he&&MOJI.test(WS.cur.he))WS.cur=null;if(w.rvh&&w.rvh.he)return w.rvh;const k=wK(w);
   {const B=sbOf(w),U=w.used||[];if(B&&B.h)for(const x of B.h){const m=/\[\[([^\]]+)\]\]/.exec(x[0]||'');if(!m)continue;const he=x[0].replace(m[0],'_____').trim();
@@ -3240,7 +3240,7 @@ let WPREP=0;const WPDONE=new Set();
 const wPoll=async f=>{for(let n=0;n<70;n++){let r;try{r=f()}catch(e){return null}if(r!==null&&r!==undefined)return r;await new Promise(z=>setTimeout(z,500))}return null};
 /* Dec 20 (her report – the sentence's translation took long after answering): the Hebrew translation with the word's meaning is made while she is still answering */
 function trPre(w,s){try{if(!s||!w||!GKEY()||sbTr(s)||TRC['m|'+s.toLowerCase()])return;const c=wCard(w),x=c?EXTRA[c.xid||c.id]||{}:{};if(c&&x.tr&&s===c.s)return;const sh=sentHe(w,s);if(sh&&heHasMean(w,sh))return;trSentMean(s,w).catch(()=>{})}catch(e){}}
-async function wPrep1(w){let task;try{task=wTaskNow(w)}catch(e){return}const k=wK(w);
+async function wPrep1(w){{const q=typeof wgOf==='function'&&wgOf(wK(w));if(q){if(q.t==='en'&&!q.he)trPre(w,q.en);return}/* ready, shared with the widget */}let task;try{task=wTaskNow(w)}catch(e){return}const k=wK(w);
   if(task==='tr'){const r=await wPoll(()=>{const v=trSent(w);return v||(TRERR[k]?false:null)});if(r&&r.en&&!r.he)trPre(w,r.en);return}
   if(task==='mc'&&wRevNow(w)){const r=await wPoll(()=>{const v=wRevSent(w);return v||(RVERR[k]?false:null)});if(r&&r.en)trPre(w,r.en);
     if(r&&r.en&&WS&&!(WS.list[WS.i]===k&&WS.res)){try{heClashFix(w);const s=blankOut(r.en,w.e);if(s)await optCheck(w,s,false,'')}catch(e){}}return}
@@ -3551,6 +3551,7 @@ function amWordLearn0(){if(WS&&WS.perWord&&WS.nv&&!JVR){WS=null;wSave();return g
   if(WS.mode==='rev'&&!WS.perWord&&!WS.res&&lrOf(w)<5){WS.list.splice(WS.i,1);wSave();return draw()}
   /* …nor a learned word (e.g. one put back as learned by the Dec 14 repair) */
   if(WS.mode==='rev'&&!WS.perWord&&!WS.res&&w.st>=WMAST){WS.list.splice(WS.i,1);WS.re=(WS.re||[]).filter(k=>k!==wK(w));wSave();return draw()}
+  try{wgSeed()}catch(e){console.warn('shared question',e)}
   const card=wCard(w),x=card?EXTRA[card.xid||card.id]||{}:{},ex=card?card.s:'';
   /* one meaning at a time: an entry that holds all the meanings joined ("a · b · c") learns its card's meaning */
   if(card&&card.h[0]&&w.h!==card.h[0]&&(String(w.k||'').startsWith('c:')||/ · /.test(w.h||''))){w.h=card.h[0];w.t=amNow();amSave()}
@@ -3619,8 +3620,8 @@ function amWordLearn0(){if(WS&&WS.perWord&&WS.nv&&!JVR){WS=null;wSave();return g
       h+=`<div class="am-card"><p class="hint center" style="margin:0">${task==='hecl'?'איזו מילה באנגלית חסרה במשפט?':'איזו מילה משלימה את המשפט?'}</p>
         <div class="${task==='hecl'?'m':'ctx'}" data-task="${task}" ${task==='hecl'?'':'dir="ltr"'} style="font-size:1.15rem;color:var(--ink);line-height:1.6;${task==='hecl'?'font-weight:600':''}">${task==='hecl'?heGapHtml(heS,w.e,!!res):res?SAYB(mcF,'sm inl')+mcFilled(mcF,mcS):SAYB(mcS,'sm inl')+tapEn(mcS).replace(/_{4,}/,'<span class="am-gap">&nbsp;?&nbsp;</span>')}</div>${task==='mc'?srcLab(rvS):task==='hecl'?srcLab(heR):''}${task==='mc'&&res?wTrHtml(mcF,x,ex,w):''}</div>`;
       /* Dec 2 (her screenshot: which vs who in an English sentence): no two options with the same Hebrew meaning in any choice task */
-      if(!res&&(task==='hecl'||task==='mc'))heClashFix(w);
-      if(!res)wFormFix(w,task==='hecl'?(heR&&heR.en||''):mcF);
+      const sdq=!res&&wgSd(w);/* a shared question stays exactly as it is on the widget */if(!res&&!sdq&&(task==='hecl'||task==='mc'))heClashFix(w);
+      if(!res&&!sdq)wFormFix(w,task==='hecl'?(heR&&heR.en||''):mcF);
       const O=res&&res.opts&&res.opts.length?res.opts:wOpts(w);
       /* Dec 24 (her request – "waiting for the answers is unbearable"): the options always show at once. The Gemini check runs only ahead, for the coming words
          (wPrepAll / optBatch); once a word is on screen its options never change, and a wrong choice that fits too is counted right afterwards (wAltCheck) */
@@ -3858,7 +3859,7 @@ ${AIHE}`;
     if(isHe){const hs=wHeSent(w);if(hs)w.used=w.used.concat('he:'+hs).slice(-30);if(heGap)w.used=w.used.concat('he:'+heGap).slice(-30);
       w.rvh={he:fhe.replace(m[0],'_____').trim(),en:fen,src:'ai',lab:'',g:1}}
     const plain=fhe.replace(/\[\[|\]\]/g,'');
-    WS.res=null;WS.cur=null;WS.hint=0;WS.nwOpen=0;WS.draft='';
+    WS.res=null;WS.cur=null;WS.sd=null;WS.hint=0;WS.nwOpen=0;WS.draft='';
     if(!isHe){const sm=wSM(w);if(task==='tr'&&!(WS.mode==='rev'))w.trc={en:fen,he:plain,src:'ai'};
       if(sm){WS.cur={k,st:sm.tag,en:fen,he:plain,src:'ai',lab:''};w.rv={st:sm.tag,en:fen,he:plain,src:'ai',lab:''}}
       else w.trc={en:fen,he:plain,src:'ai'}}
