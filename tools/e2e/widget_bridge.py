@@ -19,8 +19,8 @@ with sync_playwright() as p:
     P=ev("AMS.jp[dayKey()].b.filter(x=>!x.bo).map(x=>[x.k,x.m])");print(P);assert P==[['new',32],['rev',28]]
     assert ev("wDueR('rev').length")==32 and ev("wgRevs().length")==24
     sync=lambda ms=2500:(ev("WGLAST='';SYNC.state='ok';wgSync(1);0"),pg.wait_for_timeout(ms))
-    sync();its=POST[-1]['pub']['items'];assert len(its)>=20 and POST[-1]['pub']['rev']==8
-    pg.locator('.ds-tabs [data-tab=wgt]').click();pg.wait_for_timeout(700);T=pg.locator('.wg-r').all_text_contents();print(T);assert '24' in T[0] and '8' in T[4] and 'אחרי המיון' in T[2]
+    sync();its=POST[-1]['pub']['items'];assert len(its)>=20 and [POST[-1]['pub'][x] for x in ('typ','tn','rev')]==[8,0,0]
+    pg.locator('.ds-tabs [data-tab=wgt]').click();pg.wait_for_timeout(700);T=pg.locator('.wg-r').all_text_contents();print(T);assert '24' in T[0] and '8' in T[3] and 'אחרי ההקלדה' in T[4] and 'אחרי המיון' in T[2]
     pg.screenshot(path='/tmp/wg1.png');assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth")
     # reviews
     t=ev('Date.now()')-3600e3;a0,a1=its[0],its[1]
@@ -38,13 +38,18 @@ with sync_playwright() as p:
     g=[x for x in G if x['r']==1];q=lambda x,j,ok=1:dict(i=f"{x['g']}_{x['b']+j}",c=x['v'][j]['a'] if ok else (x['v'][j]['a']+1)%4,t=ev('Date.now()')-5e5+len(ANS)+j,ms=8000,q=dict(x['v'][j],r=x['r']))
     ANS[:]=[q(g[0],0,0)]+[q(x,0) for x in g[1:]];sync(5000);k0=g[0]['v'][0]['k'];k1=g[1]['v'][0]['k'];W=lambda k:ev("k=>[AMS.w[k].st,AMS.w[k].lr,AMS.w[k].wc]",k)
     print(W(k0),W(k1),ev("wgNew()[0].d"));assert W(k0)==[1,1,0] and W(k1)==[1,1,1] and ev("wgNew()[0].d")==len(g)
-    G2=POST[-1]['pub']['L'];ANS[:]=[q(x,0) for x in G2 if x['r']==1]+[q(x,0) for x in G2 if x['r']==2];sync(5000);assert W(k0)==[1,1,2] and W(k1)==[1,1,2],(W(k0),W(k1));assert POST[-1]['pub']['typ']==n0,POST[-1]['pub']['typ']
+    G2=POST[-1]['pub']['L'];ANS[:]=[q(x,0) for x in G2 if x['r']==1]+[q(x,0) for x in G2 if x['r']==2];sync(5000);assert W(k0)==[1,1,2] and W(k1)==[1,1,2],(W(k0),W(k1));assert POST[-1]['pub']['typ']==n0+8 and POST[-1]['pub']['tn']==n0,POST[-1]['pub']['typ']
     ev("go({screen:'wgt'})");pg.wait_for_timeout(500);assert 'הקלדת' in pg.locator('.wg-t').text_content();pg.screenshot(path='/tmp/wg2.png')
     assert ev("wDueR('rev').length")>0 and ev("jnPend(wgNew()[0]).length")==n0
     pg.locator('#wgGo').click();pg.wait_for_timeout(600);pg.locator('#nwGo').click();pg.wait_for_timeout(800);assert ev('WS.round')==1 and pg.locator('#gsIn').is_visible()
     # typed rounds 1-2, then the word skips the two rounds it did on the widget; the day's count doesn't grow twice
     d0=ev("wgNew()[0].d");r=ev("""()=>{const k=WS.list[0],out=[];WS.i=0;WS.res={ok:true};WS.step='first';wAfter(AMS.w[k],true);AMS.w[k].lr=2;WS.step='tr';
       wRound(2,[k],WS);WS.res={ok:true};wAfter(AMS.w[k],true);return [AMS.w[k].lr,AMS.w[k].wc===undefined,isY(wCard(AMS.w[k]))]}""");print(r);assert r==[5,True,True] and ev("(AMS.jp[dayKey()].b.find(x=>x.k==='new')).d")==d0
+    # typing goes on with the typed reviews; the last step holds only the new words learned today
+    ev("()=>{const now=Date.now();wgNew()[0].ws.forEach(k=>{const w=AMS.w[k];w.lr=5;delete w.wc;w.st=1;w.due=now-1;w.log=(w.log||[]).concat([[now,'r2',1,0]])});WS=null;wSave();go({screen:'wgt'})}""");pg.wait_for_timeout(500)
+    print(pg.locator('.wg-r').all_text_contents()[3:]);pg.locator('#wgGo').click();pg.wait_for_timeout(700);assert ev("[S.screen,WS.wg,WS.list.length,WS.list.every(k=>WPATH[AMS.w[k].st]==='en2he')]")==['amwl','typ',8,True]
+    ev("wgTyR().forEach(w=>w.due=Date.now()+9e8);WS=null;wSave();go({screen:'wgt'})");pg.wait_for_timeout(500);assert 'חזרות של המילים החדשות' in pg.locator('.wg-t').text_content();pg.locator('#wgGo').click();pg.wait_for_timeout(700);assert ev("[WS.wg,WS.list.length]")==['rest',n0];ev("WS=null;wSave();0")
+    sync(4000);P=POST[-1]['pub'];assert P['rev']==n0 and P['typ']==0 and not [x for x in P['items'] if x['d']<=P['day']],(P['rev'],P['typ'])
     # the usual path without the widget: 2 -> 3 -> 4 -> 5
     assert ev("[lrNext({},2),lrNext({wc:1},2),lrNext({},3),lrNext({},4)]")==[3,4,4,5]
     # words and plans saved in the short-lived order (choosing first) get their place back

@@ -6563,12 +6563,12 @@ let PTAU=0;function ptAuto(){const me=++PTAU,t0=Date.now(),stop=()=>{PTAU++};add
 
 /* ===== the iPhone widget and its page (tab "ווידגט") (Dec 30, her requests) =====
    The daily journey keeps its own order; the widget has an order of its own over the SAME words: choosing reviews → sorting (site) → the choosing rounds of the new words
-   → typing (site) → the other reviews (site). What is done in one place is done in the other.
+   → typing: the new words' typed rounds and the typed reviews (site) → the reviews of today's new words only (site). What is done in one place is done in the other.
    The widget (in the Claude app) asks only choosing questions. The site prepares them and sends them to /api/widget (today and the next 2 days); the answers wait there
    and are graded here by the normal rules (wAfter). AMS.wga[<question id>] = time an answer was taken in (synced – never graded twice).
    Widget rounds: 1 = the Hebrew sentence (learning round 3), 2 = the English sentence (learning round 4); w.wc = those passed before the typed rounds. */
 const wAmer=w=>['hecl','mc'].includes(WPATH[w.st])&&!wLrnToday(w);
-const wgRevs=()=>wDue().filter(wAmer);
+const wgRevs=()=>wDue().filter(wAmer),wgNwR=()=>wDue().filter(wLrnToday),wgTyR=()=>wDue().filter(w=>!wAmer(w)&&!wLrnToday(w));
 /* choosing rounds already passed (0–2) · does the word still wait for typing */
 const wgR=w=>{const l=lrOf(w);return l>=5?2:l===4?1:l===3?0:Math.min(2,w.wc||0)},wgTy=w=>lrOf(w)<3;
 /* time studied on the widget: fills the day's open parts in order, no end window */
@@ -6603,7 +6603,7 @@ async function wgLearn(){const G=[],nq=new Set();let sort=0,ty=0,t=Date.now();
       if(bad||G.length>60){G.length=g0;nq.add(k)}if(G.length===g0&&wgTy(w))ty++}}
   WGNQ=nq;return {G,sort,ty}}
 async function wgItems(){const T=dayKey(),end=wNextMorning()+2*DAY,L=Object.values(AMS.w).filter(w=>w&&w.st>=1&&w.st<WMAST&&lrOf(w)>=5&&w.due<end&&['hecl','mc'].includes(WPATH[w.st])).sort((a,b)=>a.due-b.due),keys=L.map(w=>wK(w)),out=[];let t=Date.now();
-  for(const k of keys){const w=AMS.w[k];if(!w)continue;const it=wgItem(k,keys);if(it)out.push(Object.assign({d:w.due<wNextMorning()?T:dayKey(w.due)},it));if(Date.now()-t>30){await new Promise(r=>setTimeout(r,15));t=Date.now()}if(out.length>=160)break}
+  for(const k of keys){const w=AMS.w[k];if(!w)continue;const it=wgItem(k,keys);if(it)out.push(Object.assign({d:w.due<wNextMorning()?(wLrnToday(w)?dayKey(wNextMorning()+36e5):T):dayKey(w.due)},it))/* today's new words are reviewed in the site, as the last step */;if(Date.now()-t>30){await new Promise(r=>setTimeout(r,15));t=Date.now()}if(out.length>=160)break}
   return out}
 /* an answer given on the widget, graded as if it was given here at that time */
 function wgApply(x){AMS.wga=AMS.wga||{};if(AMS.wga[x.i])return 0;const it=x.q||{},k=it.k,w=AMS.w[k],t=Math.min(amNow(),+x.t||amNow()),day=dayKey(t),ms=Math.max(0,Math.min(6e4,+x.ms||0));AMS.wga[x.i]=t;
@@ -6620,8 +6620,8 @@ function wgApply(x){AMS.wga=AMS.wga||{};if(AMS.wga[x.i])return 0;const it=x.q||{
   return 1}
 let WGP=null;/* what was sent last */
 async function wgPub(ack,keep){const D=ptDay(),k=dayKey(),items=await wgItems(),L=await wgLearn(),am=wgRevs().length,na=Math.max(0,am-items.filter(x=>x.d===k).length),
-    pub={items,L:L.G,sort:L.sort,na,nar:na,typ:L.ty,rev:wDue().length-am,n:D.n,m:D.m,day:k,u:D.u,ts:ptCfg().ts,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
-  const sg=fnv(JSON.stringify([items.map(x=>x.i+x.d),L.G.map(x=>x.g+x.b+x.v.length+x.n),L.sort,pub.na,pub.nar,pub.typ,pub.rev,pub.u.map(x=>Math.round(x/6e4)),pub.n,pub.m,k]));if(!ack.length&&sg===WGLAST){WGP={t:Date.now(),na};return}
+    pub={items,L:L.G,sort:L.sort,na,nar:na,typ:L.ty+wgTyR().length,tn:L.ty,rev:wgNwR().length,n:D.n,m:D.m,day:k,u:D.u,ts:ptCfg().ts,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
+  const sg=fnv(JSON.stringify([items.map(x=>x.i+x.d),L.G.map(x=>x.g+x.b+x.v.length+x.n),L.sort,pub.na,pub.nar,pub.typ,pub.tn,pub.rev,pub.u.map(x=>Math.round(x/6e4)),pub.n,pub.m,k]));if(!ack.length&&sg===WGLAST){WGP={t:Date.now(),na};return}
   const r=await fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ack,pub})});if(!r.ok)throw new Error('http '+r.status);WGLAST=sg;WGP={t:Date.now(),na};LS.set('dictWgT',String(WGP.t))}
 let WGERR='';
 async function wgSync(force){if(WGBUSY||(!force&&Date.now()-WGT<45e3)||!AMD||!window.BOOTED||SYNC.state!=='ok'||JVR)return;WGBUSY=1;WGT=Date.now();
@@ -6633,15 +6633,15 @@ async function wgSync(force){if(WGBUSY||(!force&&Date.now()-WGT<45e3)||!AMD||!wi
     await wgPub(A.map(x=>x.i));WGERR='';return true}catch(e){WGERR=String(e&&e.message||e);console.warn('widget',e)}finally{WGBUSY=0;if(S.screen==='wgt'&&!$('amSheet'))draw()}}
 /* ---- the page ---- */
 const wgSteps=()=>{jrCurKey();const N=wgNew(),x=N[0],P=N.filter(y=>Array.isArray(y.ws)),am=wgRevs().length,sort=N.reduce((a,y)=>a+(Array.isArray(y.ws)?jsToSort(y).length:y.n||JNEW),0),
-    W=P.flatMap(y=>{const ns=jsToSort(y).length;return jnPend(y).filter(k=>!ns||(AMS.w[k]||{}).st>=1)}).map(k=>AMS.w[k]),ch=W.filter(w=>wgR(w)<2&&!WGNQ.has(wK(w))).length,ty=W.filter(w=>wgTy(w)&&(wgR(w)>=2||WGNQ.has(wK(w)))).length,wt=W.filter(wgTy).length-ty;
+    W=P.flatMap(y=>{const ns=jsToSort(y).length;return jnPend(y).filter(k=>!ns||(AMS.w[k]||{}).st>=1)}).map(k=>AMS.w[k]),ch=W.filter(w=>wgR(w)<2&&!WGNQ.has(wK(w))).length,ty=W.filter(w=>wgTy(w)&&(wgR(w)>=2||WGNQ.has(wK(w)))).length,wt=W.filter(wgTy).length-ty,tr=wgTyR().length,nr=wgNwR().length;
   return [{k:'rev',i:'🎯',t:'חזרות אמריקאיות',n:am,w:1,s:am?wgN(am,'שאלה אחת','שאלות'):'אין להיום'},{k:'sort',i:'📋',t:'מיון המילים החדשות',n:sort,s:sort?wgN(sort,'מילה אחת','מילים'):'בוצע'},
-    {k:'new',i:'🌱',t:'מילים חדשות – לבחור תשובה',n:ch,w:1,s:ch?wgN(ch,'מילה אחת','מילים'):sort?'אחרי המיון':'בוצע'},{k:'typ',i:'✍️',t:'הקלדת הפירושים',n:ty,s:ty?wgN(ty,'מילה אחת','מילים'):wt||sort?'אחרי הבחירה':'בוצע'},
-    {k:'rest',i:'🔁',t:'שאר החזרות',n:wDue().length-am,s:wDue().length-am?wgN(wDue().length-am,'מילה אחת','מילים'):'אין עכשיו'}].map(z=>Object.assign(z,{x}))};
+    {k:'new',i:'🌱',t:'מילים חדשות – לבחור תשובה',n:ch,w:1,s:ch?wgN(ch,'מילה אחת','מילים'):sort?'אחרי המיון':'בוצע'},{k:'typ',i:'✍️',t:'הקלדת הפירושים',n:ty+tr,ty,s:ty+tr?(ty&&tr?`${ty} חדשות + ${tr} בחזרה`:wgN(ty+tr,'מילה אחת','מילים')):wt||sort?'אחרי הבחירה':'בוצע'},
+    {k:'rest',i:'🔁',t:'חזרות של המילים החדשות',n:nr,s:nr?wgN(nr,'מילה אחת','מילים'):W.length||sort?'אחרי ההקלדה':'בוצע'}].map(z=>Object.assign(z,{x}))};
 const wgN=(n,a,b)=>n===1?a:n+' '+b;
 function wgRun(z){const P=AMS.jp[dayKey()],rv=P.b.find(b=>b.k==='rev'&&!b.bo),x=z.x;S.jday=null;
-  if(z.k==='rev'){const L=wgRevs();if(!L.length)return amToast('אין חזרות אמריקאיות להיום');
-    if(!(WS&&WS.wg&&WS.i<WS.list.length))WS={mode:'rev',t0:amNow(),list:L.map(w=>wK(w)),i:0,step:'recall',hint:0,from:'wgt',ok:0,bad:0,wg:1,jr:rv?rv.id:undefined};wSave();return go({screen:'amwl'})}
-  if(z.k==='rest'){if(!wDue().length||!rv)return amToast('אין עכשיו חזרות');if(WS&&WS.wg)WS=null;if(rv.done){rv.done=0;rv.skip=0}return jrRun(rv)}
+  const L=z.k==='rev'?wgRevs():z.k==='rest'?wgNwR():z.k==='typ'&&!z.ty?wgTyR():null;/* typing: the new words first, then the typed reviews */
+  if(L){if(!L.length&&z.k!=='typ')return amToast(z.k==='rev'?'אין חזרות אמריקאיות להיום':'החזרות של המילים החדשות נפתחות אחרי שמסיימים ללמוד אותן');
+    if(L.length){if(!(WS&&WS.wg===z.k&&WS.i<WS.list.length))WS={mode:'rev',t0:amNow(),list:L.map(w=>wK(w)),i:0,step:'recall',hint:0,from:'wgt',ok:0,bad:0,wg:z.k,jr:rv?rv.id:undefined};wSave();return go({screen:'amwl'})}}
   if(!x)return amToast('המילים החדשות של היום הושלמו');if(z.k!=='sort'&&!z.n)return amToast(z.k==='new'?'קודם ממיינים את המילים':'קודם בוחרים תשובות בווידגט');
   if(z.k==='new')return amToast('על השאלות האלה עונים בווידגט שבמסך הבית');jrRun(x)}
 function wgPage(){if(!AMD)return amLoading();const Z=wgSteps(),c=Z.find(z=>z.n),na=c&&c.k==='rev'&&WGP&&WGP.na>=c.n,T=+(LS.get('dictWgT')||0),site=c&&(!c.w||na);
