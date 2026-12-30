@@ -38,6 +38,7 @@ with sync_playwright() as p:
     ev("WS.i=0;WS.res=null;draw()");pg.wait_for_timeout(300);np=len(POST);oid=ev("wgId(WS.list[0],AMS.w[WS.list[0]])");kk=ev("WS.list[0]");svd=ev("JSON.stringify(AMS.w[WS.list[0]])");ev("app.querySelector('[data-wmc=\"'+AMS.w[WS.list[0]].e+'\"]').click()");pg.wait_for_timeout(1200)
     of=[x['off'] for x in POST[np:] if 'off' in x];assert of and of[0]['ids']==[oid] and len(of[0]['u'])==6,POST[np:]
     ev("a=>{AMS.w[a[0]]=JSON.parse(a[1]);AMS.wga={};WS=null;wSave();go({screen:'wgt'})}",[kk,svd]);pg.wait_for_timeout(300)
+    ev("go({screen:'wgt'})");pg.wait_for_timeout(600);assert '✓' in pg.locator('#wgSt').text_content() or 'מעודכן' in pg.locator('#wgSt').text_content()
     # reviews
     t=ev('Date.now()')-3600e3;a0,a1=its[0],its[1]
     A=[{'i':a0['i'],'c':a0['a'],'t':t,'ms':12000,'q':a0},{'i':a1['i'],'c':(a1['a']+1)%4,'t':t+20000,'ms':9000,'q':a1}];ANS[:]=A;sync()
