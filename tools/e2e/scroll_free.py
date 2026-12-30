@@ -10,7 +10,7 @@ with sync_playwright() as p:
             if u.split('?')[0].endswith('8765/'):return r.fulfill(body=open('index.html').read().replace('env(safe-area-inset-top,0px)','47px').replace('env(safe-area-inset-bottom,0px)','34px'),content_type='text/html')
             return r.continue_()
         cx.route('**/*',rt);pg=cx.new_page();E=[];pg.on('pageerror',lambda e:E.append(str(e)));pg.goto('http://localhost:8765/');pg.evaluate('amLoad()');pg.wait_for_timeout(2500);cd=cx.new_cdp_session(pg)
-        assert pg.evaluate("[...document.querySelectorAll('.ds-tabs [data-tab]')].map(x=>x.dataset.tab)")==['am','home','amqh','amp']
+        assert pg.evaluate("[...document.querySelectorAll('.ds-tabs [data-tab]')].map(x=>x.dataset.tab)")==['am','home','amqh','amp','wgt']
         def swipe():
             t=lambda k,y:cd.send('Input.dispatchTouchEvent',{'type':k,'touchPoints':[] if y is None else [{'x':W//2,'y':y}]})
             t('touchStart',500)

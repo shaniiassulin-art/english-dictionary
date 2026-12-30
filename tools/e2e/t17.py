@@ -34,7 +34,7 @@ async def main():
     await go("go({screen:'group',l:3,g:1})");await pg.click('#favBtn');await go("go({screen:'home'})");log.append('fav:'+str(await pg.locator('#favGo').count()))
     await pg.click('#srchTog');await pg.wait_for_timeout(300);await pg.fill('#srch','house');await pg.wait_for_timeout(500);log.append('search:'+str(await pg.locator('#srchRes li').count()))
     # ---------- amiram: journey ----------
-    await go("DW.slice(0,300).forEach((w,i)=>KNOW[w.id]=[i%4?'y':'n',Date.now()]);saveKnow();AMS.ka={[dayKey()]:[[],Date.now()]};go({screen:'start'})")
+    await go("DW.slice(0,300).forEach((w,i)=>KNOW[w.id]=[i%4?'y':'n',Date.now()]);saveKnow();go({screen:'start'})")
     await pg.click('[data-tab=am]');await pg.wait_for_timeout(900)
     log.append('plan:'+await E("JSON.stringify(jrPlan().b.map(x=>x.k+(x.skip?'(skip)':x.done?'(done)':'')))"))
     await pg.click('#jrGo');await pg.wait_for_timeout(300);log.append('block:'+await E("S.jb"));await (pg.click('#jbGo') if await pg.locator('#jbGo').count() else pg.wait_for_timeout(10));await pg.wait_for_timeout(500)
@@ -118,7 +118,7 @@ async def main():
       if await E("S.screen")=='amq':await q_drive(60)
       if await E("S.screen")=='amwl':await ws_drive()
     log.append('hub after plan: extra='+str(await E("jrPlan().b.some(x=>x.x)"))+' next='+str(await pg.locator('#jrNext').count()))
-    await go("Object.values(AMS.w).forEach(w=>{if(w.st>=1){w.due=Date.now()+2*DAY;w.lr=5}});AMS.tm[dayKey()]=200*6e4;AMS.jp[dayKey()].b.forEach(x=>x.done=x.done||Date.now());go({screen:'am'})",400)
+    await go("Object.values(AMS.w).forEach(w=>{if(w.st>=1)w.due=Date.now()+2*DAY});AMS.tm[dayKey()]=200*6e4;AMS.jp[dayKey()].b.forEach(x=>x.done=x.done||Date.now());go({screen:'am'})",400)
     log.append('tomorrow btn='+str(await pg.locator('#jrNext').count()))
     await pg.click('#jrNext');await pg.wait_for_timeout(400);log.append('ahead cur:'+await E("jrCurKey()"))
     # simulation

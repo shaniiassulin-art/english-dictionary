@@ -17,13 +17,13 @@ with sync_playwright() as p:
   pg.click('#wNoU');pg.wait_for_timeout(900);r=W();print('undo',r);assert r[:6]==[3,1,1,3,1,0]
   pg.click('#wNoK');pg.wait_for_timeout(900);pg.click('#wOn');pg.wait_for_timeout(1500);assert W()[0]==2 and pg.evaluate("WS.i")==1
   # learning round 4: the right answer finishes learning + dictionary ✓; "לא יודעת" takes both back and the word comes again in the round
-  pg.evaluate(setup,{'st':1,'lr':2,'tp':1});pg.evaluate("WS=null;const L=Object.keys(AMS.w);wRound(2,L,{from:'amw'});go({screen:'amwl'});draw()");pg.wait_for_timeout(7500)
+  pg.evaluate(setup,{'st':1,'lr':4});pg.evaluate("WS=null;const L=Object.keys(AMS.w);wRound(4,L,{from:'amw'});go({screen:'amwl'});draw()");pg.wait_for_timeout(7500)
   k=pg.evaluate("WS.list[WS.i]");ans=pg.evaluate("k=>AMS.w[k].e",k);n=W()[6]
   pg.locator(f'[data-wmc="{ans}"]').click(force=True);pg.wait_for_timeout(900);r=W();print('r4 right',r);assert r[7]==5 and r[8]=='y'
-  pg.click('#wNoK');pg.wait_for_timeout(900);r=W();print('r4 no',r);assert r[7]==2 and r[8]!='y' and r[6]==n+1
+  pg.click('#wNoK');pg.wait_for_timeout(900);r=W();print('r4 no',r);assert r[7]==4 and r[8]!='y' and r[6]==n+1
   # learning round 1 (translation): right → back to round 1, once more in the list, counted once
-  pg.evaluate(setup,{'st':1,'lr':3,'lv':2});pg.evaluate("WS=null;const M=Object.keys(AMS.w);wRound(3,M,{from:'amw'});draw()");pg.wait_for_timeout(1500)
-  k=pg.evaluate("WS.list[WS.i]");pg.evaluate("k=>{AMS.nd={};WS.res={typed:'x',ai:{ok:true,feedback:''},en:'The x.',he:'א'};wTrDone(AMS.w[k],true);draw()}",k);pg.wait_for_timeout(900);r=W();print('r1 right',r);assert r[7]==4
-  pg.click('#wNoK');pg.wait_for_timeout(900);r=W();nd=pg.evaluate("AMS.nd[dayKey()]||0");print('r1 no',r,nd);assert r[7]==3 and r[6]==7 and pg.evaluate("WS.step")=='tr'
-  pg.click('#wNoU');pg.wait_for_timeout(700);assert W()[7]==4 and W()[6]==6
+  pg.evaluate(setup,{'st':0,'lr':1});pg.evaluate("WS=null;const M=Object.keys(AMS.w);wStart('collect',M);draw()");pg.wait_for_timeout(1500)
+  k=pg.evaluate("WS.list[WS.i]");pg.evaluate("k=>{AMS.nd={};WS.res={typed:'x',ai:{ok:true,feedback:''},en:'The x.',he:'א'};wTrDone(AMS.w[k],true);draw()}",k);pg.wait_for_timeout(900);r=W();print('r1 right',r);assert r[7]==2
+  pg.click('#wNoK');pg.wait_for_timeout(900);r=W();nd=pg.evaluate("AMS.nd[dayKey()]");print('r1 no',r,nd);assert r[7]==1 and r[6]==7 and nd==1 and pg.evaluate("WS.step")=='tr'
+  pg.click('#wNoU');pg.wait_for_timeout(700);assert W()[7]==2 and W()[6]==6
   assert not e,e;print('OK');b.close()

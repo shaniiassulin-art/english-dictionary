@@ -7,7 +7,7 @@ const ptCfg=()=>AMS.pn&&Array.isArray(AMS.pn.ts)&&AMS.pn.ts.length?AMS.pn:{ts:PT
 const ptMin=t=>+t.slice(0,2)*60+ +t.slice(3),ptT=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const ptNow=()=>{const d=new Date();let m=d.getHours()*60+d.getMinutes();return m<300?m+1440:m};
 /* the day's required minutes: the plan's required steps, reviews by their real estimate, never under the daily goal */
-function ptTotal(k){const P=(AMS.jp||{})[k];let s=0;if(P)P.b.filter(x=>!x.bo&&!x.x).forEach(x=>{let m=x.m||0;if(isRV(x)&&!x.done){const w=wDueR(x.k,0);m=Math.max(m,(w.length?revEst(w):0)+Math.round((x.used||0)/6e4))}else m=Math.max(m,x.done?Math.round((x.used||0)/6e4):0);s+=m});return Math.max(s,jrGoal(k))}
+function ptTotal(k){const P=(AMS.jp||{})[k];let s=0;if(P)P.b.filter(x=>!x.bo&&!x.x).forEach(x=>{let m=x.m||0;if((x.k==='rev'||x.k==='rev2')&&!x.done){const w=wDueR(x.k,0);m=Math.max(m,(w.length?revEst(w):0)+Math.round((x.used||0)/6e4))}else m=Math.max(m,x.done?Math.round((x.used||0)/6e4):0);s+=m});return Math.max(s,jrGoal(k))}
 const ptUsed=k=>((AMS.tm||{})[k]||0)+((AMS.tx||{})[k]||0);
 function ptSpread(n,m,ms){const u=Array(n).fill(0);for(let i=0;i<n&&ms>0;i++){u[i]=i===n-1?ms:Math.min(ms,m*6e4);ms-=u[i]}return u}
 function ptDay(k=dayKey()){AMS.pd=AMS.pd||{};const n=ptCfg().ts.length;let D=AMS.pd[k];if(D&&D.n===n)return D;
@@ -28,8 +28,6 @@ function ptCur(D){const k=dayKey();D=D||ptDay(k);if(PTA&&PTA[0]===k&&PTA[1]<D.n&
   const L=ptOpen(D);return L.length?L[0]:-1}
 /* called from the study clock (every 15 s of real study) */
 function ptTick(ms){const D=ptDay(),i=ptCur(D);if(i<0)return;if(!(PTA&&PTA[0]===dayKey()&&PTA[1]===i))ptSet(i);const was=ptDone(D,i);D.u[i]=(D.u[i]||0)+ms;if(!was&&ptDone(D,i)){D.t=amNow();amSave();ptPost();const L=ptOpen(D);if(ptIsAll()&&L.length){ptSet(L[0]);amToast(`✓ חלק ${i+1} הושלם – ממשיכים לחלק ${L[0]+1}`)}else{PTEND=i;ptAsk()}}ptChip()}
-/* time studied on the widget: fills the open parts in order, no end window */
-function ptAdd(ms){const D=ptDay();for(let g=0;ms>0&&g<D.n;g++){const i=ptCur(D);if(i<0){D.u[D.n-1]=(D.u[D.n-1]||0)+ms;break}const a=Math.min(ms,Math.max(1,D.m*6e4-(D.u[i]||0)));D.u[i]=(D.u[i]||0)+a;ms-=a}D.t=amNow()}
 /* the end of a part never cuts a question: the window waits for the next question / page */
 const ptMid=()=>(S.screen==='amwl'&&WS&&WS.i<(WS.list||[]).length)||(S.screen==='amq'&&AQ&&!AQ.fin&&AQ.i<AQ.ids.length);
 function ptAsk(fromDraw){if(PTEND==null||$('ptEnd'))return;if(ptMid()&&(!fromDraw||(S.screen==='amwl'?WS.res:(AQ.st&&AQ.st[AQ.i]||{}).done)))return;

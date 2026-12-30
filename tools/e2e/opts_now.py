@@ -23,10 +23,10 @@ with sync_playwright() as p:
       if i==0:
         pg.wait_for_timeout(7000);assert pg.evaluate("WS.opts[WS.list[WS.i]]")==O and pg.locator('[data-wmc]').count()==4
   # translation
-  pg.evaluate("""(()=>{AMS.w={};const c=DW.find(c=>c.e==='illness'),k='c:'+c.id;window.TC=c;AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:3,lv:2,t:Date.now(),log:[]};WS={mode:'new',perWord:1,round:3,nv:1,step:'tr',list:[k],all:[k],i:0,hint:0,res:null,ok:0,bad:0,t0:Date.now(),hist:[],from:'amw',opts:{}};wSave();go({screen:'amwl'});draw()})()""")
+  pg.evaluate("""(()=>{AMS.w={};const c=DW.find(c=>c.e==='illness'),k='c:'+c.id;window.TC=c;AMS.w[k]={k,e:c.e,h:c.h[0],st:0,t:Date.now(),log:[]};WS={mode:'new',perWord:1,round:1,step:'tr',list:[k],all:[k],i:0,hint:0,res:null,ok:0,bad:0,t0:Date.now(),hist:[],from:'amw',opts:{}};wSave();go({screen:'amwl'});draw()})()""")
   pg.wait_for_selector('#gsTr');pg.click('#gsTr');pg.wait_for_selector('#trIn');held.clear();pg.fill('#trIn',pg.evaluate("TC.h[0].split(',')[0]")+' גדול');pg.click('#trChk');pg.click('#trCfOk');pg.wait_for_timeout(200)
   tx=pg.inner_text('#app');assert 'נכון! ✓' in tx and pg.locator('#wOn').count()==1,tx
   pg.wait_for_timeout(300);r=[x for x in held if 'word_ok' in (x.request.post_data or '')];assert r
   r[0].fulfill(status=200,content_type='application/json',body=body({"ok":True,"word_ok":True,"feedback":"הערה מג׳מיני"}));pg.wait_for_timeout(500)
-  assert 'הערה מג׳מיני' in pg.inner_text('#app') and pg.evaluate("Object.values(AMS.w)[0].lr")==4
+  assert 'הערה מג׳מיני' in pg.inner_text('#app') and pg.evaluate("Object.values(AMS.w)[0].lr")==2
   assert not errs,errs;print('OK');b.close()

@@ -1,13 +1,21 @@
-/* ===== the iPhone widget (Dec 30, her request) =====
-   The widget (in the Claude app) asks the choosing reviews ("אמריקאי": review tasks hecl / mc). The site prepares the questions and sends them to /api/widget
-   (today and the next 2 days, so the widget works before the site is opened); the answers wait there and are graded here by the normal rules (wAfter).
-   AMS.wga[<question id>] = time an answer was taken in (synced – never graded twice). */
+/* ===== the iPhone widget and its page (tab "ווידגט") (Dec 30, her requests) =====
+   The daily journey keeps its own order; the widget has an order of its own over the SAME words: choosing reviews → sorting (site) → the choosing rounds of the new words
+   → typing (site) → the other reviews (site). What is done in one place is done in the other.
+   The widget (in the Claude app) asks only choosing questions. The site prepares them and sends them to /api/widget (today and the next 2 days); the answers wait there
+   and are graded here by the normal rules (wAfter). AMS.wga[<question id>] = time an answer was taken in (synced – never graded twice).
+   Widget rounds: 1 = the Hebrew sentence (learning round 3), 2 = the English sentence (learning round 4); w.wc = those passed before the typed rounds. */
+const wAmer=w=>['hecl','mc'].includes(WPATH[w.st])&&!wLrnToday(w);
+const wgRevs=()=>wDue().filter(wAmer);
+/* choosing rounds already passed (0–2) · does the word still wait for typing */
+const wgR=w=>{const l=lrOf(w);return l>=5?2:l===4?1:l===3?0:Math.min(2,w.wc||0)},wgTy=w=>lrOf(w)<3;
+/* time studied on the widget: fills the day's open parts in order, no end window */
+function ptAdd(ms){const D=ptDay();for(let g=0;ms>0&&g<D.n;g++){const i=ptCur(D);if(i<0){D.u[D.n-1]=(D.u[D.n-1]||0)+ms;break}const a=Math.min(ms,Math.max(1,D.m*6e4-(D.u[i]||0)));D.u[i]=(D.u[i]||0)+a;ms-=a}D.t=amNow()}
 const WGC={};let WGBUSY=0,WGT=0,WGLAST='';
 const wgId=(k,w)=>{const L=w.log||[],t=L.length?L[L.length-1][0]:0;return fnv(k)+'-'+w.st+'-'+(t%1e9).toString(36)};
 /* one question from what is ready at once (no Gemini), worked out on a copy of the word – nothing is saved. R = learning round 1|2 (0 = a review), skip = sentences not to use */
 function wgMake(k,keys,R,skip){const w0=AMS.w[k],real=WS,rb=BQ,j0=JVR,w=JSON.parse(JSON.stringify(w0));let it=null;
   if(skip&&skip.length){w.used=(w.used||[]).concat(skip);delete w.rv;delete w.rvh}
-  AMS.w[k]=w;JVR=true;window.WGB=1;WS=R?{mode:'r2',step:'recall',perWord:1,nv:1,round:R,phase:R===1?'he':'mc',t0:-1,i:-1,list:keys,all:keys,pool:keys,res:null,opts:{},hint:0}:{mode:'rev',step:'recall',t0:-1,i:-1,list:keys,res:null,re:[],opts:{},hint:0};
+  AMS.w[k]=w;JVR=true;window.WGB=1;WS=R?{mode:'r2',step:'recall',perWord:1,round:R+2,phase:R===1?'he':'mc',t0:-1,i:-1,list:keys,all:keys,pool:keys,res:null,opts:{},hint:0}:{mode:'rev',step:'recall',t0:-1,i:-1,list:keys,res:null,re:[],opts:{},hint:0};
   try{let t=R?(R===1?wPick(w,1):'mc'):wTask(w),en='',he='',q='';
     if(t==='hecl'){const h=wHeRev(w);if(h&&h.he&&/_{3,}/.test(h.he)){q=h.he;en=h.en||''}else t='mc'}
     if(t==='mc'){const r=wRevSent(w);if(r&&r.en){en=r.en;q=blankOut(en,w.e);he=r.he||''}}
@@ -20,41 +28,73 @@ function wgShort(k,keys,R,skip){const sk=(skip||[]).slice();let best=null;for(le
 function wgItem(k,keys){const w=AMS.w[k];if(!w)return null;const id=wgId(k,w);if(WGC[id])return WGC[id];const it=wgShort(k,keys,0);if(it){it.i=id;WGC[id]=it}return it}
 /* the new words' choosing rounds: per word and round up to 3 different questions, so a miss comes again with another sentence (the server keeps the order) */
 const wgNew=()=>((AMS.jp||{})[dayKey()]||{b:[]}).b.filter(x=>x.k==='new'&&!x.done&&!x.bo);
-async function wgLearn(){const G=[];let sort=0,na=0,t=Date.now();
+let WGNQ=new Set();/* new words with no ready question for the widget: they go straight to the typing */
+async function wgLearn(){const G=[],nq=new Set();let sort=0,ty=0,t=Date.now();
   for(const x of wgNew()){if(!Array.isArray(x.ws)){sort+=x.n||JNEW;continue}
     const ns=jsToSort(x).length;sort+=ns;const P=jnPend(x).filter(k=>!ns||(AMS.w[k]||{}).st>=1);
-    for(const k of P){const w=AMS.w[k];for(const R of [1,2]){if(lrOf(w)>R)continue;const g=fnv(k)+'-L'+R+'-'+((w.add||0)%1e9).toString(36),ck=g+'|'+(w.used||[]).length;let V=WGC[ck];
+    for(const k of P){const w=AMS.w[k],g0=G.length;let bad=0;for(const R of [1,2]){if(wgR(w)>=R)continue;const g=fnv(k)+'-L'+R+'-'+((w.add||0)%1e9).toString(36),ck=g+'|'+(w.used||[]).length;let V=WGC[ck];
         if(!V){V=[];const g1=R===2&&WGC['v1|'+k]||[];for(const n1 of g1.length>1?[3,1]:[3]){if(V.length)break;const sk=g1.slice(0,n1).map(v=>v.en);for(let n=0;n<3;n++){const it=wgShort(k,x.ws,R,sk);if(!it||V.some(v=>v.q===it.q))break;V.push(it);sk.push(it.en);if(it.hs)sk.push(it.hs)}}
           if(V.length)WGC[ck]=V;if(R===1)WGC['v1|'+k]=V}
-        if(!V.length)na++;else G.push({g,b:Object.keys(AMS.wga||{}).filter(i=>i.startsWith(g+'_')).length,r:R,n:w.st>=1?0:1,v:V});
-        if(Date.now()-t>30){await new Promise(r=>setTimeout(r,15));t=Date.now()}}}}
-  return {G:G.slice(0,60),sort,na:na+Math.max(0,G.length-60)}}
+        if(!V.length)bad=1;else G.push({g,b:Object.keys(AMS.wga||{}).filter(i=>i.startsWith(g+'_')).length,r:R,n:w.st>=1?0:1,ty:wgTy(w)?1:0,v:V});
+        if(Date.now()-t>30){await new Promise(r=>setTimeout(r,15));t=Date.now()}}
+      if(bad||G.length>60){G.length=g0;nq.add(k)}if(G.length===g0&&wgTy(w))ty++}}
+  WGNQ=nq;return {G,sort,ty}}
 async function wgItems(){const T=dayKey(),end=wNextMorning()+2*DAY,L=Object.values(AMS.w).filter(w=>w&&w.st>=1&&w.st<WMAST&&lrOf(w)>=5&&w.due<end&&['hecl','mc'].includes(WPATH[w.st])).sort((a,b)=>a.due-b.due),keys=L.map(w=>wK(w)),out=[];let t=Date.now();
   for(const k of keys){const w=AMS.w[k];if(!w)continue;const it=wgItem(k,keys);if(it)out.push(Object.assign({d:w.due<wNextMorning()?T:dayKey(w.due)},it));if(Date.now()-t>30){await new Promise(r=>setTimeout(r,15));t=Date.now()}if(out.length>=160)break}
   return out}
 /* an answer given on the widget, graded as if it was given here at that time */
 function wgApply(x){AMS.wga=AMS.wga||{};if(AMS.wga[x.i])return 0;const it=x.q||{},k=it.k,w=AMS.w[k],t=Math.min(amNow(),+x.t||amNow()),day=dayKey(t),ms=Math.max(0,Math.min(6e4,+x.ms||0));AMS.wga[x.i]=t;
-  const P=AMS.jp&&AMS.jp[day]||(day===dayKey()?jrPlan(day):null),R=+it.r||0,st=P&&(R?P.b.find(b=>b.k==='new'&&(b.ws||[]).includes(k))||P.b.find(b=>b.k==='new'):P.b.find(b=>b.k==='reva')||P.b.find(b=>b.k==='rev'));
+  const P=AMS.jp&&AMS.jp[day]||(day===dayKey()?jrPlan(day):null),R=+it.r||0,st=P&&(R?P.b.find(b=>b.k==='new'&&(b.ws||[]).includes(k))||P.b.find(b=>b.k==='new'):P.b.find(b=>b.k==='rev'));
   AMS.tm=AMS.tm||{};AMS.tm[day]=(AMS.tm[day]||0)+ms;if(st)st.used=(st.used||0)+ms;if(day===dayKey())ptAdd(ms);
-  if(!w||(R?lrOf(w)!==R||w.st>=WMAST||String(x.i).split('-L')[0]!==fnv(k)||!String(x.i).includes('-'+((w.add||0)%1e9).toString(36)+'_'):wgId(k,w)!==x.i))return 1;/* already answered here meanwhile: only the time counts */
+  if(!w||(R?wgR(w)!==R-1||w.st>=WMAST||String(x.i).split('-L')[0]!==fnv(k)||!String(x.i).includes('-'+((w.add||0)%1e9).toString(36)+'_'):wgId(k,w)!==x.i))return 1;/* already answered here meanwhile: only the time counts */
   const real=WS,ok=+x.c===+it.a,he=it.t==='he';
-  WS={...(R?{mode:'r2',perWord:1,nv:1,round:R,phase:R===1?'he':'mc'}:{mode:'rev'}),step:'recall',t0:t,i:0,list:[k],re:[],opts:{},hint:0,jr:st?st.id:null,res:{ok,typed:(it.w||[])[x.c],opts:it.w,en:it.en,he:he?it.q.replace(/_{3,}/g,'_____'):it.he,task:he?'hecl':'mc',st0:w.st}};
+  WS={...(R?{mode:'r2',perWord:1,round:R+2,phase:R===1?'he':'mc'}:{mode:'rev'}),step:'recall',t0:t,i:0,list:[k],re:[],opts:{},hint:0,jr:st?st.id:null,res:{ok,typed:(it.w||[])[x.c],opts:it.w,en:it.en,he:he?it.q.replace(/_{3,}/g,'_____'):it.he,task:he?'hecl':'mc',st0:w.st}};
   try{wAfter(w,ok);const w2=wLive(w),L=w2.log||[],d=amNow()-t,U=w2.used||[];if(L.length)L[L.length-1][0]=t;if(w2.due>amNow())w2.due-=d;
     w2.used=U.filter(u=>u!==it.en).concat(it.en).slice(-24);delete WS.res.snap;try{jvAdd(k,WS.res,'','')}catch(e){}}
   finally{WS=real;if(R)wSave()}
   /* an open review here: the word leaves what is still ahead */
-  if(WS&&(R?WS.perWord&&WS.round===R:WS.mode==='rev'&&!WS.perWord)&&Array.isArray(WS.list)&&(!R||lrOf(AMS.w[k])!==R)){const from=WS.i+(WS.res?1:0),i=WS.list.indexOf(k,from);if(i>=0){WS.list.splice(i,1);wSave()}}
+  if(WS&&(R?WS.perWord&&WS.round===R+2:WS.mode==='rev'&&!WS.perWord)&&Array.isArray(WS.list)&&(!R||lrOf(AMS.w[k])!==R+2)){const from=WS.i+(WS.res?1:0),i=WS.list.indexOf(k,from);if(i>=0){WS.list.splice(i,1);wSave()}}
   return 1}
-async function wgPub(ack,keep){const D=ptDay(),k=dayKey(),items=await wgItems(),L=await wgLearn(),RV=(()=>{const P=(AMS.jp||{})[k];return P&&P.b.some(x=>x.k==='rev'&&!x.done)?wDueR('rev').length:0})(),pub={items,L:L.G,sort:L.sort,na:L.na+Math.max(0,wDueR('reva').length-items.filter(x=>x.d===k).length),nar:Math.max(0,wDueR('reva').length-items.filter(x=>x.d===k).length),typ:wTyp().length,rev:RV,n:D.n,m:D.m,day:k,u:D.u,ts:ptCfg().ts,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
-  const sg=fnv(JSON.stringify([items.map(x=>x.i+x.d),L.G.map(x=>x.g+x.b+x.v.length+x.n),L.sort,pub.na,pub.nar,pub.typ,pub.rev,pub.u.map(x=>Math.round(x/6e4)),pub.n,pub.m,k]));if(!ack.length&&sg===WGLAST)return;
-  const r=await fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ack,pub})});if(r.ok)WGLAST=sg}
+let WGP=null;/* what was sent last */
+async function wgPub(ack,keep){const D=ptDay(),k=dayKey(),items=await wgItems(),L=await wgLearn(),am=wgRevs().length,na=Math.max(0,am-items.filter(x=>x.d===k).length),
+    pub={items,L:L.G,sort:L.sort,na,nar:na,typ:L.ty,rev:wDue().length-am,n:D.n,m:D.m,day:k,u:D.u,ts:ptCfg().ts,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
+  const sg=fnv(JSON.stringify([items.map(x=>x.i+x.d),L.G.map(x=>x.g+x.b+x.v.length+x.n),L.sort,pub.na,pub.nar,pub.typ,pub.rev,pub.u.map(x=>Math.round(x/6e4)),pub.n,pub.m,k]));if(!ack.length&&sg===WGLAST){WGP={t:Date.now(),na};return}
+  const r=await fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ack,pub})});if(!r.ok)throw new Error('http '+r.status);WGLAST=sg;WGP={t:Date.now(),na};LS.set('dictWgT',String(WGP.t))}
+let WGERR='';
 async function wgSync(force){if(WGBUSY||(!force&&Date.now()-WGT<45e3)||!AMD||!window.BOOTED||SYNC.state!=='ok'||JVR)return;WGBUSY=1;WGT=Date.now();
   try{const r=await fetch('/api/widget?take=1',{cache:'no-store'});if(!r.ok)return;const j=await r.json(),A=(j.answers||[]).sort((a,b)=>a.t-b.t);let n=0;
     for(const x of A)n+=wgApply(x);
-    if(n){const t0=amNow()-8*DAY;for(const q in AMS.wga)if(AMS.wga[q]<t0)delete AMS.wga[q];AMS.t=amNow();const P=(AMS.jp||{})[dayKey()],s=P&&P.b.find(b=>b.k==='reva');if(P)P.t=amNow();
-      if(s&&!s.done&&!(WS&&WS.jr===s.id&&WS.i<WS.list.length)&&!wDueR('reva').length)jrFinish(s.id);wgNew().forEach(x=>{if(Array.isArray(x.ws)&&x.d>=x.n&&!jsNeed(x)&&!jnPend(x).length&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length))jrFinish(x.id)});amSave();amToast(n===1?'✓ נקלטה תשובה מהווידגט':`✓ נקלטו ${n} תשובות מהווידגט`);
-      if(S.screen==='am'||(S.screen==='amwl'&&!(WS&&WS.res)))draw()}
-    await wgPub(A.map(x=>x.i))}catch(e){console.warn('widget',e)}finally{WGBUSY=0}}
-(function(){const d0=draw;draw=function(){const r=d0.apply(this,arguments);if(S.screen==='am')setTimeout(()=>wgSync(),400);return r};
+    if(n){const t0=amNow()-8*DAY;for(const q in AMS.wga)if(AMS.wga[q]<t0)delete AMS.wga[q];AMS.t=amNow();const P=(AMS.jp||{})[dayKey()],s=P&&P.b.find(b=>b.k==='rev'&&!b.bo);if(P)P.t=amNow();
+      if(s&&!s.done&&!(WS&&WS.jr===s.id&&WS.i<WS.list.length)&&!wDue().length)jrFinish(s.id);wgNew().forEach(x=>{if(Array.isArray(x.ws)&&x.d>=x.n&&!jsNeed(x)&&!jnPend(x).length&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length))jrFinish(x.id)});amSave();amToast(n===1?'✓ נקלטה תשובה מהווידגט':`✓ נקלטו ${n} תשובות מהווידגט`);
+      if(S.screen==='am'||S.screen==='wgt'||(S.screen==='amwl'&&!(WS&&WS.res)))draw()}
+    await wgPub(A.map(x=>x.i));WGERR='';return true}catch(e){WGERR=String(e&&e.message||e);console.warn('widget',e)}finally{WGBUSY=0;if(S.screen==='wgt'&&!$('amSheet'))draw()}}
+/* ---- the page ---- */
+const wgSteps=()=>{jrCurKey();const N=wgNew(),x=N[0],P=N.filter(y=>Array.isArray(y.ws)),am=wgRevs().length,sort=N.reduce((a,y)=>a+(Array.isArray(y.ws)?jsToSort(y).length:y.n||JNEW),0),
+    W=P.flatMap(y=>{const ns=jsToSort(y).length;return jnPend(y).filter(k=>!ns||(AMS.w[k]||{}).st>=1)}).map(k=>AMS.w[k]),ch=W.filter(w=>wgR(w)<2&&!WGNQ.has(wK(w))).length,ty=W.filter(w=>wgTy(w)&&(wgR(w)>=2||WGNQ.has(wK(w)))).length,wt=W.filter(wgTy).length-ty;
+  return [{k:'rev',i:'🎯',t:'חזרות אמריקאיות',n:am,w:1,s:am?wgN(am,'שאלה אחת','שאלות'):'אין להיום'},{k:'sort',i:'📋',t:'מיון המילים החדשות',n:sort,s:sort?wgN(sort,'מילה אחת','מילים'):'בוצע'},
+    {k:'new',i:'🌱',t:'מילים חדשות – לבחור תשובה',n:ch,w:1,s:ch?wgN(ch,'מילה אחת','מילים'):sort?'אחרי המיון':'בוצע'},{k:'typ',i:'✍️',t:'הקלדת הפירושים',n:ty,s:ty?wgN(ty,'מילה אחת','מילים'):wt||sort?'אחרי הבחירה':'בוצע'},
+    {k:'rest',i:'🔁',t:'שאר החזרות',n:wDue().length-am,s:wDue().length-am?wgN(wDue().length-am,'מילה אחת','מילים'):'אין עכשיו'}].map(z=>Object.assign(z,{x}))};
+const wgN=(n,a,b)=>n===1?a:n+' '+b;
+function wgRun(z){const P=AMS.jp[dayKey()],rv=P.b.find(b=>b.k==='rev'&&!b.bo),x=z.x;S.jday=null;
+  if(z.k==='rev'){const L=wgRevs();if(!L.length)return amToast('אין חזרות אמריקאיות להיום');
+    if(!(WS&&WS.wg&&WS.i<WS.list.length))WS={mode:'rev',t0:amNow(),list:L.map(w=>wK(w)),i:0,step:'recall',hint:0,from:'wgt',ok:0,bad:0,wg:1,jr:rv?rv.id:undefined};wSave();return go({screen:'amwl'})}
+  if(z.k==='rest'){if(!wDue().length||!rv)return amToast('אין עכשיו חזרות');if(WS&&WS.wg)WS=null;if(rv.done){rv.done=0;rv.skip=0}return jrRun(rv)}
+  if(!x)return amToast('המילים החדשות של היום הושלמו');if(z.k!=='sort'&&!z.n)return amToast(z.k==='new'?'קודם ממיינים את המילים':'קודם בוחרים תשובות בווידגט');
+  if(z.k==='new')return amToast('על השאלות האלה עונים בווידגט שבמסך הבית');jrRun(x)}
+function wgPage(){if(!AMD)return amLoading();const Z=wgSteps(),c=Z.find(z=>z.n),na=c&&c.k==='rev'&&WGP&&WGP.na>=c.n,T=+(LS.get('dictWgT')||0),site=c&&(!c.w||na);
+  app.innerHTML=`<div class="screen am-scr jh wg"><div class="nav"><span class="ds-brand">${DSCAP}<b>אמירנט<small dir="ltr">AmirNet</small></b></span><span class="nav-ic">${RELOADBTN}<button class="home-btn jh-q" id="wgQ" aria-label="איך זה עובד">?</button></span></div>
+    <div class="jh-head"><h1>הווידגט</h1><p>ללמוד ישר ממסך הבית</p></div>
+    <div class="am-box wg-now"><p class="hint" style="margin:0">${c?(site?'עכשיו באתר':'עכשיו בווידגט'):'להיום'}</p><b class="wg-t">${c?esc(c.t):'הכול הושלם 🎉'}</b>${c?`<p style="margin:0">${c.s}${!site?' מחכות לך במסך הבית':''}</p>`:''}
+      ${site?'<button class="btn jh-go" id="wgGo">▶ להתחיל</button>':c&&c.k==='rev'?'<button class="btn secondary" id="wgGo">לענות עליהן כאן במקום</button>':''}</div>
+    <div class="wg-l">${Z.map((z,i)=>`<button class="wg-r ${z===c?'on':''} ${z.n?'':'off'}" data-wg="${i}"><span class="i">${z.i}</span><span class="grow"><b>${z.t}</b><small>${z.w?'בווידגט':'באתר'}</small></span><span class="wg-s">${z.s}</span></button>`).join('')}</div>
+    <p class="hint center" style="margin:0">${WGBUSY?'⏳ מעדכנת את הווידגט…':WGERR?'לא הצלחתי לעדכן את הווידגט. כדאי לנסות שוב בעוד רגע.':T?`השאלות נשלחו לווידגט ${new Date(T).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`:'השאלות עוד לא נשלחו לווידגט'} <button class="link small-link" id="wgUp" ${WGBUSY?'disabled':''}>לעדכן עכשיו</button></p></div>`;
+  amBindNav();app.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>wgRun(Z[+b.dataset.wg]));if($('wgGo'))$('wgGo').onclick=()=>wgRun(c);
+  $('wgUp').onclick=()=>{WGLAST='';if(SYNC.state!=='ok')return amToast('עוד רגע – האתר עדיין מסתנכרן');wgSync(1);draw()};
+  $('wgQ').onclick=()=>amSheet('איך הווידגט עובד',`<p>לווידגט יש סדר משלו, נפרד מהמסע היומי. המילים הן אותן מילים: מה שעשית בווידגט נחשב גם במסע, ולהפך.</p><ol>${Z.map(z=>`<li><b>${z.t}</b> – ${z.w?'בווידגט':'באתר'}</li>`).join('')}</ol><p>כשהגיע תור של שלב באתר, הווידגט כותב איזה שלב, והכפתור שלו פותח את העמוד הזה.</p><p>התשובות מהווידגט נקלטות כאן בכל פעם שהאתר נפתח. אחרי שלב באתר – בווידגט לוחצים על "לבדוק מה הלאה".</p><h4>להוסיף למסך הבית</h4><p>לחיצה ארוכה על מסך הבית ← עריכה ← הוספת ווידג׳ט ← Claude ← Widgets. אחר כך לחיצה ארוכה על הווידגט ← עריכת הווידג׳ט ← "אמירנט החלק הנוכחי".</p>`)}
+/* opened from the widget's button (/?wg=1): this page, and straight into the step it named */
+(function(){const q=new URLSearchParams(location.search);if(!q.get('wg'))return;q.delete('wg');const t=q.toString();history.replaceState(null,'',location.pathname+(t?'?'+t:'')+location.hash);
+  const t0=Date.now();let stop=0;addEventListener('pointerdown',()=>{stop=1},{once:true,capture:true});
+  const f=()=>{if(!window.BOOTED)return setTimeout(f,60);amLoad().then(()=>{go({screen:'wgt'});const w=()=>{if(stop||S.screen!=='wgt')return;if((!['ok','error'].includes(SYNC.state)||WGBUSY||!WGP&&!WGERR)&&Date.now()-t0<7000)return setTimeout(w,200);const c=wgSteps().find(z=>z.n);if(c&&!c.w)wgRun(c)};setTimeout(w,500)}).catch(()=>go({screen:'am'}))};f()})();
+(function(){const d0=draw;draw=function(){const r=d0.apply(this,arguments);if(S.screen==='am'||S.screen==='wgt')setTimeout(()=>wgSync(),400);return r};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>wgSync(1),1500);else if(window.BOOTED&&AMD&&!WGBUSY)wgPub([]).catch(()=>{})});
   let n=0;const f=()=>{if(++n>40)return;if(SYNC.state==='ok'&&window.BOOTED){if(!AMD)amLoad().then(()=>wgSync(1)).catch(()=>{});else wgSync(1)}else setTimeout(f,1500)};setTimeout(f,3000)})();
