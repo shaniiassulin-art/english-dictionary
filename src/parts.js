@@ -68,7 +68,17 @@ async function ptSheet(){const C=ptCfg(),n=C.ts.length,on=await ptSub().catch(()
   go('ptTest',async()=>{const s=await ptSub();const r=await ptReq({sub:s.toJSON(),test:1});msg(r.ok?'נשלחה – היא אמורה להופיע תוך כמה שניות.':'שירות ההתראות של הטלפון לא קיבל את ההודעה ('+r.status+').')});
   go('ptOff',async()=>{const s=await ptSub();if(s){await ptReq({sub:s.toJSON(),off:1}).catch(()=>{});await s.unsubscribe()}if(S.screen==='am')draw();await ptSheet()})}
 /* opened from a notification: ?part=<n> (a closed app) or a message from sw.js (an open one) */
-function ptEnter(v){S.jday=null;const D=ptDay(),i=+v-1;if(i>=0&&i<D.n&&!ptDone(D,i))ptSet(i);else{PTA=null;LS.set('dictPart','')}const s=$('amSheet');if(s)s.remove();if(S.screen==='am')draw();else if(['amq','amwl'].includes(S.screen))amGoHome();else go({screen:'am'})}
+function ptEnter(v){S.jday=null;const D=ptDay(),i=+v-1;if(i>=0&&i<D.n&&!ptDone(D,i))ptSet(i);else{PTA=null;LS.set('dictPart','')}const s=$('amSheet');if(s)s.remove();const e=$('ptEnd');if(e)e.remove();PTEND=null;
+  /* already in the middle of studying: stay on the question, only the part changes */
+  if(ptMid()&&((S.screen==='amwl'&&WS.jr)||(S.screen==='amq'&&AQ.jr)))return ptChip();
+  if(['amq','amwl'].includes(S.screen))amGoHome();if(S.screen==='am')draw();else go({screen:'am'});ptAuto()}
+/* the notification goes straight into the work (Dec 30, her request): the same as tapping ▶, and on the new-words page also its own button (sorting / learning).
+   Waits (up to 4 s) for the first sync, so it goes on from where another device stopped; any tap of hers meanwhile cancels it. */
+let PTAU=0;function ptAuto(){const me=++PTAU,t0=Date.now(),stop=()=>{PTAU++};addEventListener('pointerdown',stop,{once:true,capture:true});
+  const f=()=>{if(me!==PTAU)return;if(Date.now()-t0>9000)return removeEventListener('pointerdown',stop,true);
+    if(S.screen==='am'){const busy=!['ok','error'].includes(SYNC.state)&&Date.now()-t0<4000,b=$('jrGo');if(busy||!AMD)return setTimeout(f,150);if(!b)return;b.click();return setTimeout(f,250)}
+    if(S.screen==='amnw'){const b=$('jsGo')||$('nwGo');if(!b)return setTimeout(f,250);b.click()}
+    removeEventListener('pointerdown',stop,true)};setTimeout(f,150)}
 (function(){
   const d0=draw;draw=function(){const r=d0.apply(this,arguments);try{ptChip();ptAsk(1)}catch(e){console.warn('parts',e)}return r};
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ptOpen'))ptSheet()});

@@ -1198,9 +1198,9 @@ function amBindNav(){const b=$('bk');if(b)b.onclick=()=>go({screen:b.dataset.go}
 const MLINK=(k,sub)=>AMM[k]?`<button class="am-mlink" data-ml="${k}"><span>📘</span><span class="grow">השיטה המלאה · <b>${AMM[k][0]}</b></span><span aria-hidden="true">‹</span></button>`:'';
 function amBindML(){app.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const f=S.screen,k=b.dataset.ml;if(f==='amq')amSaveQ();if(k==='pre'){WP=null;go({screen:'amwp',mfrom:f})}else go({screen:'ammt',amTab:k,mfrom:f})})}
 /* the house inside the אמירנט section: back to its own main screen (from there, to the app chooser) */
-function amGoHome(){if(S.screen==='amq'&&AQ){if(AQ.mode==='exam'&&AQ.i<AQ.ids.length)AQ.paused=amNow();amSaveQ();clearInterval(AMTICK)}if(S.screen==='amwl')wSave();go({screen:S.screen==='am'?'start':'am'})}
-function amLoading(){app.innerHTML=`<div class="screen">${amNav('start','בחירת אפליקציה')}<p class="am-load">⏳ טוען את שאלות האמירנט…</p></div>`;amBindNav();
-  amLoad().then(()=>draw()).catch(()=>{app.innerHTML=`<div class="screen">${amNav('start','בחירת אפליקציה')}<p class="am-load">לא הצלחתי לטעון את השאלות – בדקי את החיבור ונסי שוב.</p><button class="btn" id="amRe">לנסות שוב</button></div>`;amBindNav();$('amRe').onclick=()=>draw()})}
+function amGoHome(){if(S.screen==='amq'&&AQ){if(AQ.mode==='exam'&&AQ.i<AQ.ids.length)AQ.paused=amNow();amSaveQ();clearInterval(AMTICK)}if(S.screen==='amwl')wSave();go({screen:'am'})}
+function amLoading(){app.innerHTML=`<div class="screen">${amNav('am','המסע')}<p class="am-load">⏳ טוען את שאלות האמירנט…</p></div>`;amBindNav();
+  amLoad().then(()=>draw()).catch(()=>{app.innerHTML=`<div class="screen">${amNav('am','המסע')}<p class="am-load">לא הצלחתי לטעון את השאלות – בדקי את החיבור ונסי שוב.</p><button class="btn" id="amRe">לנסות שוב</button></div>`;amBindNav();$('amRe').onclick=()=>draw()})}
 /* tap any English word → its meaning + add to the workshop */
 let AMPOP=null;
 /* the word being tested right now – its meaning stays hidden in the popup until the answer is shown */
@@ -1489,7 +1489,7 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
   const stS=x=>x.skip?'כבוי':x.done?'בוצע':x.k==='new'||x.k==='q'||x.k==='sim'?`${x.d||0}/${x.n}`:x.k==='rev'||x.k==='rev2'?`${wDueR(x.k,x.k==='rev2'?30*6e4:0).length} מילים`:x.m+' דק׳';
   const G=jrGapInfo(),gp=G.days||G.miss>0;
   app.innerHTML=`<div class="screen am-scr jh jhub">
-    <div class="nav"><button class="back" id="bk" data-go="start">בחירת אפליקציה</button><span class="nav-ic">${HOME}<button class="home-btn jh-q" id="jhHelp" aria-label="הסבר">?</button></span></div>
+    <div class="nav"><b class="ds-ttl">הכנה לאמירנט</b><span class="nav-ic">${RELOADBTN}<button class="home-btn jh-q" id="jhHelp" aria-label="הסבר">?</button></span></div>
     <section class="jh-hero">
       <svg class="am-ring jh-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="bg"/><circle cx="40" cy="40" r="${r}" class="fg" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}"/><text x="40" y="40" text-anchor="middle" style="font-size:17px;font-weight:800">${mins}</text><text x="40" y="54" text-anchor="middle" style="font-size:9px;font-weight:600">מתוך ${goal} דק׳</text></svg>
       <p class="jh-k">${lbl}${ck<T?' · יום שפספסת':''}</p>
@@ -1815,7 +1815,7 @@ function amHubOld(){if(!AMD)return amLoading();
   const allW=Object.values(AMS.w),mistAll=Object.keys(AMD.q).filter(amIsMist).length,due=wDue().length;
   const gate=(cls,i,t,d,go,badge,ex)=>`<button class="am-gate ${cls}" data-go="${go}"><span class="gi">${i}</span><b>${t}</b><small>${d}</small>${ex||''}${badge?`<span class="gb">${badge}</span>`:''}</button>`;
   app.innerHTML=`<div class="screen am-scr">
-    ${amNav('start','בחירת אפליקציה')}
+    ${amNav('am','המסע')}
     ${AQ&&AQ.ids&&AQ.i<AQ.ids.length&&!AQ.fin?`<button class="am-resume" id="amRes"><span>⏸</span><span class="grow"><b>להמשיך מאיפה שעצרת</b><small>${esc(AQ.name)} · שאלה ${AQ.i+1}/${AQ.ids.length}</small></span></button>`:''}
     <section class="am-hero2">
       <div class="hr-top">${amRing(done,st.length)}<div><p class="hr-k">הסבב של היום</p><h2>${next?'הצעד הבא: '+next.t:'סיימת את הסבב 🎉'}</h2><p class="hr-d">${next?next.d:'אפשר לתרגל עוד – או לנוח'}</p></div></div>
@@ -4162,7 +4162,7 @@ function amInjectHelp(){
 function amHelpSeen(k){try{return (JSON.parse(LS.get('dictHelpSeen')||'{}'))[k]}catch(e){return false}}
 function amHelpMark(k){try{const o=JSON.parse(LS.get('dictHelpSeen')||'{}');o[k]=1;LS.set('dictHelpSeen',JSON.stringify(o))}catch(e){}}
 function amHelp(){const k=S.hk,H=AMHELP[k];
-  const back=()=>go({screen:S.hfrom&&S.hfrom!=='amhelp'?S.hfrom:'start'});
+  const back=()=>go({screen:S.hfrom&&S.hfrom!=='amhelp'?S.hfrom:'am'});
   if(k==='all'){app.innerHTML=`<div class="screen am-scr am-m"><div class="nav"><button class="back" id="bk">חזרה</button>${HOME}</div>
       <div class="am-title"><span class="gi g-p">📖</span><div><h2>כל ההסברים</h2><p>הסברים כלליים. ההסבר של כל מסך מופיע בראש המסך עצמו.</p></div></div>
       ${(()=>{const used=new Set(Object.values(PAGEHELP).flat().concat('basics','flow'));const gen=Object.keys(AMHELP).filter(k=>!used.has(k));

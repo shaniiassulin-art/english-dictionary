@@ -792,8 +792,8 @@ function highlight(s,e){const toks=e.toLowerCase().match(/[a-z]+/g)||[];let out=
     out=out.replace(new RegExp('\\b('+stem.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[a-z]*)','i'),'<mark>$1</mark>')});return out}
 
 /* state */
-let S={screen:'start',l:1,g:0,mode:'read',active:null};let CARON=LS.get('dictCar')==='1';
-try{Object.assign(S,JSON.parse(localStorage.getItem('dictNav2')||'{}'));if(!['home','all','level','group','words','quiz','cards','sent','car','tr','start','am','amu','amq','amx','amw','amwl','amm','amh','amrd','aml','amhelp','amqh','amwm','amwd','amls','amp','amwp','ammt','amjb','amsch','amnw','amgap','amfp','amfpl','ampath','amrp','amjv'].includes(S.screen))S.screen='start'}catch(e){}
+let S={screen:'am',l:1,g:0,mode:'read',active:null};let CARON=LS.get('dictCar')==='1';
+try{Object.assign(S,JSON.parse(localStorage.getItem('dictNav2')||'{}'));if(!['home','all','level','group','words','quiz','cards','sent','car','tr','start','am','amu','amq','amx','amw','amwl','amm','amh','amrd','aml','amhelp','amqh','amwm','amwd','amls','amp','amwp','ammt','amjb','amsch','amnw','amgap','amfp','amfpl','ampath','amrp','amjv'].includes(S.screen))S.screen='am'}catch(e){}
 /* a fresh launch opens on the app chooser; a reload (refresh button, iPhone restoring the tab) stays where it was */
 /* coming back: the site stays exactly where she was; after a long break (3 h) it opens on the first page */
 try{const lt=+localStorage.getItem('dictLastT')||0;
@@ -834,7 +834,8 @@ function drawFail(err){const m=String(err&&(err.stack||err.message)||err).split(
     <div class="panel"><h3 style="margin:0">משהו השתבש בעמוד הזה 😕</h3><p style="margin:0">אפשר לחזור ולנסות שוב. אם זה חוזר – צלמי את המסך הזה ושלחי לי.</p>
     <p dir="ltr" style="margin:0;font-size:.78rem;color:var(--muted);word-break:break-all;text-align:left">${esc(S.screen)}: ${esc(m)}</p></div></div>`;
   $('bk').onclick=()=>go({screen:/^am/.test(S.screen)?'am':'home'})}
-function draw(){window.PREVSCR=window.CURSCR;window.CURSCR=S.screen;document.documentElement.classList.remove('noscroll');const fa=document.activeElement,fid=fa&&fa.id&&/^inp\d/.test(fa.id)?fa.id:null;
+/* Dec 30 (her request): no app chooser any more – the bottom tab bar has both parts; every way to it opens the journey */
+function draw(){if(S.screen==='start')S.screen='am';window.PREVSCR=window.CURSCR;window.CURSCR=S.screen;document.documentElement.classList.remove('noscroll');const fa=document.activeElement,fid=fa&&fa.id&&/^inp\d/.test(fa.id)?fa.id:null;
   if(S.screen!=='amq')clearInterval(typeof AMTICK!=='undefined'?AMTICK:0);if(typeof AMPOP!=='undefined'&&AMPOP&&S.screen!=='amq'){AMPOP=null;amPopDraw()}
   try{({home,all:allScreen,level,group:groupScreen,words:wordsScreen,quiz:quizScreen,result,cards:cardScreen,days:daysScreen,sent:sentScreen,car:carScreen,tr:trScreen,start:startScreen,am:amHub,amu:amUnits,amq:amQuiz,amx:amMist,amw:amWords,amwl:amWordLearn,amm:amMethods,amh:amHc,amrd:amReader,aml:amList,amhelp:amHelp,amqh:amQHub,amwm:amMyWords,amwd:amWordPage,amls:amLessons,amp:amProgress,amwp:amParts,ammt:amMethod,amjb:amBlock,amsch:amSchedule,amnw:amNewWords,amgap:amGaps,amfp:amFreePick,amfpl:amFreeRun,ampath:amPath,amrp:amReadPass,amjv:amStepView})[S.screen]();}catch(err){drawFail(err)}try{sndInject()}catch(e){}
   if(fid){const el=$(fid);if(el)try{el.focus({preventScroll:true})}catch(e){}}
@@ -978,7 +979,7 @@ function home(){
   /* journey quizzes (keys J… – today's new words, free practice) belong to the אמירנט part, not to the dictionary home */
   const ks=Object.keys(SESS).filter(k=>SESS[k]&&SESS[k].kind==='quiz'&&SESS[k].v===2&&!/^J/.test(k)).sort((a,b)=>(SESS[b].t||0)-(SESS[a].t||0)),rk=ks[0],rs=rk&&SESS[rk];
   app.innerHTML=`<div class="screen jh dpage dhome">
-    <div class="nav"><button class="back" id="toStart">בחירת אפליקציה</button><span class="nav-ic">${srchIc()}<button class="home-btn priv-ic" id="privGo" aria-label="${PNAME}" title="${PNAME}">✍</button>${RELOADBTN}</span></div>
+    <div class="nav"><span class="nav-ic">${srchIc()}<button class="home-btn priv-ic" id="privGo" aria-label="${PNAME}" title="${PNAME}">✍</button>${RELOADBTN}</span></div>
     ${S.so||S.q?searchBox():''}
     <section class="jh-hero">
       <h2>מילון אנגלית</h2>
@@ -995,7 +996,7 @@ function home(){
   app.querySelectorAll('.cat-row .btn').forEach(x=>{x.textContent=x.textContent.replace(/ · ([\d,]+) מילים$/,' · $1')});homeFit();
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go({screen:'level',l:+b.dataset.l}));
   const rc=app.querySelector('.dh-chip[data-resume]');if(rc)rc.onclick=()=>resumeQuiz(rc.dataset.resume);
-  $('today').onclick=()=>go({screen:'days'});$('toStart').onclick=()=>go({screen:'start'});favGoBind();$('privGo').onclick=()=>go({screen:'level',l:PL});
+  $('today').onclick=()=>go({screen:'days'});favGoBind();$('privGo').onclick=()=>go({screen:'level',l:PL});
   bindSettings();bindQuizPanel('ALL',DW,'כל המילים','home');bindCatPanel('ALL',DW,'כל המילים','home');
   srchBind();bindSearch(DW);
 }

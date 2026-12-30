@@ -35,7 +35,7 @@ async def main():
     await pg.click('#srchTog');await pg.wait_for_timeout(300);await pg.fill('#srch','house');await pg.wait_for_timeout(500);log.append('search:'+str(await pg.locator('#srchRes li').count()))
     # ---------- amiram: journey ----------
     await go("DW.slice(0,300).forEach((w,i)=>KNOW[w.id]=[i%4?'y':'n',Date.now()]);saveKnow();go({screen:'start'})")
-    await pg.click('#stAm');await pg.wait_for_timeout(900)
+    await pg.click('[data-tab=am]');await pg.wait_for_timeout(900)
     log.append('plan:'+await E("JSON.stringify(jrPlan().b.map(x=>x.k+(x.skip?'(skip)':x.done?'(done)':'')))"))
     await pg.click('#jrGo');await pg.wait_for_timeout(300);log.append('block:'+await E("S.jb"));await (pg.click('#jbGo') if await pg.locator('#jbGo').count() else pg.wait_for_timeout(10));await pg.wait_for_timeout(500)
     log.append('new page:'+await E("S.screen"));await tap('#jsSkip');await pg.wait_for_timeout(300);await pg.click('#nwGo');await pg.wait_for_timeout(300)

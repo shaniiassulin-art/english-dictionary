@@ -5,7 +5,7 @@ with sync_playwright() as p:
     for W,H in ((393,852),(393,700),(360,640),(1024,768)):
         cx=b.new_context(viewport={'width':W,'height':H},has_touch=True);cx.route('**/*',lambda r:r.continue_() if 'localhost' in r.request.url else r.abort())
         pg=cx.new_page();E=[];pg.on('pageerror',lambda e:E.append(str(e)));pg.goto('http://localhost:8765/');pg.evaluate('amLoad()');pg.wait_for_timeout(2500)
-        for t in ('home','am','amqh','amp','start'):
+        for t in ('home','am','amqh','amp'):
             pg.locator(f'[data-tab={t}]').click();pg.wait_for_timeout(500)
             assert pg.evaluate('S.screen')==t and pg.locator('.ds-tabs').is_visible() and pg.locator(f'[data-tab={t}].on').count()==1
             sc=pg.evaluate('document.documentElement.scrollHeight-innerHeight');ov=pg.evaluate('document.documentElement.scrollWidth-innerWidth');print(W,H,t,'scroll',sc,'overflow',ov);assert ov<=0
