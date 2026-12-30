@@ -3479,17 +3479,17 @@ function jvOpen(x){if(x.k==='meth'||x.k==='brk')return go({screen:'amjb',jb:x.id
 function jvNav(H,v){return `<div class="am-qnav"><div class="aq-row"><button class="aq-a" data-jvm="-1" ${v?'':'disabled'} aria-label="הקודמת">←</button><div class="am-qnums">${H.map((e,i)=>`<button data-jvq="${i}" class="${i===v?'on':(e.res||{}).ok&&!(e.res||{}).no?'ok':'bad'}">${i+1}</button>`).join('')}</div><button class="aq-a" data-jvm="1" ${v+1<H.length?'':'disabled'} aria-label="הבאה">→</button></div></div>`}
 function jvNavBind(v){app.querySelectorAll('[data-jvq]').forEach(b=>b.onclick=()=>go({jvi:+b.dataset.jvq}));app.querySelectorAll('[data-jvm]').forEach(b=>b.onclick=()=>go({jvi:v+ +b.dataset.jvm}));
   const on=app.querySelector('.am-qnums .on');if(on){const bx=on.parentElement;bx.scrollLeft+=on.getBoundingClientRect().left-bx.getBoundingClientRect().left-bx.clientWidth/2+on.offsetWidth/2}}
-function amStepView(){if(!AMD)return amLoading();const x=jrBlock(S.jv);if(!x)return go({screen:'am'});const H=jvList(x);if(!H.length)return go({screen:'am'});
+function amStepView(){if(!AMD)return amLoading();const wg=S.jv==='wg',x=wg?null:jrBlock(S.jv);if(!x&&!wg)return go({screen:'am'});const H=wg?wgAns():jvList(x);if(!H.length)return go({screen:wg?'wgt':'am'});
   const v=Math.max(0,Math.min(S.jvi||0,H.length-1)),it=H[v],h=it.h;
   if(h&&JVSN[h]===undefined){JVSN[h]=null;IDB.get('jvh:'+h).then(s=>{JVSN[h]=s||'';if(S.screen==='amjv')amRedrawKeep()})}
   if(h&&JVSN[h]===null){app.innerHTML=`<div class="screen qz am-scr"><div class="nav"><button class="back" id="bk">המסע</button><span class="nav-ic">${HOME}</span></div></div>`;$('bk').onclick=()=>go({screen:'am'});return}
-  wHistPage({H,v,snap:h?JVSN[h]:it.old?whh()[it.old]:'',title:jvTitle(x)})}
+  wHistPage({H,v,snap:h?JVSN[h]:it.old?whh()[it.old]:'',title:wg?'📱 מה שעניתי בווידגט':jvTitle(x),back:wg?'wgt':'am'})}
 function wPrevBind(){const pv=$('wPrev');if(pv&&!pv.onclick)pv.onclick=()=>{WS.view=WS.hist.length-1;wSave();draw();window.scrollTo(0,0)}}
 function wHistPage(J){const H=J?J.H:WS.hist||[],v=Math.max(0,Math.min(J?J.v:WS.view,H.length-1)),it=H[v],w=it&&AMS.w[it.k];if(J&&(!it||!w))return go({screen:'am'});if(!it||!w){WS.view=null;wSave();return draw()}
   const r=it.res||{},t=r.task||it.task||'',nm=t==='tr'?'תרגום משפט':WTN[t]||WTASKN[t]||'';
   const snap=(J?J.snap:it.hid&&whh()[it.hid])||jvReal(it);
   let h=`<div class="screen qz am-scr">
-    <div class="nav"><button class="back" id="bk">${J?'המסע':'יציאה'}</button><span class="nav-ic">${HOME}</span></div>
+    <div class="nav"><button class="back" id="bk">${J?(J.back==='wgt'?'ווידגט':'המסע'):'יציאה'}</button><span class="nav-ic">${HOME}</span></div>
     <div class="am-bar"><span class="am-chip t">${J?esc(J.title):'↩ מילה שכבר עשית'}</span><span>${v+1}/${H.length}</span></div>${J?jvNav(H,v):''}`;
   const fbn=r.pl&&WTN[r.pl]&&r.pl!==t&&!(snap&&/am-fbnote/.test(snap))?fbNote(r.pl,t,r.plw):'';h+=fbn;
   if(snap){h+=`<div class="am-histsnap">${snap}</div>${it.st?`<p class="hint center" style="margin:0">איפה המילה עכשיו: ${esc(wRevLbl(it.st))}</p>`:''}`}
@@ -3507,12 +3507,12 @@ function wHistPage(J){const H=J?J.H:WS.hist||[],v=Math.max(0,Math.min(J?J.v:WS.v
   /* the "sentence not logical" report works here too (the copy inside the snapshot is hidden) – the sentence never comes back for this word */
   const bsEn=r.en||'',bsHe=t==='hecl'?r.he||'':'';if((bsEn||bsHe)&&['hecl','mc','cloze','cloze2','tr','gs'].includes(t))h+=r.badS?`<p class="hint center" style="margin:0">⚠️ סימנת שהמשפט לא תקין – הוא לא יחזור</p>`:`<button class="link small-link" id="hBad" style="align-self:center">⚠️ המשפט לא הגיוני או לא נכון</button>`;
   h+=`<div class="am-nav">${v>0?'<button class="btn secondary" id="hPrev">→ הקודמת</button>':''}${v<H.length-1?'<button class="btn secondary" id="hNext">הבאה ←</button>':''}</div>
-    <div class="am-cta"><button class="btn" id="hBack">${J?'חזרה למסע':'חזרה למילה הנוכחית'}</button></div></div>`;
-  app.innerHTML=h;$('bk').onclick=()=>{if(J)return go({screen:'am'});WS.view=null;wSave();go({screen:WS.from||'amw'})};
+    <div class="am-cta"><button class="btn" id="hBack">${J?(J.back==='wgt'?'חזרה לעמוד הווידגט':'חזרה למסע'):'חזרה למילה הנוכחית'}</button></div></div>`;
+  app.innerHTML=h;$('bk').onclick=()=>{if(J)return go({screen:J.back||'am'});WS.view=null;wSave();go({screen:WS.from||'amw'})};
   if(J)jvNavBind(v);
   const mv=d=>{if(J)return go({jvi:v+d});WS.view=v+d;wSave();draw();window.scrollTo(0,0)};
   const p=$('hPrev');if(p)p.onclick=()=>mv(-1);const n=$('hNext');if(n)n.onclick=()=>mv(1);
-  $('hBack').onclick=()=>{if(J)return go({screen:'am'});WS.view=null;wSave();draw();window.scrollTo(0,0)};
+  $('hBack').onclick=()=>{if(J)return go({screen:J.back||'am'});WS.view=null;wSave();draw();window.scrollTo(0,0)};
   const hb=$('hBad');if(hb)hb.onclick=()=>{const W=AMS.w[it.k];if(!W)return;const ens=bsEn?[bsEn]:[],hes=bsHe?['he:'+bsHe]:[];
     W.used=(W.used||[]).filter(x=>!ens.includes(x)&&!hes.includes(x)).concat(ens,hes).slice(-30);if(bsEn)W.bads=(W.bads||[]).concat(bsEn).slice(-12);
     if(W.rv&&W.rv.en===bsEn)delete W.rv;if(W.rvh&&W.rvh.he===bsHe)delete W.rvh;W.t=amNow();r.badS=1;amSave();if(J)JVS.save();else wSave();amToast('תודה – המשפט הזה לא יחזור למילה הזו');draw()};

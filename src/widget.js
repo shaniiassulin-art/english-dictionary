@@ -68,6 +68,10 @@ async function wgSync(force){if(WGBUSY||(!force&&Date.now()-WGT<45e3)||!AMD||!wi
       if(s&&!s.done&&!(WS&&WS.jr===s.id&&WS.i<WS.list.length)&&!wDue().length)jrFinish(s.id);wgNew().forEach(x=>{if(Array.isArray(x.ws)&&x.d>=x.n&&!jsNeed(x)&&!jnPend(x).length&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length))jrFinish(x.id)});amSave();amToast(n===1?'✓ נקלטה תשובה מהווידגט':`✓ נקלטו ${n} תשובות מהווידגט`);
       if(S.screen==='am'||S.screen==='wgt'||(S.screen==='amwl'&&!(WS&&WS.res)))draw()}
     await wgPub(A.map(x=>x.i));WGERR='';return true}catch(e){WGERR=String(e&&e.message||e);console.warn('widget',e)}finally{WGBUSY=0;if(S.screen==='wgt'&&!$('amSheet'))draw()}}
+/* the questions answered on the widget (Dec 30, her request), oldest first – today's, else those of the last day it was used. An answer from the widget is told by its time (AMS.wga) */
+function wgAns(){const T=new Set(Object.values(AMS.wga||{}));if(!T.size)return [];const t0=dayKey(),D=[...T].some(t=>dayKey(t)===t0)?t0:dayKey(Math.max(...T)),seen=new Set();
+  return ((AMS.jp||{})[D]||{b:[]}).b.filter(b=>b.k==='rev'||b.k==='new').flatMap(b=>jvList(b)).filter(e=>{const i=e.k+'|'+e.lt;if(!T.has(e.lt)||seen.has(i))return false;seen.add(i);return true}).sort((a,b)=>a.lt-b.lt)}
+const wgSeen=()=>{const n=wgAns().length;if(n)go({screen:'amjv',jv:'wg',jvi:n-1});return n};/* opens on the last one, ← goes back */
 /* ---- the page ---- */
 const wgSteps=()=>{jrCurKey();const N=wgNew(),x=N[0],P=N.filter(y=>Array.isArray(y.ws)),am=wgRevs().length,sort=N.reduce((a,y)=>a+(Array.isArray(y.ws)?jsToSort(y).length:y.n||JNEW),0),
     W=P.flatMap(y=>{const ns=jsToSort(y).length;return jnPend(y).filter(k=>!ns||(AMS.w[k]||{}).st>=1)}).map(k=>AMS.w[k]),ch=W.filter(w=>wgR(w)<2&&!WGNQ.has(wK(w))).length,ty=W.filter(w=>wgTy(w)&&(wgR(w)>=2||WGNQ.has(wK(w)))).length,wt=W.filter(wgTy).length-ty,tr=wgTyR().length,nr=wgNwR().length;
@@ -75,20 +79,21 @@ const wgSteps=()=>{jrCurKey();const N=wgNew(),x=N[0],P=N.filter(y=>Array.isArray
     {k:'new',i:'🌱',t:'מילים חדשות – לבחור תשובה',n:ch,w:1,s:ch?wgN(ch,'מילה אחת','מילים'):sort?'אחרי המיון':'בוצע'},{k:'typ',i:'✍️',t:'הקלדת הפירושים',n:ty+tr,ty,s:ty+tr?(ty&&tr?`${ty} חדשות + ${tr} בחזרה`:wgN(ty+tr,'מילה אחת','מילים')):wt||sort?'אחרי הבחירה':'בוצע'},
     {k:'rest',i:'🔁',t:'חזרות של המילים החדשות',n:nr,s:nr?wgN(nr,'מילה אחת','מילים'):W.length||sort?'אחרי ההקלדה':'בוצע'}].map(z=>Object.assign(z,{x}))};
 const wgN=(n,a,b)=>n===1?a:n+' '+b;
-function wgRun(z){const P=AMS.jp[dayKey()],rv=P.b.find(b=>b.k==='rev'&&!b.bo),x=z.x;S.jday=null;
+function wgRun(z){if(z.w&&!z.n&&wgSeen())return;const P=AMS.jp[dayKey()],rv=P.b.find(b=>b.k==='rev'&&!b.bo),x=z.x;S.jday=null;
   const L=z.k==='rev'?wgRevs():z.k==='rest'?wgNwR():z.k==='typ'&&!z.ty?wgTyR():null;/* typing: the new words first, then the typed reviews */
   if(L){if(!L.length&&z.k!=='typ')return amToast(z.k==='rev'?'אין חזרות אמריקאיות להיום':'החזרות של המילים החדשות נפתחות אחרי שמסיימים ללמוד אותן');
-    if(L.length){if(!(WS&&WS.wg===z.k&&WS.i<WS.list.length))WS={mode:'rev',t0:amNow(),list:L.map(w=>wK(w)),i:0,step:'recall',hint:0,from:'wgt',ok:0,bad:0,wg:z.k,jr:rv?rv.id:undefined};wSave();return go({screen:'amwl'})}}
+    if(L.length){if(!(WS&&WS.wg===z.k&&WS.i<WS.list.length))WS={mode:'rev',t0:amNow(),list:L.map(w=>wK(w)),i:0,step:'recall',hint:0,from:'wgt',ok:0,bad:0,wg:z.k,hist:wgAns().slice(-20).map(e=>({k:e.k,hid:'',res:e.res,task:e.task,st:e.st,m:e.m,log:e.log})),jr:rv?rv.id:undefined};wSave();return go({screen:'amwl'})}}
   if(!x)return amToast('המילים החדשות של היום הושלמו');if(z.k!=='sort'&&!z.n)return amToast(z.k==='new'?'קודם ממיינים את המילים':'קודם בוחרים תשובות בווידגט');
   if(z.k==='new')return amToast('על השאלות האלה עונים בווידגט שבמסך הבית');jrRun(x)}
-function wgPage(){if(!AMD)return amLoading();const Z=wgSteps(),c=Z.find(z=>z.n),na=c&&c.k==='rev'&&WGP&&WGP.na>=c.n,T=+(LS.get('dictWgT')||0),site=c&&(!c.w||na);
+function wgPage(){if(!AMD)return amLoading();const Z=wgSteps(),c=Z.find(z=>z.n),na=c&&c.k==='rev'&&WGP&&WGP.na>=c.n,T=+(LS.get('dictWgT')||0),site=c&&(!c.w||na),an=wgAns().length;
   app.innerHTML=`<div class="screen am-scr jh wg"><div class="nav"><span class="ds-brand">${DSCAP}<b>אמירנט<small dir="ltr">AmirNet</small></b></span><span class="nav-ic">${RELOADBTN}<button class="home-btn jh-q" id="wgQ" aria-label="איך זה עובד">?</button></span></div>
     <div class="jh-head"><h1>הווידגט</h1><p>ללמוד ישר ממסך הבית</p></div>
     <div class="am-box wg-now"><p class="hint" style="margin:0">${c?(site?'עכשיו באתר':'עכשיו בווידגט'):'להיום'}</p><b class="wg-t">${c?esc(c.t):'הכול הושלם 🎉'}</b>${c?`<p style="margin:0">${c.s}${!site?' מחכות לך במסך הבית':''}</p>`:''}
       ${site?'<button class="btn jh-go" id="wgGo">▶ להתחיל</button>':c&&c.k==='rev'?'<button class="btn secondary" id="wgGo">לענות עליהן כאן במקום</button>':''}</div>
+    ${an?`<button class="btn secondary" id="wgSeen">📱 מה שעניתי בווידגט · ${an}</button>`:''}
     <div class="wg-l">${Z.map((z,i)=>`<button class="wg-r ${z===c?'on':''} ${z.n?'':'off'}" data-wg="${i}"><span class="i">${z.i}</span><span class="grow"><b>${z.t}</b><small>${z.w?'בווידגט':'באתר'}</small></span><span class="wg-s">${z.s}</span></button>`).join('')}</div>
     <p class="hint center" style="margin:0">${WGBUSY?'⏳ מעדכנת את הווידגט…':WGERR?'לא הצלחתי לעדכן את הווידגט. כדאי לנסות שוב בעוד רגע.':T?`השאלות נשלחו לווידגט ${new Date(T).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`:'השאלות עוד לא נשלחו לווידגט'} <button class="link small-link" id="wgUp" ${WGBUSY?'disabled':''}>לעדכן עכשיו</button></p></div>`;
-  amBindNav();app.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>wgRun(Z[+b.dataset.wg]));if($('wgGo'))$('wgGo').onclick=()=>wgRun(c);
+  amBindNav();app.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>wgRun(Z[+b.dataset.wg]));if($('wgSeen'))$('wgSeen').onclick=wgSeen;if($('wgGo'))$('wgGo').onclick=()=>wgRun(c);
   $('wgUp').onclick=()=>{WGLAST='';if(SYNC.state!=='ok')return amToast('עוד רגע – האתר עדיין מסתנכרן');wgSync(1);draw()};
   $('wgQ').onclick=()=>amSheet('איך הווידגט עובד',`<p>לווידגט יש סדר משלו, נפרד מהמסע היומי. המילים הן אותן מילים: מה שעשית בווידגט נחשב גם במסע, ולהפך.</p><ol>${Z.map(z=>`<li><b>${z.t}</b> – ${z.w?'בווידגט':'באתר'}</li>`).join('')}</ol><p>כשהגיע תור של שלב באתר, הווידגט כותב איזה שלב, והכפתור שלו פותח את העמוד הזה.</p><p>התשובות מהווידגט נקלטות כאן בכל פעם שהאתר נפתח. אחרי שלב באתר – בווידגט לוחצים על "לבדוק מה הלאה".</p><h4>להוסיף למסך הבית</h4><p>לחיצה ארוכה על מסך הבית ← עריכה ← הוספת ווידג׳ט ← Claude ← Widgets. אחר כך לחיצה ארוכה על הווידגט ← עריכת הווידג׳ט ← "אמירנט החלק הנוכחי".</p>`)}
 /* opened from the widget's button (/?wg=1): this page, and straight into the step it named */

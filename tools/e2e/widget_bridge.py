@@ -29,6 +29,11 @@ with sync_playwright() as p:
     ANS[:]=A;sync(1500);assert st(a0['k'])[1]==2  # never twice
     left=[x for x in POST[-1]['pub']['items'] if x['d']<=POST[-1]['pub']['day']]
     ANS[:]=[{'i':x['i'],'c':x['a'],'t':t+60000+j,'ms':5000,'q':x} for j,x in enumerate(left)];sync(3500);print('left',ev("wgRevs().length"));assert ev("wgRevs().length")<=2 and not ev("AMS.jp[dayKey()].b.find(x=>x.k==='rev').done")
+    # what was answered on the widget opens on the page, exactly as answered, one after the other
+    ev("go({screen:'wgt'})");pg.wait_for_timeout(500);n=len(left)+2;assert str(n) in pg.locator('#wgSeen').text_content(),pg.locator('#wgSeen').text_content()
+    pg.locator('#wgSeen').click();pg.wait_for_timeout(500);assert ev('[S.screen,S.jvi]')==['amjv',n-1] and pg.locator('[data-jvq]').count()==n and pg.locator('.am-histsnap .am-opt').count()==4
+    pg.locator('[data-jvq="1"]').click();pg.wait_for_timeout(400);assert a1['e'] in pg.locator('.am-histsnap').text_content() and pg.locator('.am-histsnap .am-opt.wrong').count()==1;pg.screenshot(path='/tmp/wg3.png',full_page=True)
+    pg.locator('#hPrev').click();pg.wait_for_timeout(300);assert ev('S.jvi')==0 and pg.locator('.am-histsnap .am-opt.wrong').count()==0;l0=st(a0['k']);pg.locator('#hBack').click();pg.wait_for_timeout(300);assert ev('S.screen')=='wgt' and st(a0['k'])==l0;pg.screenshot(path='/tmp/wg4.png')
     # reviews that have no ready question can be answered on the page's own button
     if ev("wgRevs().length"):
         ev("go({screen:'wgt'})");pg.wait_for_timeout(500);pg.locator('.wg-r').nth(0).click();pg.wait_for_timeout(700);assert ev("S.screen==='amwl'&&WS.wg&&WS.list.length")==ev("wgRevs().length");ev("wgRevs().forEach(w=>w.due=Date.now()+9e8);WS=null;wSave();go({screen:'wgt'})");pg.wait_for_timeout(300)
@@ -47,7 +52,7 @@ with sync_playwright() as p:
       wRound(2,[k],WS);WS.res={ok:true};wAfter(AMS.w[k],true);return [AMS.w[k].lr,AMS.w[k].wc===undefined,isY(wCard(AMS.w[k]))]}""");print(r);assert r==[5,True,True] and ev("(AMS.jp[dayKey()].b.find(x=>x.k==='new')).d")==d0
     # typing goes on with the typed reviews; the last step holds only the new words learned today
     ev("()=>{const now=Date.now();wgNew()[0].ws.forEach(k=>{const w=AMS.w[k];w.lr=5;delete w.wc;w.st=1;w.due=now-1;w.log=(w.log||[]).concat([[now,'r2',1,0]])});WS=null;wSave();go({screen:'wgt'})}""");pg.wait_for_timeout(500)
-    print(pg.locator('.wg-r').all_text_contents()[3:]);pg.locator('#wgGo').click();pg.wait_for_timeout(700);assert ev("[S.screen,WS.wg,WS.list.length,WS.list.every(k=>WPATH[AMS.w[k].st]==='en2he')]")==['amwl','typ',8,True]
+    print(pg.locator('.wg-r').all_text_contents()[3:]);pg.locator('#wgGo').click();pg.wait_for_timeout(700);assert ev("[S.screen,WS.wg,WS.list.length,WS.list.every(k=>WPATH[AMS.w[k].st]==='en2he')]")==['amwl','typ',8,True];assert pg.locator('#wPrev').count();pg.locator('#wPrev').click();pg.wait_for_timeout(400);assert pg.locator('.am-histsnap .am-opt').count()==4;pg.locator('#hBack').click();pg.wait_for_timeout(300)
     ev("wgTyR().forEach(w=>w.due=Date.now()+9e8);WS=null;wSave();go({screen:'wgt'})");pg.wait_for_timeout(500);assert 'חזרות של המילים החדשות' in pg.locator('.wg-t').text_content();pg.locator('#wgGo').click();pg.wait_for_timeout(700);assert ev("[WS.wg,WS.list.length]")==['rest',n0];ev("WS=null;wSave();0")
     sync(4000);P=POST[-1]['pub'];assert P['rev']==n0 and P['typ']==0 and not [x for x in P['items'] if x['d']<=P['day']],(P['rev'],P['typ'])
     # the usual path without the widget: 2 -> 3 -> 4 -> 5
