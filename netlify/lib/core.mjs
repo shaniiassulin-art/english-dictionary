@@ -85,7 +85,7 @@ export async function widget(req, now = new Date()) {
     if (p && Array.isArray(p.items) && /^\d{4}-\d\d-\d\d$/.test(p.day || '')) {
       const n = Math.min(12, Math.max(1, +p.n || 6)), m = Math.min(180, Math.max(1, Math.round(+p.m || 10))), u = Array.from({ length: n }, (_, i) => Math.max(0, +(p.u || [])[i] || 0)), k = 'state/' + p.day, o = await st.get(k, { type: 'json' });
       const c = cleanCfg({ ts: p.ts, tz: p.tz, on: 0 });
-      await st.setJSON('wq', { items: p.items.slice(0, 160).map(cleanItem).filter(Boolean), n, m, day: p.day, ts: c && c.ts, tz: c && c.tz, L: (Array.isArray(p.L) ? p.L : []).slice(0, 60).map(cleanGrp).filter(Boolean), sort: +p.sort || 0, typ: +p.typ || 0, na: +p.na || 0, rev: +p.rev || 0 });
+      await st.setJSON('wq', { items: p.items.slice(0, 160).map(cleanItem).filter(Boolean), n, m, day: p.day, ts: c && c.ts, tz: c && c.tz, L: (Array.isArray(p.L) ? p.L : []).slice(0, 60).map(cleanGrp).filter(Boolean), sort: +p.sort || 0, typ: +p.typ || 0, na: +p.na || 0, nar: +p.nar || 0, rev: +p.rev || 0 });
       const same = o && o.n === n, uu = u.map((v, i) => Math.max(v, same && o.u && o.u[i] || 0));
       await st.setJSON(k, { n, m, u: uu, done: uu.map((v, i) => v >= m * 6e4 - 1 || (same && o.done[i]) ? 1 : 0) });
       for (const i of (Array.isArray(b.ack) ? b.ack : []).slice(0, 400)) if (/^[\w-]{5,60}$/.test(i)) await st.delete('wa/' + i);
@@ -103,7 +103,9 @@ async function status(st, cfg0, now) {
   const W = queue(Q, A, day), O = openParts(S, n), m = S ? S.m : Q.m, f = O.length ? O[0] : -1, P = cfg.on ? await plan(st, cfg, day, local(now, cfg.tz).min) : null, T = P ? times(cfg, P, O) : cfg.ts;
   const sort = same ? Q.sort || 0 : -1, L = [...W.rev, ...(W.r1.length ? W.r1 : W.r2)], nl = W.r1.length + W.r2.length;
   const typ = Q.typ + W.typed + W.r2.length;
-  const app = [...(sort ? [['sort', sort]] : []), ...(Q.na ? [['choose', Q.na]] : []), ...(typ || sort ? [['typ', typ]] : []), ...(Q.rev || typ ? [['rest', Q.rev]] : [])];
+  const ch = Q.na ? [['choose', Q.na]] : [], so = sort ? [['sort', sort]] : [];
+  /* reviews that have no ready question for the widget come before the sorting, like in the journey */
+  const app = [...(Q.nar && same ? [...ch, ...so] : [...so, ...ch]), ...(typ || sort ? [['typ', typ]] : []), ...(Q.rev || typ ? [['rest', Q.rev]] : [])];
   const step = W.rev.length ? 'rev' : nl ? 'new' : app.length ? app[0][0] : 'done';
   return J({ ready: 1, day, n, m, part: f + 1, leftMin: f < 0 ? 0 : Math.max(0, Math.ceil((m * 6e4 - ((S && S.u || [])[f] || 0)) / 6e4)), doneParts: n - O.length, next: O.length > 1 ? [O[1] + 1, T[O[1]]] : null, step, left: W.rev.length + nl, app, items: L.slice(0, 24).map(({ i, t, q, o, a, en, he, e, m, r, nw }) => ({ i, t, q, o, a, en, he, e, m, r: r || 0, nw: nw || 0 })) });
 }

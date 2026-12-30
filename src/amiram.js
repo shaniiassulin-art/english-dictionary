@@ -1370,7 +1370,10 @@ function jrNorm(k,P){let ch=false;if(!Array.isArray(P.b)){P.b=[];ch=true}{let se
   if(!P.m1&&k>=JM1){P.m1=1;const r2=P.b.find(x=>x.k==='rev2'&&!x.bo),rv=P.b.find(x=>x.k==='rev'&&!x.bo);
     if(rv&&!rv.done)rv.m=28;if(r2&&rv&&!(r2.done&&!r2.skip)&&!(WS&&WS.jr===r2.id)){rv.used=(rv.used||0)+(r2.used||0);P.b=P.b.filter(x=>x!==r2)}amSave()}
   /* Dec 30: the choosing reviews are a step of their own, first in the day (not when the day's review was already started) */
-  if(k>=JM2&&!P.b.some(x=>x.k==='reva')){const rv=P.b.find(x=>x.k==='rev'&&!x.bo);if(rv&&!rv.done&&!rv.used&&!(WS&&WS.jr===rv.id&&WS.i<WS.list.length)){rv.m=10;rv.go=0;P.b.unshift({id:k+'|reva',k:'reva',m:18,d:0,done:0,used:0,n:0});amSave()}}
+  if(k>=JM2&&!P.b.some(x=>x.k==='reva')){const rv=P.b.find(x=>x.k==='rev'&&!x.bo);const op=rv&&WS&&WS.jr===rv.id&&WS.i<WS.list.length,am=rv&&k===dayKey()&&!rv.done&&(rv.used||op)&&wDue(0).some(wAmer);
+    /* the day's review was already started in the old order and choosing reviews are left: they still come first (the open round is closed – every answer is already saved in its word) */
+    if(op&&am&&S.screen!=='amwl'){WS=null;wSave()}
+    if(rv&&!rv.done&&(!rv.used||am)&&!(WS&&WS.jr===rv.id&&WS.i<WS.list.length)){rv.m=10;rv.go=0;P.b.unshift({id:k+'|reva',k:'reva',m:18,d:0,done:0,used:0,n:0});amSave()}}
   /* … and the typing rounds of the new words are a step after them (Dec 30, her request) */
   if(k>=JM2&&!P.b.some(x=>x.k==='typ')){const i=P.b.findIndex(x=>x.k==='new'&&!x.bo);if(i>=0){if(!P.b[i].done)P.b[i].m=18;P.b.splice(i+1,0,{id:k+'|typ',k:'typ',m:14,d:0,done:0,used:0,n:0});amSave()}}
   {/* extra groups of new words sit with the day's words, before the day's check (rev2) – the journey never goes back (Nov 30, her request) */const rk=x=>x.bo?2:x.x&&x.k!=='new'?1:0,ls=x=>x.bo?0:x.k==='reva'?-1:x.k==='typ'?.5:x.k==='rev2'?2:x.k==='rev'&&k>=JM1?1:0,o=P.b.map((x,i)=>[x,i]).sort((a,b)=>rk(a[0])-rk(b[0])||ls(a[0])-ls(b[0])||a[1]-b[1]).map(a=>a[0]);
@@ -1410,6 +1413,8 @@ function jrCurKey(){try{wR1Release()}catch(e){}const T=dayKey();if(!AMS.js){cons
   if(k===T&&wDueR('rev2',18e5).length)P.b.forEach(x=>{if(x.k==='rev2'&&x.done&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=0;x.skip=0;x.go=0;P.t=amNow();amSave()}});
   /* the review step lights up again when more words are due after it was finished (words learned later today) */
   if(k===T&&!P.b.some(x=>x.k==='rev2')&&wDueR('rev').length)P.b.forEach(x=>{if(x.k==='rev'&&!x.bo&&x.done&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=0;x.skip=0;x.go=0;x.rl=amNow();P.t=amNow();amSave()}});
+  /* the choosing reviews were skipped (nothing was due) and some became due since: they come back, first in line */
+  if(k===T&&wDueR('reva').length)P.b.forEach(x=>{if(x.k==='reva'&&x.done&&x.skip){x.done=0;x.skip=0;P.t=amNow();amSave()}});
   /* learning that didn't finish lights today's new-words step up again, so those words are finished first */
   /* only words that no open new-words step holds (left from an earlier day) – an extra group's own words never relight the first tile (Nov 30, her request) */
   if(k===T){const open=P.b.filter(x=>x.k==='new'&&!x.done),loose=wCarry().filter(c=>AMS.w[c].lr<3&&!open.some(x=>(x.ws||[]).includes(c)));

@@ -45,8 +45,8 @@ function wgApply(x){AMS.wga=AMS.wga||{};if(AMS.wga[x.i])return 0;const it=x.q||{
   /* an open review here: the word leaves what is still ahead */
   if(WS&&(R?WS.perWord&&WS.round===R:WS.mode==='rev'&&!WS.perWord)&&Array.isArray(WS.list)&&(!R||lrOf(AMS.w[k])!==R)){const from=WS.i+(WS.res?1:0),i=WS.list.indexOf(k,from);if(i>=0){WS.list.splice(i,1);wSave()}}
   return 1}
-async function wgPub(ack,keep){const D=ptDay(),k=dayKey(),items=await wgItems(),L=await wgLearn(),RV=(()=>{const P=(AMS.jp||{})[k];return P&&P.b.some(x=>x.k==='rev'&&!x.done)?wDueR('rev').length:0})(),pub={items,L:L.G,sort:L.sort,na:L.na+Math.max(0,wDueR('reva').length-items.filter(x=>x.d===k).length),typ:wTyp().length,rev:RV,n:D.n,m:D.m,day:k,u:D.u,ts:ptCfg().ts,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
-  const sg=fnv(JSON.stringify([items.map(x=>x.i+x.d),L.G.map(x=>x.g+x.b+x.v.length+x.n),L.sort,pub.na,pub.typ,pub.rev,pub.u.map(x=>Math.round(x/6e4)),pub.n,pub.m,k]));if(!ack.length&&sg===WGLAST)return;
+async function wgPub(ack,keep){const D=ptDay(),k=dayKey(),items=await wgItems(),L=await wgLearn(),RV=(()=>{const P=(AMS.jp||{})[k];return P&&P.b.some(x=>x.k==='rev'&&!x.done)?wDueR('rev').length:0})(),pub={items,L:L.G,sort:L.sort,na:L.na+Math.max(0,wDueR('reva').length-items.filter(x=>x.d===k).length),nar:Math.max(0,wDueR('reva').length-items.filter(x=>x.d===k).length),typ:wTyp().length,rev:RV,n:D.n,m:D.m,day:k,u:D.u,ts:ptCfg().ts,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
+  const sg=fnv(JSON.stringify([items.map(x=>x.i+x.d),L.G.map(x=>x.g+x.b+x.v.length+x.n),L.sort,pub.na,pub.nar,pub.typ,pub.rev,pub.u.map(x=>Math.round(x/6e4)),pub.n,pub.m,k]));if(!ack.length&&sg===WGLAST)return;
   const r=await fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ack,pub})});if(r.ok)WGLAST=sg}
 async function wgSync(force){if(WGBUSY||(!force&&Date.now()-WGT<45e3)||!AMD||!window.BOOTED||SYNC.state!=='ok'||JVR)return;WGBUSY=1;WGT=Date.now();
   try{const r=await fetch('/api/widget?take=1',{cache:'no-store'});if(!r.ok)return;const j=await r.json(),A=(j.answers||[]).sort((a,b)=>a.t-b.t);let n=0;
