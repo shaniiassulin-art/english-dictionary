@@ -13,7 +13,7 @@ with sync_playwright() as p:
             return r.fulfill(json={'answers':ANS})
         if '/api/push' in u:return r.fulfill(json={'ok':1})
         return r.continue_() if 'localhost' in u else r.abort()
-    cx.route('**/*',rt);pg=cx.new_page();E=[];pg.on('pageerror',lambda e:E.append(str(e)));ev=pg.evaluate
+    cx.route('**/*',rt);pg=cx.new_page();pg.add_init_script('window.WGON=1');E=[];pg.on('pageerror',lambda e:E.append(str(e)));ev=pg.evaluate
     pg.goto('http://localhost:8765/');ev('amLoad()');pg.wait_for_timeout(2500)
     ev("""()=>{const cs=DW.filter(c=>c.l>=2&&c.l<=4&&!/\\s/.test(c.e)&&(AMD.sb||{})[c.id]).slice(0,40),now=Date.now();AMS.w={};
       cs.forEach((c,i)=>{const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],lr:5,pv:2,st:1+i%4,log:[[now-3*864e5-i,'mc',1,0,1]],t:1,used:[],due:now-1000+(i>=32?864e5:0),add:now-9e8}});

@@ -4,6 +4,8 @@
    The widget (in the Claude app) asks only choosing questions. The site prepares them and sends them to /api/widget (today and the next 2 days); the answers wait there
    and are graded here by the normal rules (wAfter). AMS.wga[<question id>] = time an answer was taken in (synced – never graded twice).
    Widget rounds: 1 = the Hebrew sentence (learning round 3), 2 = the English sentence (learning round 4); w.wc = those passed before the typed rounds. */
+/* Dec 31 (her request): the widget is OFF – its tab is grey, its page only says so, nothing is sent, taken in or shared, and the journey ignores what was done there. window.WGON=1 (set before this file runs, or here) turns everything back on; the server has the same switch (WGOFF_S in core.mjs) */
+if(window.WGON==null)window.WGON=0;try{if(localStorage.getItem('dictWgOn')==='1')window.WGON=1}catch(e){}
 const wAmer=w=>['hecl','mc'].includes(WPATH[w.st])&&!wLrnToday(w);
 const wgRevs=()=>wDue().filter(wAmer),wgNwR=()=>wDue().filter(wLrnToday),wgTyR=()=>wDue().filter(w=>!wAmer(w)&&!wLrnToday(w));
 /* choosing rounds already passed (0–2) · does the word still wait for typing */
@@ -34,7 +36,7 @@ function wgItem(k,keys){const w=AMS.w[k];if(!w)return null;const id=wgId(k,w),c=
 /* a question is no longer good once its sentence was used up or reported */
 const wgGood=(it,w)=>{const U=w.used||[],B=w.bads||[];return !(it.en&&(U.includes(it.en)||B.includes(it.en))||it.t==='he'&&(U.includes(it.hs||'he:'+it.q)||U.includes('he:'+it.q.replace(/_{3,}/g,'_____'))))};
 /* the ready question of a word in the round that is open in the site: reviews, and learning rounds 3 / 4 (= the widget's rounds 1 / 2) */
-function wgOf(k){const w=AMS.w[k];if(!w||!WS)return null;let it=null;
+function wgOf(k){if(!WGON)return null;const w=AMS.w[k];if(!w||!WS)return null;let it=null;
   if(WS.mode==='rev'&&WS.step==='recall'&&!WS.perWord&&!(WS.re||[]).includes(k)&&w.st>=1&&w.st<WMAST&&lrOf(w)>=5)it=WGC[wgId(k,w)];
   else if(WS.perWord&&WS.mode==='r2'&&WS.round>2){const R=WS.round-2,g=fnv(k)+'-L'+R+'-'+((w.add||0)%1e9).toString(36),V=WGC[g+'|'+(w.used||[]).length];if(Array.isArray(V)&&V.length)it=V[Object.keys(AMS.wga||{}).filter(i=>i.startsWith(g+'_')).length%V.length]}
   return it&&Array.isArray(it.w)&&it.w.length===4&&wgGood(it,w)?it:null}
@@ -49,10 +51,10 @@ const wgSd=w=>WS&&!WS.res&&WS.sd&&WS.sd.k===wK(w)?WS.sd:null;
 let WGOK=false,WGOFF=(()=>{try{const a=JSON.parse(LS.get('dictWgOff')||'null');return a&&a.day===dayKey()?a.ids:[]}catch(e){return []}})(),WGOT=0,WGFULL=0,WGPB=0;
 const wgOffSave=()=>LS.set('dictWgOff',JSON.stringify({day:dayKey(),ids:WGOFF}));
 function wgOffBody(){const D=ptDay();if(!WGOK)return JSON.stringify({off:{day:dayKey(),ids:WGOFF.slice(-300),n:D.n,m:D.m,u:D.u}});const nd=wgRevs().filter(w=>!WGC[wgId(wK(w),w)]).length;const o={day:dayKey(),ids:WGOFF.slice(-300),n:D.n,m:D.m,u:D.u,rev:wgNwR().length,na:nd,nar:nd};if(WGP&&WGP.ty!=null){o.typ=WGP.ty+wgTyR().length;o.tn=WGP.ty}return JSON.stringify({off:o})}
-async function wgOff(){WGOT=0;if(!window.BOOTED||!AMD||JVR)return;if(WGPB||WGBUSY){WGOT=setTimeout(wgOff,700);return}
+async function wgOff(){WGOT=0;if(!WGON||!window.BOOTED||!AMD||JVR)return;if(WGPB||WGBUSY){WGOT=setTimeout(wgOff,700);return}
   if(WGFULL){if(!WGOK)return;/* the next wgSync sends everything */WGFULL=0;try{await wgPub([]);WGOFF=[];wgOffSave()}catch(e){WGFULL=1}return}
   const n=WGOFF.length;if(!n)return;try{const r=await fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:wgOffBody(),keepalive:true});if(r.ok){WGOFF=WGOFF.slice(n);wgOffSave()}}catch(e){}}
-{const a0=wAfter;wAfter=function(w,ok){const live=!JVR&&WS&&!WS.wgA&&wLive(w),rv=live&&WS.mode==='rev'&&!WS.perWord,id=rv?wgId(wK(live),live):'';const r=a0.apply(this,arguments);
+{const a0=wAfter;wAfter=function(w,ok){if(!WGON)return a0.apply(this,arguments);const live=!JVR&&WS&&!WS.wgA&&wLive(w),rv=live&&WS.mode==='rev'&&!WS.perWord,id=rv?wgId(wK(live),live):'';const r=a0.apply(this,arguments);
   if(live){try{if(id){if(!WGOFF.includes(id))WGOFF.push(id);wgOffSave()}else WGFULL=1;if(!WGOT)WGOT=setTimeout(wgOff,id?300:2500)}catch(e){}}return r}}
 /* the new words' choosing rounds: per word and round up to 3 different questions, so a miss comes again with another sentence (the server keeps the order) */
 const wgNew=()=>((AMS.jp||{})[dayKey()]||{b:[]}).b.filter(x=>x.k==='new'&&!x.done&&!x.bo);
@@ -93,7 +95,7 @@ async function wgPub0(ack){const D=ptDay(),k=dayKey(),items0=await wgItems(),L=a
   {const now=new Set(items.map(x=>x.i));for(const i in WGC)if(!Array.isArray(WGC[i])&&!now.has(i)&&!((WGC[i].t0||0)>Date.now()-3*DAY))delete WGC[i];const V=Object.keys(WGC).filter(i=>Array.isArray(WGC[i]));if(V.length>300)V.slice(0,V.length-300).forEach(i=>delete WGC[i])}WGCS.save();
   WGLAST=sg;WGP={t:Date.now(),na,ty:L.ty};LS.set('dictWgT',String(WGP.t))}
 let WGERR='';
-async function wgSync(force){if(WGBUSY||(!force&&Date.now()-WGT<45e3)||!AMD||!window.BOOTED||SYNC.state!=='ok'||JVR)return;WGBUSY=1;WGT=Date.now();
+async function wgSync(force){if(!WGON)return true;if(WGBUSY||(!force&&Date.now()-WGT<45e3)||!AMD||!window.BOOTED||SYNC.state!=='ok'||JVR)return;WGBUSY=1;WGT=Date.now();
   try{const r=await fetch('/api/widget?take=1',{cache:'no-store'});if(!r.ok)return;const j=await r.json(),A=(j.answers||[]).sort((a,b)=>a.t-b.t);let n=0;
     for(const x of A)n+=wgApply(x);
     if(n){const t0=amNow()-8*DAY;for(const q in AMS.wga)if(AMS.wga[q]<t0)delete AMS.wga[q];AMS.t=amNow();const P=(AMS.jp||{})[dayKey()],s=P&&P.b.find(b=>b.k==='rev'&&!b.bo);if(P)P.t=amNow();
@@ -118,7 +120,10 @@ function wgRun(z){if(z.w&&!z.n&&wgSeen())return;const P=AMS.jp[dayKey()],rv=P.b.
       const dn=WS.i+(WS.res?1:0),hd=WS.list.slice(0,dn),now=new Set(L.map(w=>wK(w))),rest=WS.list.slice(dn).filter(k=>now.has(k));WS.list=hd.concat(rest,[...now].filter(k=>!rest.includes(k)&&!(WS.res&&hd[dn-1]===k)))}else WS={mode:'rev',t0:amNow(),list:L.map(w=>wK(w)),i:0,step:'recall',hint:0,from:'wgt',ok:0,bad:0,wg:z.k,hist:wgAns().slice(-20).map(e=>({k:e.k,hid:'',res:e.res,task:e.task,st:e.st,m:e.m,log:e.log})),jr:rv?rv.id:undefined};wSave();return go({screen:'amwl'})}}
   if(!x)return amToast('המילים החדשות של היום הושלמו');if(z.k!=='sort'&&!z.n)return amToast(z.k==='new'?'קודם ממיינים את המילים':'קודם בוחרים תשובות בווידגט');
   if(z.k==='new')return amToast('על השאלות האלה עונים בווידגט שבמסך הבית');jrRun(x)}
-function wgPage(){if(!AMD)return amLoading();const Z=wgSteps(),c=Z.find(z=>z.n),na=c&&c.k==='rev'&&WGP&&WGP.na>=c.n,T=+(LS.get('dictWgT')||0),site=c&&(!c.w||na),an=wgAns().length;
+function wgPageOff(){app.innerHTML=`<div class="screen am-scr jh wg wg-dead"><div class="nav"><span class="ds-brand">${DSCAP}<b>אמירנט<small dir="ltr">AmirNet</small></b></span><span class="nav-ic">${RELOADBTN}</span></div>
+    <div class="jh-head"><h1>הווידגט</h1><p>כבוי</p></div>
+    <div class="am-box wg-now"><b class="wg-t">הווידגט כבוי</b><p style="margin:0">הוא לא משפיע על המסע היומי, ותשובות שנותנים בו לא נקלטות.</p></div></div>`;amBindNav()}
+function wgPage(){if(!WGON)return wgPageOff();if(!AMD)return amLoading();const Z=wgSteps(),c=Z.find(z=>z.n),na=c&&c.k==='rev'&&WGP&&WGP.na>=c.n,T=+(LS.get('dictWgT')||0),site=c&&(!c.w||na),an=wgAns().length;
   app.innerHTML=`<div class="screen am-scr jh wg"><div class="nav"><span class="ds-brand">${DSCAP}<b>אמירנט<small dir="ltr">AmirNet</small></b></span><span class="nav-ic">${RELOADBTN}<button class="home-btn jh-q" id="wgQ" aria-label="איך זה עובד">?</button></span></div>
     <div class="jh-head"><h1>הווידגט</h1><p>ללמוד ישר ממסך הבית</p></div>
     <p class="wg-st ${WGERR?'bad':WGP&&!WGBUSY?'ok':''}" id="wgSt">${WGERR?'לא הצלחתי לעדכן את הווידגט. כדאי לנסות שוב בעוד רגע.':WGP&&!WGBUSY?'✓ הווידגט מעודכן – עכשיו אפשר ללחוץ בו על הרענון':'⏳ מעדכנת את הווידגט… לחכות רגע לפני שמרעננים אותו'}</p>
@@ -133,8 +138,8 @@ function wgPage(){if(!AMD)return amLoading();const Z=wgSteps(),c=Z.find(z=>z.n),
 /* opened from the widget's button (/?wg=1): this page, and straight into the step it named */
 (function(){const q=new URLSearchParams(location.search);if(!q.get('wg'))return;q.delete('wg');const t=q.toString();history.replaceState(null,'',location.pathname+(t?'?'+t:'')+location.hash);
   const t0=Date.now();let stop=0;addEventListener('pointerdown',()=>{stop=1},{once:true,capture:true});
-  const f=()=>{if(!window.BOOTED)return setTimeout(f,60);amLoad().then(()=>{go({screen:'wgt'});const w=()=>{if(stop||S.screen!=='wgt')return;if((!['ok','error'].includes(SYNC.state)||WGBUSY||!WGP&&!WGERR)&&Date.now()-t0<7000)return setTimeout(w,200);const c=wgSteps().find(z=>z.n);if(c&&!c.w)wgRun(c)};setTimeout(w,500)}).catch(()=>go({screen:'am'}))};f()})();
-(function(){const d0=draw;draw=function(){const r=d0.apply(this,arguments);if(S.screen==='am'||S.screen==='wgt')setTimeout(()=>wgSync(),400);return r};
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){/* until the account has answered – once was not enough on a slow connection */let n=0;const f=async()=>{if(document.visibilityState!=='visible'||++n>20)return;if(!(await wgSync(1)))setTimeout(f,1500)};setTimeout(f,600)}
+  if(!WGON)return;/* off: the site opens as usual */const f=()=>{if(!window.BOOTED)return setTimeout(f,60);amLoad().then(()=>{go({screen:'wgt'});const w=()=>{if(stop||S.screen!=='wgt')return;if((!['ok','error'].includes(SYNC.state)||WGBUSY||!WGP&&!WGERR)&&Date.now()-t0<7000)return setTimeout(w,200);const c=wgSteps().find(z=>z.n);if(c&&!c.w)wgRun(c)};setTimeout(w,500)}).catch(()=>go({screen:'am'}))};f()})();
+(function(){const d0=draw;draw=function(){const r=d0.apply(this,arguments);if(!WGON){if(S.screen==='am'&&WS&&WS.wg){/* a round opened from the widget page */WS=null;wSave()}return r}if(S.screen==='am'||S.screen==='wgt')setTimeout(()=>wgSync(),400);return r};
+  document.addEventListener('visibilitychange',()=>{if(!WGON)return;if(document.visibilityState==='visible'){/* until the account has answered – once was not enough on a slow connection */let n=0;const f=async()=>{if(document.visibilityState!=='visible'||++n>20)return;if(!(await wgSync(1)))setTimeout(f,1500)};setTimeout(f,600)}
     else if(window.BOOTED&&AMD){/* leaving: the small message goes out even while the phone puts the page to sleep */const ok=WGOK;try{if(ok||WGOFF.length)fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:wgOffBody(),keepalive:true}).then(r=>{if(r.ok){WGOFF=[];wgOffSave()}}).catch(()=>{})}catch(e){}if(ok&&!WGBUSY)wgPub([]).catch(()=>{});WGOK=false}});
-  let n=0;const f=()=>{if(++n>40)return;if(SYNC.state==='ok'&&window.BOOTED){if(!AMD)amLoad().then(()=>wgSync(1)).catch(()=>{});else wgSync(1)}else setTimeout(f,1500)};setTimeout(f,3000)})();
+  let n=0;const f=()=>{if(++n>40)return;if(SYNC.state==='ok'&&window.BOOTED){if(!AMD)amLoad().then(()=>wgSync(1)).catch(()=>{});else wgSync(1)}else setTimeout(f,1500)};if(WGON)setTimeout(f,3000)})();

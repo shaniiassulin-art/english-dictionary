@@ -10,7 +10,7 @@ with sync_playwright() as p:
             return r.fulfill(json={'answers':[]})
         if '/api/push' in u:return r.fulfill(json={'ok':1})
         return r.continue_() if 'localhost' in u else r.abort()
-    cx.route('**/*',rt);pg=cx.new_page();pg.goto('http://localhost:8765/?wg=1');pg.wait_for_timeout(5000)
+    cx.route('**/*',rt);pg=cx.new_page();pg.add_init_script('window.WGON=1');pg.goto('http://localhost:8765/?wg=1');pg.wait_for_timeout(5000)
     print('state',pg.evaluate("[SYNC.state,!!window.BOOTED,!!AMD,S.screen]"))
     pg.evaluate("Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))");pg.wait_for_timeout(2500)
     assert not POST,POST

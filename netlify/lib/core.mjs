@@ -53,7 +53,9 @@ async function plan(st, cfg, day, min) {
   const a = cfg.ts.map(mn).filter(m => m > min - 20); return { k, next: a.length ? a[0] : null, T: null, f: null, re: 0 };
 }
 /* answers from the widget that the site hasn't taken in yet: wa/<question id> = {i,c,t,ms,q}; their time counts for the day's parts right away */
-export async function answers(st) { const L = []; for (const b of (await st.list({ prefix: 'wa/' })).blobs) { const x = await st.get(b.key, { type: 'json' }); if (x) L.push(x) } return L }
+/* Dec 31: the widget is off (the site has the same switch, WGON) – it gets no questions, its answers are not kept and don't count for the day */
+export const WGOFF_S = process.env.WGON !== '1';
+export async function answers(st) { if (WGOFF_S) return []; const L = []; for (const b of (await st.list({ prefix: 'wa/' })).blobs) { const x = await st.get(b.key, { type: 'json' }); if (x) L.push(x) } return L }
 const H5 = 5 * 3600e3;
 async function dayState(st, cfg, day, A) {
   let S = await st.get('state/' + day, { type: 'json' }); const n = cfg.ts.length; A = (A || await answers(st)).filter(x => local(new Date(x.t - H5), cfg.tz).day === day);
@@ -85,6 +87,7 @@ function byWord(q, x) { const o = str(x.o, 40); let c = +x.c; if (!(c >= 0 && c 
   const right = x.ok ? 1 : 0; if (right) return { q, c: q.a }; c = q.a === c ? (c + 1) % 4 : c; const oo = q.o.slice(), w = q.w.slice(); oo[c] = o; w[c] = o; return { q: { ...q, o: oo, w }, c } }
 /* the widget: GET = the questions left for today + where the day stands; POST {a:[{i,c,t,ms}]} = answers. The site: GET ?take=1 = the answers, POST {ack,pub} = taken in + the new questions */
 export async function widget(req, now = new Date()) {
+  if (WGOFF_S) return new URL(req.url).searchParams.get('take') ? J({ answers: [] }) : J({ ready: 0, off: 1, ok: 1 });
   const st = mk(), url = new URL(req.url), cfg0 = await st.get('cfg', { type: 'json' });
   if (req.method === 'POST') {
     const txt = await req.text(); if (txt.length > 300000) return J({ err: 'big' }, 413); let b; try { b = JSON.parse(txt) } catch { return J({ err: 'json' }, 400) }

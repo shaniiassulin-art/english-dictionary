@@ -162,3 +162,5 @@ html.ds-tab .st-screen{min-height:0!important}html.ds-tab .totop{bottom:calc(84p
 .wg-r .i{width:36px;height:36px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}.wg-r .i svg{width:20px;height:20px}.wg-r .grow{flex:1;min-width:0;display:flex;flex-direction:column}.wg-r b{font-size:.95rem}.wg-r small{color:var(--muted);font-size:.78rem}
 .wg-r .wg-s{color:var(--muted);font-size:.84rem;white-space:nowrap}.wg-r.on{outline:2px solid var(--accent);outline-offset:-2px}.wg-r.on .wg-s{color:var(--accent);font-weight:700}.wg-r.off .i{background:var(--fill);color:var(--muted)}
 .wg-st{margin:0;text-align:center;font-size:.86rem;padding:9px 12px;border-radius:14px;background:var(--fill);color:var(--ink)}.wg-st.ok{color:var(--ok);font-weight:700}.wg-st.bad{color:var(--bad)}
+.am-mpath p.am-bef{color:var(--ok)}
+.ds-tabs button.dead,.ds-tabs button.dead.on{color:var(--muted);opacity:.38;background:none;font-weight:600}.wg-dead .jh-head,.wg-dead .wg-now{opacity:.55;filter:grayscale(1)}.wg-dead .wg-now{background:var(--fill);box-shadow:none;text-align:center}

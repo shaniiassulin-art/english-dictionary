@@ -62,7 +62,7 @@ function amPathVer(w){const want=WTROFF?2:1;
   const have=w.pv===2?2:1;if(have===want){if(WTROFF&&w.pv!==2)w.pv=2;return}const st=w.st||0;
   if(want===2){const M={4:4,5:4,6:5,7:5};if(M[st]!=null){if(M[st]!==st||st===4)delete w.rv;w.st=M[st];if(w.st>=WMAST)w.due=0}w.pv=2}
   else{const M={4:5,5:7};if(M[st]!=null){w.st=M[st];delete w.rv;if(w.st>=7)w.due=0}w.pv=1}}
-function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const w=A[k];if(!w||typeof w!=='object'||typeof w.e!=='string'||!w.e){delete A[k];continue}if(!w.k)w.k=k;amPathVer(w);lrFix(w);if(w.st>=1&&w.st<WMAST&&typeof wReplay==='function'){const R=wReplay(w);if(R.known){w.st=WMAST;w.due=0;delete w.rv;delete w.rvh;w.t=amNow()}}if(w.kn&&w.st>1&&w.st<WMAST&&!KNREV.includes(w.st)){w.st=w.st<3?3:WMAST;if(w.st>=WMAST)w.due=0;delete w.rv}if(w.e2hBad&&typeof w.e2hBad!=='number')delete w.e2hBad;if(w.e2hBad===1)delete w.e2hBad;/* a stored Gemini sentence with another meaning of the word (made before senseOk) is dropped – a new one is made (no t bump) */try{if(typeof senseOk==='function'&&DIX){const bad=r=>r&&r.he&&r.src==='ai'&&(!senseOk(w,r.he)||(wOtherMeanings(w).length&&!heHasMean(w,r.he)));if(bad(w.trc))delete w.trc;if(bad(w.rv))delete w.rv}}catch(e){}
+function amFixW(){const A=AMS.w||(AMS.w={});for(const k of Object.keys(A)){const w=A[k];if(!w||typeof w!=='object'||typeof w.e!=='string'||!w.e){delete A[k];continue}if(!w.k)w.k=k;amPathVer(w);lrFix(w);lrSkip(w);if(w.st>=1&&w.st<WMAST&&typeof wReplay==='function'){const R=wReplay(w);if(R.known){w.st=WMAST;w.due=0;delete w.rv;delete w.rvh;w.t=amNow()}}if(w.kn&&w.st>1&&w.st<WMAST&&!KNREV.includes(w.st)){w.st=w.st<3?3:WMAST;if(w.st>=WMAST)w.due=0;delete w.rv}if(w.e2hBad&&typeof w.e2hBad!=='number')delete w.e2hBad;if(w.e2hBad===1)delete w.e2hBad;/* a stored Gemini sentence with another meaning of the word (made before senseOk) is dropped – a new one is made (no t bump) */try{if(typeof senseOk==='function'&&DIX){const bad=r=>r&&r.he&&r.src==='ai'&&(!senseOk(w,r.he)||(wOtherMeanings(w).length&&!heHasMean(w,r.he)));if(bad(w.trc))delete w.trc;if(bad(w.rv))delete w.rv}}catch(e){}
   /* Hebrew sentences blanked straight from a book translation (Nov 16 version) could blank the wrong word – dropped, made again */
   if(w.rvh&&!w.rvh.g&&w.rvh.src!=='ai')delete w.rvh;if(typeof w.st!=='number')w.st=0;
   /* a card's word (c:<id>) learns that card's single meaning – older entries could hold all the meanings joined */
@@ -1720,7 +1720,7 @@ function amNewWords(){if(!AMD)return amLoading();const x=jrBlock(S.jb);if(!x||x.
       <h2>🌱 ${sortNow?jsToSort(x).length+' מילים למיון':left.length+' מילים ללמידה'}</h2>
       <p class="jh-d">${(()=>{const cy=left.filter(k=>(x.carry||[]).includes(k)).length,nw=left.length-cy,p=[];if(sortNow){const ok=jsFresh(x).length-jsToSort(x).length;if(ok)p.push(ok+' כבר מוכנות ללמידה')}else{if(nw)p.push(nw+' חדשות');if(cy)p.push(cy+' ממשיכות מיום קודם')}if(lrnd)p.push('✓ '+lrnd+' כבר למדת');if(known)p.push(known+' ידעת במיון');return p.join(' · ')||'מילים שסימנת ✗ או שעוד לא סימנת'})()}</p>
       <div class="jh-track">${wTrack(null,{counts:cnt,cur:open?WS.round:(cnt.findIndex(n=>n)+1||1)})}</div>
-      ${sortNow?`<p class="jh-d">${(x.srt||[]).length?`<b>מיון של המילים שנוספו:</b> ידעת ${known} מילים במיון, ולכן נוספו ${jsToSort(x).length} מילים חדשות במקומן – ממיינים רק אותן.`:'<b>שלב ראשון · מיון במילון:</b> סמני ✓ ידעתי / ✗ לא ידעתי לכל מילה. ללמידה ייכנסו רק המילים שלא ידעת.'}</p><button class="btn jh-go" id="jsGo">${sq&&sq.kind==='quiz'?`▶ להמשיך במיון · מילה ${Math.min((sq.i||0)+1,(sq.ids||[]).length||1)}/${(sq.ids||[]).length||jsFresh(x).length}`:`▶ למיין ${jsToSort(x).length} מילים במילון`}</button><button class="link" id="jsSkip" style="align-self:center">לדלג על המיון וללמוד את כולן</button>`:left.length?`<button class="btn jh-go" id="nwGo">${open?`▶ להמשיך · סבב ${WS.round||1} · מילה ${WS.i+1}/${WS.list.length}`:`▶ ללמוד ${jnGrp(x).length===1?'מילה אחת':jnGrp(x).length+' מילים'}`}</button>${left.length>JGRP+1?'<p class="jh-d" style="font-size:.8rem">לומדים 4 בכל פעם – אפשר לעצור בסוף כל קבוצה</p>':''}`:`<p class="jh-d">✓ סיימת את הסבבים של כל המילים בקבוצה</p><button class="btn jh-go" id="nwMore">➕ ללמוד קבוצת מילים נוספת</button><button class="link" id="nwDone" style="align-self:center">סיום ← חזרה למסע</button>`}
+      ${sortNow?`<p class="jh-d">${(x.srt||[]).length?`<b>מיון של המילים שנוספו:</b> ידעת ${known} מילים במיון, ולכן נוספו ${jsToSort(x).length} מילים חדשות במקומן – ממיינים רק אותן.`:'<b>שלב ראשון · מיון במילון:</b> סמני ✓ ידעתי / ✗ לא ידעתי לכל מילה. ללמידה ייכנסו רק המילים שלא ידעת.'}</p><button class="btn jh-go" id="jsGo">${sq&&sq.kind==='quiz'?`▶ להמשיך במיון · מילה ${Math.min((sq.i||0)+1,(sq.ids||[]).length||1)}/${(sq.ids||[]).length||jsFresh(x).length}`:`▶ למיין ${jsToSort(x).length} מילים במילון`}</button><button class="link" id="jsSkip" style="align-self:center">לדלג על המיון וללמוד את כולן</button>`:left.length?`<button class="btn jh-go" id="nwGo">${open?`▶ להמשיך · סבב ${WS.round||1} · מילה ${WS.i+1} מתוך ${WS.list.length} בקבוצה`:`▶ ללמוד ${jnGrp(x).length===1?'מילה אחת':jnGrp(x).length+' מילים'}`}</button>${left.length>JGRP+1?'<p class="jh-d" style="font-size:.8rem">לומדים 4 בכל פעם – אפשר לעצור בסוף כל קבוצה</p>':''}`:`<p class="jh-d">✓ סיימת את הסבבים של כל המילים בקבוצה</p><button class="btn jh-go" id="nwMore">➕ ללמוד קבוצת מילים נוספת</button><button class="link" id="nwDone" style="align-self:center">סיום ← חזרה למסע</button>`}
     </section>
     <div class="jh-foot">
       <button id="carTog" class="${CARON?'on':''}"><span class="i">🚗</span>${CARON?'מצב רכב פועל':'מצב רכב'}</button>
@@ -2863,8 +2863,10 @@ const lrOf=w=>w?(w.lr!=null?w.lr:(w.st===0?1:5)):1;
 /* a word missed in any learning round goes back to round 1; it starts round 1 again by itself once all the rounds are over (Nov 16, her request) */
 /* w.wc = choosing rounds a word already passed on the widget while it still waits for the typed rounds 1–2 (1 = the Hebrew sentence, 2 = the English one too);
    after round 2 the word skips what it already did there */
-const lrNext=(w,r)=>r===2?3+Math.min(2,w.wc||0):r+1;
+const lrNext=(w,r)=>r===2&&window.WGON?3+Math.min(2,w.wc||0):r+1;/* the widget is off (Dec 31): every word does all 4 rounds here */
 /* Dec 30: for a few hours the rounds had another order (choosing first, w.lv 2) – such words get their place back in the usual order, once */
+/* a word waiting in round 2 or later with no right answer of round 1 in its log goes back to round 1 (Dec 31; no w.t bump, every device works out the same) */
+function lrSkip(w){if(!w||!(w.st>=1)||!(lrOf(w)>=2&&lrOf(w)<5)||(w.log||[]).length>55)return;const L=w.log||[],F=L.filter(r=>r&&r[1]==='first');if(w.wc!=null)F.shift();/* the first answer on the widget */if(F.some(r=>r[2]>0)||L.some(r=>r&&(r[1]==='gs'||r[1]==='tr')&&r[2]>0))return;w.lr=1;delete w.wc}
 function lrFix(w){if(!w||w.lv!==2)return;if(w.st>=1&&w.lr!=null&&w.lr<5){const o=w.lr,p=w.tp||0,c=o>=3?2:o-1;if(p===1)w.lr=3+c;else{w.lr=o===4||p===2?2:1;w.wc=c}if(w.lr>=5){w.lr=5;delete w.wc}}w.lv=3;delete w.tp}
 /* a new word whose first answer is given on the widget: it enters the learning and counts for the day's step */
 function wFresh(w,ok){w.lr=1;w.wc=0;w.st=1;w.due=amNow()+WINT[1];if(ok)w.ok=(w.ok||0)+1;else w.bad=(w.bad||0)+1;if(WS.jr)jrCount(WS.jr);AMS.nd[dayKey()]=(AMS.nd[dayKey()]||0)+1}
@@ -2890,10 +2892,12 @@ function wTrack(w,o){o=o||{};const pw=!!(WS&&WS.perWord&&WS.round&&w&&!o.free&&W
   else if(pw&&WS.res&&WS.res.pend)now=`סבב ${lr} מתוך 4 · ⏳ בודקת את התשובה…`;
   else if(w)now=`סבב ${lr} מתוך 4 · ${WLRN[lr-1][0]}${lrNext(w,lr)<5?` ← אם נכון: סבב ${lrNext(w,lr)} · ${WLRN[lrNext(w,lr)-1][0]}`:' ← אם נכון: חזרה 1'} · אם לא: שוב בסוף הסבב`;
   else now=`סבב ${o.cur} · ${WLRN[(o.cur||1)-1][0]}`;
+  /* a word that did its earlier rounds before this session says when (her question: "why did it skip round 1?") */
+  let bef='';if(pw&&lr>1&&!WS.res&&!o.free){const L=(w.log||[]).filter(r=>r&&r[2]===1&&r[0]<(WS.t0||0));if(L.length&&lrOf(w)===lr&&!(w.log||[]).some(r=>r&&r[0]>=(WS.t0||0)))bef=`✓ את ${lr===2?'סבב 1':`סבבים 1–${lr-1}`} כבר עשית במילה הזו (${wDate(L[L.length-1][0])}), לכן ממשיכים מסבב ${lr}`}
   if(o.free)now='תרגול חופשי – לא משנה את המסלול · '+now;
   const oth=w&&res&&inRev?Object.values(AMS.w).filter(x=>x!==w&&wK(x)!==wK(w)&&String(x.e).toLowerCase()===String(w.e).toLowerCase()&&x.st>=1):[];
   return `<div class="am-mpath"><div class="am-trk">${w&&w.kn&&inRev?'':`<div class="g g1"><b>למידה${o.counts?' · מילים בכל סבב':''}</b><div class="am-path">${rd}</div></div>`}${!o.free&&!inRev&&!(w&&s>=WMAST)?'':`<div class="g g2"><b>חזרות</b><div class="am-path">${rv}</div></div>`}</div>
-    <p>${now}<span style="white-space:nowrap"> · <button class="link small-link" data-path="1">🛤 המסלול</button></span>${w&&inRev&&!o.free?`<span style="white-space:nowrap"> · <button class="link small-link" data-rpl="${esc(wK(w))}">📜 החזרות של המילה</button></span>`:''}</p>${oth.length?`<p class="hint" style="margin:2px 0 0">כאן תרגלת את הפירוש <b>${esc(w.h)}</b>. ${oth.length>1?'לפירושים האחרים':'לפירוש האחר'} של <bdi>${esc(w.e)}</bdi> יש חזרות נפרדות: ${oth.map(x=>`${esc(x.h)} – ${x.st>=WMAST?'כבר נלמד 🏆':'בחזרה '+x.st}`).join(' · ')}</p>`:''}</div>`}
+    <p>${now}<span style="white-space:nowrap"> · <button class="link small-link" data-path="1">🛤 המסלול</button></span>${w&&inRev&&!o.free?`<span style="white-space:nowrap"> · <button class="link small-link" data-rpl="${esc(wK(w))}">📜 החזרות של המילה</button></span>`:''}</p>${bef?`<p class="am-bef">${bef}</p>`:''}${oth.length?`<p class="hint" style="margin:2px 0 0">כאן תרגלת את הפירוש <b>${esc(w.h)}</b>. ${oth.length>1?'לפירושים האחרים':'לפירוש האחר'} של <bdi>${esc(w.e)}</bdi> יש חזרות נפרדות: ${oth.map(x=>`${esc(x.h)} – ${x.st>=WMAST?'כבר נלמד 🏆':'בחזרה '+x.st}`).join(' · ')}</p>`:''}</div>`}
 const wMiniPath=w=>wTrack(w,{});
 /* reviews come by day (from 05:00), so later reviews are named by day: מחר / בעוד יומיים / בעוד n ימים */const wWhen=t=>{const d=t-amNow();if(d<=0)return 'עכשיו';const nm=wNextMorning();if(t<nm){if(d<36e5)return 'בעוד '+Math.max(1,Math.round(d/6e4))+' דק׳';return 'היום'}const n=1+Math.floor((t-nm)/DAY);return n===1?'מחר':n===2?'בעוד יומיים':'בעוד '+n+' ימים'};
 const wDate=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -3387,10 +3391,12 @@ const wInRound=(k,r)=>{const w=AMS.w[k];if(!w||w.st>=WMAST)return false;const c=
 /* round 2 = the dictionary quiz: each card answered there moves its word on to round 3 at once */
 function jwWordDone(c){if(!c||!WS||!WS.list||!Q||!/^JW/.test(String(Q.key||'')))return;
   const k=WS.list.find(x=>{const w=AMS.w[x];const cc=w&&wCard(w);return cc&&cc.id===c.id});const w=k&&AMS.w[k];if(w&&lrOf(w)===2){if((Q.marks||{})[c.id]==='n'){w.dqm=(w.dqm||0)+1}else{w.lr=3;delete w.dqm}w.t=w.pt=amNow();amSave()}}
+/* the numbers under the rounds inside a round = the whole day's words, the same as on the new-words page (Dec 31, her report: 11 there, 4 here); the group being learned is said beside the count */
+const wDayK=()=>{const x=WS&&WS.jr&&jrBlock(WS.jr);return x&&x.k==='new'&&Array.isArray(x.ws)&&(WS.all||[]).every(k=>x.ws.includes(k))?x.ws:wAllK()};
 const wRoundCounts=keys=>[1,2,3,4].map(r=>(keys||wAllK()).filter(k=>wInRound(k,r)).length);
 /* Dec 29 (her request): learning goes in short groups of 4 – all 4 rounds on one group, then the next; words already started come first. 5 left = one group (never a lone word) */
 const JGRP=4;
-function jnGrp(x){const P=jnPend(x),st=P.filter(k=>wLearning(AMS.w[k])).sort((a,b)=>lrOf(AMS.w[a])-lrOf(AMS.w[b]));if(st.length)return st.slice(0,JGRP);return P.length<=JGRP+1?P:P.slice(0,JGRP)}
+function jnGrp(x){const P=jnPend(x),st=P.filter(k=>wLearning(AMS.w[k])).sort((a,b)=>lrOf(AMS.w[a])-lrOf(AMS.w[b]));/* Dec 31 (her screenshot – one word alone, straight in round 2): words left in the middle no longer make a group of their own; the group is filled with new words, starts with their round 1, and the started words join at their own round */if(st.length>=JGRP)return st.slice(0,JGRP);if(st.length){const so=new Set(jsToSort(x)),fr=P.filter(k=>!st.includes(k)&&!so.has(k)),n=JGRP-st.length;return st.concat(fr.slice(0,fr.length===n+1?n+1:n))}return P.length<=JGRP+1?P:P.slice(0,JGRP)}
 /* start one learning round on the words waiting in it (keeps the learning's other fields) */
 function wRound(r,keys,base){keys=(keys||[]).filter(k=>wInRound(k,r));if(!keys.length)return false;base=base||{};
   WS={jr:base.jr,from:base.from||'amnw',t0:base.t0||amNow(),all:base.all||keys,pool:base.pool,ok:base.ok||0,bad:base.bad||0,counted:base.counted||[],hist:base.hist||[],collect:base.collect,
@@ -3406,7 +3412,7 @@ function wRoundNext(r){const all=wAllK(),base=WS;if(wRound(r,all,base))return;fo
   /* some words still wait in an earlier round – back to the day's words page, where each round shows its count */
   WS=null;wSave();go({screen:'amnw',jb:jr});const lf=jnPend(x).length;amToast(`✓ סיימת קבוצה! ${lf===1?'נשארה עוד מילה אחת':'נשארו עוד '+lf+' מילים'}`)}
 /* switch round (tap on a round in the path): the word on screen stays in its round */
-function wRoundSwitch(r){const all=wAllK();if(WS&&WS.round===r&&WS.i<WS.list.length){go({screen:'amwl'});return draw()}if(!wRound(r,all,WS))amToast('אין מילים שמחכות בסבב הזה')}
+function wRoundSwitch(r){const all=wAllK();if(WS&&WS.round===r&&WS.i<WS.list.length){go({screen:'amwl'});return draw()}if(wRound(r,all,WS))return;const dk=wDayK().filter(k=>wInRound(k,r)).slice(0,JGRP);if(!dk.length||!wRound(r,dk,Object.assign({},WS,{all:dk})))amToast('אין מילים שמחכות בסבב הזה')}
 /* an open learning from before rounds were per word: give its words their round */
 function wRoundMigrate(){if(!WS||!WS.perWord||WS.round!=null)return;const L=WS.list||[];WS.all=WS.all||L.slice();
   const setLr=(k,v)=>{const w=AMS.w[k];if(w&&w.lr==null){w.lr=v;w.t=amNow()}};
@@ -3416,7 +3422,7 @@ function wRoundMigrate(){if(!WS||!WS.perWord||WS.round!=null)return;const L=WS.l
   else{WS.round=4;L.forEach((k,i)=>setLr(k,i<WS.i?5:4))}amSave();wSave()}
 function wDqPage(){const key=wDqKey(),open=SESS[key]&&SESS[key].kind==='quiz',n=WS.list.length;
   app.innerHTML=`<div class="screen qz am-scr"><div class="nav"><button class="back" id="bk">יציאה</button><span class="nav-ic">${HOME}</span></div>
-    ${wTrack(null,{counts:wRoundCounts(),cur:2})}
+    ${wTrack(null,{counts:wRoundCounts(wDayK()),cur:2})}
     <div class="am-card"><h3 class="center" style="margin:0">סבב 2 – הפירוש בעברית</h3><p class="center" style="margin:0">כל אחת מ־${n} המילים בנפרד: כותבים את הפירוש בעברית, בודקים ומציגים אפשרויות – בדיוק כמו בבוחן במילון. בסוף כל מילה מסמנים ידעתי / לא ידעתי.</p></div>
     <div class="am-cta"><button class="btn" id="dqGo">${open?'▶ להמשיך':'▶ להתחיל'}</button></div>
     <button class="link" id="dqSkip" style="align-self:center">לדלג לסבב 3 – משפט בעברית</button></div>`;
@@ -3564,9 +3570,9 @@ function amWordLearn0(){if(WS&&WS.perWord&&WS.nv&&!JVR){WS=null;wSave();return g
   const ctx=w.c||ex||'';
   let h=`<div class="screen qz am-scr">
     <div class="nav"><button class="back" id="bk">יציאה</button><span class="nav-ic">${AUTOBTN()}${HOME}${INFOB()}</span></div>
-    <div class="am-bar"><span class="am-chip t">${WS.step==='tr'?(WS.mode==='new'?'🌱 סבב 1 – '+(WS.trw&&WS.trw===WS.list[WS.i]?'תרגום משפט':WLRN[0][0]):'🌐 חזרה · תרגום משפט חדש'):WS.mode==='new'?'🌱 מילה חדשה':WS.mode==='r2'&&WS.perWord?(WS.phase==='e2h'?'✍️ סבב 2 – הפירוש בעברית':WS.phase==='he'?'🇮🇱 סבב 3 – משפט בעברית':'🔁 סבב 4 – משפט באנגלית'):WS.mode==='r2'?(WS.phase==='he'?'🇮🇱 משפט בעברית':'🔁 בחירה במשפט'):(WS.re||[]).includes(WS.list[WS.i])&&!(WS.res&&WS.res.redo===0)?'↩️ עוד פעם, כדי לחזק':'🧠 חזרה פעילה'}</span><span>${WS.i+1}/${WS.list.length}</span></div>
+    <div class="am-bar"><span class="am-chip t">${WS.step==='tr'?(WS.mode==='new'?'🌱 סבב 1 – '+(WS.trw&&WS.trw===WS.list[WS.i]?'תרגום משפט':WLRN[0][0]):'🌐 חזרה · תרגום משפט חדש'):WS.mode==='new'?'🌱 מילה חדשה':WS.mode==='r2'&&WS.perWord?(WS.phase==='e2h'?'✍️ סבב 2 – הפירוש בעברית':WS.phase==='he'?'🇮🇱 סבב 3 – משפט בעברית':'🔁 סבב 4 – משפט באנגלית'):WS.mode==='r2'?(WS.phase==='he'?'🇮🇱 משפט בעברית':'🔁 בחירה במשפט'):(WS.re||[]).includes(WS.list[WS.i])&&!(WS.res&&WS.res.redo===0)?'↩️ עוד פעם, כדי לחזק':'🧠 חזרה פעילה'}</span><span>${WS.i+1}/${WS.list.length}${WS.perWord&&wDayK().length>(WS.all||[]).length?' בקבוצה':''}</span></div>
     <div class="am-prog"><i style="width:${WS.i/WS.list.length*100}%"></i></div>${(WS.hist||[]).length?'<button class="link small-link" id="wPrev" style="align-self:flex-start">→ למילה הקודמת</button>':''}`;
-  h+=WS.perWord?wTrack(w,{counts:wRoundCounts()}):wMiniPath(w);
+  h+=WS.perWord?wTrack(w,{counts:wRoundCounts(wDayK())}):wMiniPath(w);
   /* a review saved during the old warm-up (sentence translation for all words first) goes straight to the stage tasks */
   if(WS.mode==='rev'&&WS.step==='tr'){WS.step='recall';WS.i=0;WS.res=null;wSave()}
   const step=WS.step;
@@ -4029,7 +4035,7 @@ function wDone(){const n=WS?WS.list.length:0;
     ${WS&&(WS.qok||WS.qbad)?`<div class="am-box center"><p style="margin:0;font-size:1.05rem"><b>ענית על ${(WS.qok||0)+(WS.qbad||0)} שאלות</b></p><p style="margin:6px 0 0;font-size:1.1rem"><b style="color:var(--ok)">✓ ${WS.qok||0} נכון</b> · <b style="color:var(--bad)">✗ ${WS.qbad||0} לא נכון</b></p><p class="hint" style="margin:6px 0 0">${new Set(WS.list).size} מילים בסבב</p></div>`:`<p class="center sub">${n} מילים${WS&&WS.ok?` · ${WS.ok} נשלפו נכון`:''}.</p>`}
     <div class="am-box"><h4>מה עכשיו?</h4><p>המילים יחזרו אלייך ב"חזרה פעילה" – הראשונה כשתסיימי את כל הסבבים של היום (אם לא – מחר), ואז עוד ${WNR-1} חזרות: ${RVI.slice(1).map(i=>'אחרי '+WREV[i][0]).join(', ')}. אין צורך לחזור עליהן לפני כן.</p><p class="hint" style="margin:0">את כל המילים, מתי כל אחת חוזרת והיומן שלה – ב"מילים ← המילים שלי".</p></div>
     <button class="btn" id="wBack">חזרה</button></div>`;
-  amBindNav();$('wBack').onclick=()=>{const f=WS&&WS.from||'amw',jr=WS&&WS.jr;if(jr){const x=jrBlock(jr);if(x&&x.k==='new'&&Array.isArray(x.ws)){if(!jnPend(x).length)jrFinish(jr,1)}else jrFinish(jr)}WS=null;wSave();go({screen:f==='wgt'?f:jr?'am':f})}}
+  amBindNav();$('wBack').onclick=()=>{const f=WS&&WS.from||'amw',jr=WS&&WS.jr;if(jr){const x=jrBlock(jr);if(x&&x.k==='new'&&Array.isArray(x.ws)){if(!jnPend(x).length)jrFinish(jr,1)}else jrFinish(jr)}WS=null;wSave();go({screen:f==='wgt'?(window.WGON?f:'am'):jr?'am':f})}}
 
 /* ================= methods (from the course book) ================= */
 const AMM={
