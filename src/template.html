@@ -970,7 +970,7 @@ function homeFit(){const g=$('dlv');if(!g)return;const H=document.documentElemen
     gap=parseFloat(getComputedStyle(sc).rowGap)||0;let after=0;for(let e=g.nextElementSibling;e;e=e.nextElementSibling)if(e.offsetHeight)after+=e.offsetHeight+gap;
     const av=innerHeight-g.getBoundingClientRect().top-after-pb-4;
   g.classList.toggle('tight',av/rows<58);
-  if(av/rows>=36){g.style.height=av+'px';g.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;H.classList.add('noscroll')}else{g.style.height='';g.classList.remove('fit','tight')}}
+  if(av/rows>=36){g.style.height=av+'px';g.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;H.classList.add('noscroll')}else{g.style.height='';g.classList.remove('fit','tight');H.classList.remove('noscroll')/* not enough room: the page scrolls, nothing is cut off */}}
 addEventListener('resize',()=>{if(S.screen==='home'||S.screen==='level')homeFit()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#uwGo'))go({screen:'level',l:UL})});
 function home(){
