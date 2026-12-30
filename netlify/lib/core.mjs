@@ -107,7 +107,7 @@ async function status(st, cfg0, now) {
   /* reviews that have no ready question for the widget come before the sorting, like in the journey */
   const app = [...(Q.nar && same ? [...ch, ...so] : [...so, ...ch]), ...(typ || sort ? [['typ', typ]] : []), /* the last step = the reviews of the new words: also while some are still being learned */ ...(Q.rev || sort || nl || W.typed || (Q.tn == null ? typ : Q.tn) ? [['rest', Q.rev]] : [])];
   const step = W.rev.length ? 'rev' : nl ? 'new' : app.length ? app[0][0] : 'done';
-  return J({ ready: 1, day, n, m, part: f + 1, leftMin: f < 0 ? 0 : Math.max(0, Math.ceil((m * 6e4 - ((S && S.u || [])[f] || 0)) / 6e4)), doneParts: n - O.length, next: O.length > 1 ? [O[1] + 1, T[O[1]]] : null, step, left: W.rev.length + nl, app, items: L.slice(0, 24).map(({ i, t, q, o, a, en, he, e, m, r, nw }) => ({ i, t, q, o, a, en, he, e, m, r: r || 0, nw: nw || 0 })) });
+  return J({ ready: 1, day, n, m, part: f + 1, leftMin: f < 0 ? 0 : Math.max(0, Math.ceil((m * 6e4 - ((S && S.u || [])[f] || 0)) / 6e4)), doneParts: n - O.length, next: O.length > 1 ? [O[1] + 1, T[O[1]]] : null, step, left: W.rev.length + nl, app, items: L.slice(0, 24).map(({ i, s, t, q, o, a, en, he, e, m, r, nw }) => ({ i, s: r ? 0 : s || 0, /* the review's number, 0 = a new word */ t, q, o, a, en, he, e, m, r: r || 0, nw: nw || 0 })) });
 }
 const openParts = (S, n) => Array.from({ length: n }, (_, i) => i).filter(i => !(S && S.n === n && S.done[i]));
 /* the hour of every part as it stands now – shown on the journey page */
