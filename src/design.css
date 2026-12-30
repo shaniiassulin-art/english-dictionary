@@ -147,3 +147,11 @@ html.ds-tab .st-screen{min-height:0!important}html.ds-tab .totop{bottom:calc(84p
 /* the quiet-mode icon is a drawn emoji: the rule that hides the button text must not hide it */.autob .ic{display:inline-flex!important}.autob.sm .ic{margin:0}.autob.sm{width:40px!important;justify-content:center}
 
 .ds-ttl{font-size:1.05rem;font-weight:800;white-space:nowrap}.nav>.nav-ic:first-child{margin-inline-start:auto}
+
+/* the journey page's title (Dec 30, like the picture she sent): emblem beside the icons, a big centred title over the wave */
+.ds-brand{display:inline-flex;align-items:center;gap:8px}.ds-brand svg{width:42px;height:37px;flex:none}.ds-brand b{display:flex;flex-direction:column;font-size:1.12rem;font-weight:800;line-height:1.1;color:var(--ink)}.ds-brand small{font-size:.68rem;font-weight:700;color:var(--muted);text-align:right;letter-spacing:.02em}
+.jh-head{text-align:center;padding:0 0 4px}.jh-head h1{margin:0;font-size:1.72rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}.jh-head p{margin:2px 0 0;font-size:.95rem;color:var(--muted)}
+.jhub .jh-hero{grid-template-columns:1fr 96px;padding:12px 16px;row-gap:2px}.jhub .jh-ring{width:96px!important;height:96px!important}.jhub .jh-hero>h2{align-self:end}.jhub .jh-hero>.jh-k+h2{align-self:auto}
+.jhub .jh-st.row{padding-block:7px}
+@media (max-height:760px){.jh-head h1{font-size:1.4rem}.jh-head p{font-size:.86rem}.jhub .jh-hero{grid-template-columns:1fr 84px}.jhub .jh-ring{width:84px!important;height:84px!important}}
+.screen.jhub{gap:8px!important;margin-top:-8px}.jhub .jh-hero>.btn{min-height:48px;padding-block:11px;margin-top:6px}.jhub .pt-strip{padding-block:9px 8px}.jhub .jh-steps{gap:8px}.jhub .jh-bo{margin-block:2px 0}

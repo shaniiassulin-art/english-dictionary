@@ -1473,6 +1473,8 @@ function wKnownDaily(){try{if(!AMS||!AMS.js||!AMD||typeof DW==='undefined')retur
   const L=Object.values(AMS.w||{}).some(w=>w&&w.kn&&w.st<WMAST)?[]:wKnownPick(KNOWN_PER_DAY),keys=[];
   for(const c of L){const k='c:'+c.id;if(AMS.w[k])continue;AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:5,pv:2,kn:1,due:late?wNextMorning()+60e3:t,log:[],used:[],add:t,t};keys.push(k)}
   AMS.ka[day]=[keys,t];amSave()}catch(e){console.warn('known daily',e)}}
+/* the emblem in the journey page's top bar */
+const DSCAP='<svg viewBox="0 0 48 42" aria-hidden="true"><path d="M12 19v10c0 3.6 5.6 6.4 12 6.4S36 32.600 36 29V19l-12 5.600z" fill="var(--btn2)"/><path d="M24 4 2.500 14 24 24l21.500-10z" fill="var(--btn)"/><path d="M24 14l14.500 3.600V27" fill="none" stroke="#f0a92e" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/><path d="M38.500 26.500l-2 6.500h4z" fill="#f0a92e"/><path d="M8 37.500c6-1.800 11-1.200 16 1.500 5-2.700 10-3.300 16-1.500" fill="none" stroke="var(--accent)" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/></svg>';
 function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
   const T=dayKey(),ck=jrCurKey(),goal=jrGoal(T),mins=jrMin(T),gap=jrGap();
   const r=34,c=2*Math.PI*r,f=Math.min(1,mins/goal);
@@ -1489,10 +1491,11 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
   const stS=x=>x.skip?'כבוי':x.done?'בוצע':x.k==='new'||x.k==='q'||x.k==='sim'?`${x.d||0}/${x.n}`:x.k==='rev'||x.k==='rev2'?`${wDueR(x.k,x.k==='rev2'?30*6e4:0).length} מילים`:x.m+' דק׳';
   const G=jrGapInfo(),gp=G.days||G.miss>0;
   app.innerHTML=`<div class="screen am-scr jh jhub">
-    <div class="nav"><b class="ds-ttl">הכנה לאמירנט</b><span class="nav-ic">${RELOADBTN}<button class="home-btn jh-q" id="jhHelp" aria-label="הסבר">?</button></span></div>
+    <div class="nav"><span class="ds-brand">${DSCAP}<b>אמירנט<small dir="ltr">AmirNet</small></b></span><span class="nav-ic">${RELOADBTN}<button class="home-btn jh-q" id="jhHelp" aria-label="הסבר">?</button></span></div>
+    <header class="jh-head"><h1>${ck===T||!ck?'המסע של היום':lbl.replace('התוכנית','המסע')}</h1><p>הכנה לאמירנט, צעד אחר צעד</p></header>
     <section class="jh-hero">
       <svg class="am-ring jh-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="bg"/><circle cx="40" cy="40" r="${r}" class="fg" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}"/><text x="40" y="40" text-anchor="middle" style="font-size:17px;font-weight:800">${mins}</text><text x="40" y="54" text-anchor="middle" style="font-size:9px;font-weight:600">מתוך ${goal} דק׳</text></svg>
-      <p class="jh-k">${lbl}${ck<T?' · יום שפספסת':''}</p>
+      ${ck&&ck<T?'<p class="jh-k">יום שפספסת</p>':''}
       <h2>${nb?JBx(nb)[0]+' '+JBx(nb)[1]:bn?(goal>=60?'השעה הושלמה 🎉':'חצי השעה הושלמה 🎉'):ck===T?'סיימת את היום 🎉':'היום הזה הושלם ✓'}</h2>
       <p class="jh-d">${nb?(nb.x&&nb.k==='new'?`עוד קבוצת מילים עד היעד · עוד ${Math.max(0,goal-mins)} דק׳`:nb.x||fill?`תרגול עד היעד · עוד ${Math.max(0,goal-mins)} דק׳`:jrWhat(nb)):bn?`למדת ${mins} דקות ✓ · מכאן הכול בונוס: ${JBx(bn)[0]} ${JBx(bn)[1]}`:`למדת היום ${mins} דקות${mins<goal?` · היעד ${goal}`:' ✓'}`}</p>${ck===T&&jrExtraTxt(T)?`<p class="jh-d" style="font-size:.8rem">⏱ זמן נוסף היום: ${jrExtraTxt(T)}</p>`:''}
       ${nb?`<button class="btn jh-go" id="jrGo">▶ ${jrOpen(nb)||nb.d||nb.used?'להמשיך':'להתחיל'}${ptBtn(ck)}</button>`:bn?`<button class="btn jh-go" id="jrBo">▶ בונוס</button>${ck===T||ck>T?'<button class="link jh-l" id="jrNext">לתוכנית של מחר</button>':''}`:ck===T||ck>T?`<button class="btn jh-go" id="jrNext">▶ לתוכנית של מחר</button>`:''}
