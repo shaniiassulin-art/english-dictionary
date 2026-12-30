@@ -40,4 +40,7 @@ with sync_playwright() as p:
     ev("go({screen:'am'})");pg.wait_for_timeout(400);print(pg.locator('.pt-h').inner_text(),'|',pg.locator('#jrGo').text_content());pg.screenshot(path='/tmp/p4.png');assert 'כל החלקים שנשארו' in pg.locator('#jrGo').text_content()
     ev("ptTick(15*6e4)");pg.wait_for_timeout(500);assert not pg.locator('#ptEnd').is_visible() and ev('PTA')[1]==3
     ev("ptTick(15*6e4)");pg.wait_for_timeout(500);assert 'את כל החלקים' in pg.locator('#ptEnd').inner_text()
+    # the hours divided again by the server after a missed part show on the strip
+    ev("$('ptEnd')&&$('ptEnd').remove();ptGot({day:dayKey(),k:ptCfg().ts.join(),times:['11:30','14:00','17:45','21:30']});go({screen:'am'})");pg.wait_for_timeout(400)
+    assert pg.locator('.pt-row small').all_text_contents()==['11:30','14:00','17:45','21:30']
     assert not E,E;print('OK');b.close()

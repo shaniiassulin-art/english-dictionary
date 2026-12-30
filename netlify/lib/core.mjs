@@ -36,32 +36,56 @@ export async function api(req) {
     await st.setJSON(k, { n: d.length, done: d, m: Math.min(180, Math.max(1, Math.round(+b.state.m || 10))) });
   }
   if (b.test && sub) { if (!await st.get(id)) return J({ err: 'nosub' }, 404); const s = await send(sub, { title: 'ככה תיראה ההתראה 🔔', body: 'לחיצה פותחת את המסע היומי', url: '/?part=now', tag: 'test' }, await keys(st)); return J({ ok: s < 300 ? 1 : 0, status: s }) }
-  return J({ ok: 1 });
+  /* the hours of today's parts, after they were divided again */
+  const c = await st.get('cfg', { type: 'json' }); if (!c || !c.on) return J({ ok: 1 });
+  const { day, min } = local(new Date(), c.tz), P = await plan(st, c, day, min), S = await st.get('state/' + day, { type: 'json' });
+  return J({ ok: 1, day, k: c.ts.join(), times: times(c, P, openParts(S, c.ts.length)) });
 }
 export function local(now, tz) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
 }
-/* every 5 minutes: at each hour that has come (up to 20 minutes ago, once) – the FIRST part not done yet; at the day's last hour – all the parts left.
-   Nothing when she is ahead (every part up to this hour is done). */
+const mn = t => +t.slice(0, 2) * 60 + +t.slice(3), hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const r5 = m => Math.round(m / 5) * 5;
+/* the day's plan of notifications: {k: the hours it was made for, next: minute of the next one (null = no more), T: the last one, f: the part it was for, re: the hours were divided again} */
+async function plan(st, cfg, day, min) {
+  const k = cfg.ts.join(), P = await st.get('plan/' + day, { type: 'json' }); if (P && P.k === k) return P;
+  const a = cfg.ts.map(mn).filter(m => m > min - 20); return { k, next: a.length ? a[0] : null, T: null, f: null, re: 0 };
+}
+const openParts = (S, n) => Array.from({ length: n }, (_, i) => i).filter(i => !(S && S.n === n && S.done[i]));
+/* the hour of every part as it stands now – shown on the journey page */
+function times(cfg, P, O) {
+  const t = cfg.ts.map(mn), end = t[t.length - 1]; if (!P.re) return cfg.ts;
+  let L = O; if (P.T !== null && O[0] === P.f) { t[O[0]] = P.T; L = O.slice(1) }
+  const a = P.next === null ? end : P.next; L.forEach((p, j) => { t[p] = L.length > 1 ? r5(a + (end - a) * j / (L.length - 1)) : a }); return t.map(hm);
+}
+/* every 5 minutes. A notification is always for the FIRST part not done yet. When a part was missed, the time left until the day's last hour is divided
+   equally between the parts not done; the first and last hours stay as she set them, and the last one is for all the parts left.
+   Ahead of the hours (part f before its own hour) → waits for that hour. */
 export async function tick(now = new Date()) {
   const st = mk(), cfg = await st.get('cfg', { type: 'json' }); if (!cfg || !cfg.on) return { sent: 0 };
-  const { day, min } = local(now, cfg.tz), n = cfg.ts.length, due = cfg.ts.map((t, i) => ({ t, i, d: min - (+t.slice(0, 2) * 60 + +t.slice(3)) })).filter(x => x.d >= 0 && x.d < 20);
-  if (!due.length) return { sent: 0 };
-  const S = await st.get('state/' + day, { type: 'json' }); let sent = 0;
-  for (const x of due) {
-    const ok = S && S.n === n, open = Array.from({ length: n }, (_, i) => i).filter(i => !(ok && S.done[i])), f = open[0], all = x.i === n - 1 && open.length > 1;
-    if (f === undefined || f > x.i) continue;
-    const r = await st.set(`sent/${day}/${x.i}-${x.t.replace(':', '')}`, '1', { onlyIfNew: true }); if (r && r.modified === false) continue;
-    const k = await keys(st);
-    const p = all ? { title: `נשארו ${open.length} חלקים להיום${ok ? ` · ${S.m * open.length} דקות` : ''}`, body: `${open.length === n ? 'כל החלקים של היום' : 'חלקים ' + open.map(i => i + 1).join(', ')} – לחצי כדי להשלים את כולם ברצף`, url: '/?part=all', tag: 'journey' }
-      : { title: `חלק ${f + 1} מתוך ${n}${ok ? ` · ${S.m} דקות` : ''}`, body: open.length === 1 ? 'החלק האחרון להיום – לחצי כדי להתחיל' : f < x.i ? 'החלק הזה עוד לא בוצע – לחצי כדי להתחיל' : 'המסע היומי מחכה לך – לחצי כדי להתחיל', url: `/?part=${f + 1}`, tag: 'journey' };
+  const { day, min } = local(now, cfg.tz), n = cfg.ts.length, t = cfg.ts.map(mn), end = t[n - 1], P = await plan(st, cfg, day, min); let sent = 0;
+  if (P.next === null || min < P.next) return { sent: 0 };
+  const S = await st.get('state/' + day, { type: 'json' }), O = openParts(S, n), ok = S && S.n === n, save = () => st.setJSON('plan/' + day, P); if (!O.length) return { sent: 0 };
+  const f = O[0], last = P.next >= end, T = min - P.next > 20 ? min : P.next;
+  if (T - end > 20) { P.next = null; await save(); return { sent: 0 } }
+  if (!last && T < t[f]) { P.next = t[f]; await save(); return { sent: 0 } }
+  const again = P.f === f; P.T = T; P.f = f;
+  if (last) P.next = null;
+  else if (T <= t[f] && f < n - 1) P.next = t[f + 1];
+  else { const lo = Math.min(45, (end - t[0]) / Math.max(1, n - 1)); P.re = 1; P.next = O.length > 1 ? r5(T + Math.max(lo, (end - T) / (O.length - 1))) : end; if (end - P.next < lo) P.next = end }
+  await save();
+  const r = await st.set(`sent/${day}/${T}`, '1', { onlyIfNew: true });
+  if (!(r && r.modified === false)) {
+    const k = await keys(st), nx = P.next === null ? '' : ` · ההתראה הבאה ב־${hm(P.next)}`;
+    const p = last && O.length > 1 ? { title: `נשארו ${O.length} חלקים להיום${ok ? ` · ${S.m * O.length} דקות` : ''}`, body: `${O.length === n ? 'כל החלקים של היום' : 'חלקים ' + O.map(i => i + 1).join(', ')} – לחצי כדי להשלים את כולם ברצף`, url: '/?part=all', tag: 'journey' }
+      : { title: `חלק ${f + 1} מתוך ${n}${ok ? ` · ${S.m} דקות` : ''}`, body: O.length === 1 ? 'החלק האחרון להיום – לחצי כדי להתחיל' : T > t[f] ? (again ? 'החלק הזה עוד לא בוצע' : 'לחצי כדי להתחיל') + nx : 'המסע היומי מחכה לך – לחצי כדי להתחיל', url: `/?part=${f + 1}`, tag: 'journey' };
     for (const b of (await st.list({ prefix: 'sub/' })).blobs) {
       const sub = await st.get(b.key, { type: 'json' }); if (!sub) continue;
       try { const s = await send(sub, p, k); if (s === 404 || s === 410) await st.delete(b.key); else if (s < 300) sent++; else console.log('push status', s) } catch (e) { console.log('push error', e && e.message) }
     }
   }
   /* yesterday's leftovers */
-  for (const pre of ['sent/', 'state/']) for (const b of (await st.list({ prefix: pre })).blobs) if (b.key.slice(pre.length, pre.length + 10) < day) await st.delete(b.key);
+  for (const pre of ['sent/', 'state/', 'plan/']) for (const b of (await st.list({ prefix: pre })).blobs) if (b.key.slice(pre.length, pre.length + 10) < day) await st.delete(b.key);
   return { sent };
 }

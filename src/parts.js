@@ -12,6 +12,10 @@ const ptUsed=k=>((AMS.tm||{})[k]||0)+((AMS.tx||{})[k]||0);
 function ptSpread(n,m,ms){const u=Array(n).fill(0);for(let i=0;i<n&&ms>0;i++){u[i]=i===n-1?ms:Math.min(ms,m*6e4);ms-=u[i]}return u}
 function ptDay(k=dayKey()){AMS.pd=AMS.pd||{};const n=ptCfg().ts.length;let D=AMS.pd[k];if(D&&D.n===n)return D;
   const m=Math.max(1,Math.ceil(ptTotal(k)/n)),ms=D?D.u.reduce((a,x)=>a+x,0):ptUsed(k);D=AMS.pd[k]={n,m,u:ptSpread(n,m,ms),t:amNow()};amSave();return D}
+/* today's hours as the server divided them again after a missed part (localStorage dictPartH = {day,k,times}); otherwise the hours she set */
+let PTH=(()=>{try{return JSON.parse(LS.get('dictPartH')||'null')}catch(e){return null}})(),PTHT=0;
+const ptTimes=()=>{const T=ptCfg().ts;return ptCfg().on&&PTH&&PTH.day===dayKey()&&PTH.k===T.join()&&PTH.times.length===T.length?PTH.times:T};
+function ptGot(r){if(!r||!Array.isArray(r.times))return r;const o=ptTimes().join();PTH={day:r.day,k:r.k,times:r.times};LS.set('dictPartH',JSON.stringify(PTH));if(o!==ptTimes().join()&&S.screen==='am'&&!$('amSheet')&&!$('ptEnd'))draw();return r}
 const ptDone=(D,i)=>(D.u[i]||0)>=D.m*6e4-1;
 const ptAll=k=>{const P=(AMS.jp||{})[k];return !!(P&&jrDone(P)&&jrMin(k)>=jrGoal(k))};
 let PTA=(()=>{try{const a=(LS.get('dictPart')||'').split('|');return a[1]?[a[0],+a[1]]:null}catch(e){return null}})(),PTEND=null;
@@ -27,7 +31,7 @@ function ptTick(ms){const D=ptDay(),i=ptCur(D);if(i<0)return;if(!(PTA&&PTA[0]===
 /* the end of a part never cuts a question: the window waits for the next question / page */
 const ptMid=()=>(S.screen==='amwl'&&WS&&WS.i<(WS.list||[]).length)||(S.screen==='amq'&&AQ&&!AQ.fin&&AQ.i<AQ.ids.length);
 function ptAsk(fromDraw){if(PTEND==null||$('ptEnd'))return;if(ptMid()&&(!fromDraw||(S.screen==='amwl'?WS.res:(AQ.st&&AQ.st[AQ.i]||{}).done)))return;
-  const i=PTEND,D=ptDay(),T=ptCfg().ts;PTEND=null;const nx=D.u.findIndex((x,j)=>!ptDone(D,j)),d=document.createElement('div');d.id='ptEnd';d.className='am-cf';
+  const i=PTEND,D=ptDay(),T=ptTimes();PTEND=null;const nx=D.u.findIndex((x,j)=>!ptDone(D,j)),d=document.createElement('div');d.id='ptEnd';d.className='am-cf';
   const later=nx>=0&&ptMin(T[nx])>ptNow();
   d.innerHTML=`<div class="am-cf-box pt-end" role="dialog" aria-modal="true" aria-label="סיום חלק"><span class="pt-ok">✓</span><h3>${nx<0?'סיימת את כל החלקים של היום 🎉':`סיימת את חלק ${i+1} מתוך ${D.n}`}</h3><p>${nx<0?'כל הזמן של המסע היומי הושלם.':later?`החלק הבא: חלק ${nx+1} · בשעה ${T[nx]}`:`נשאר עוד חלק ${nx+1} – אפשר עכשיו או אחר כך.`}</p><button class="btn" id="ptStop">לסיים כאן</button><button class="btn secondary" id="ptGo">${nx<0?'להמשיך ללמוד':'להמשיך לחלק הבא'}</button></div>`;
   document.body.appendChild(d);$('ptGo').onclick=()=>{d.remove();if(nx>=0)ptSet(nx);ptChip()};
@@ -37,7 +41,7 @@ function ptChip(){const e=$('app')&&$('app').querySelector('.am-bar');let c=$('p
   const D=ptDay(),i=PTA&&PTA[0]===dayKey()&&PTA[1]<D.n?PTA[1]:ptCur(D);if(i<0){if(c)c.remove();return}const L=ptIsAll()?ptOpen(D):[],l=Math.max(0,Math.ceil((D.m*6e4-(D.u[i]||0))/6e4));
   if(!c||!e.contains(c)){if(c)c.remove();c=document.createElement('span');c.id='ptChip';c.className='pt-chip';e.appendChild(c)}setTxt(c,L.length>1?`${L.length} חלקים · עוד ${ptLeft(D,L)} דק׳`:l?`חלק ${i+1} · עוד ${l} דק׳`:`חלק ${i+1} ✓`)}
 /* the strip on the journey page */
-function ptHub(k){if(k!==dayKey())return '';const D=ptDay(k),T=ptCfg().ts,c=ptAll(k)?-1:ptCur(D),L=ptIsAll()?ptOpen(D):[];
+function ptHub(k){if(k!==dayKey())return '';if(ptCfg().on&&Date.now()-PTHT>6e4){PTHT=Date.now();ptPost()}const D=ptDay(k),T=ptTimes(),c=ptAll(k)?-1:ptCur(D),L=ptIsAll()?ptOpen(D):[];
   return `<button class="pt-strip" id="ptOpen" aria-label="חלקי היום וההתראות"><span class="pt-h"><b>${c<0?'כל החלקים הושלמו ✓':L.length>1?`נשארו ${L.length} חלקים · ${ptLeft(D,L)} דק׳`:`חלק ${c+1} מתוך ${D.n} · ${D.m} דק׳`}</b><span>🔔 ${ptCfg().on?'שעות והתראות':'להפעיל התראות'}</span></span><span class="pt-row">${T.map((t,i)=>{const p=Math.min(1,(D.u[i]||0)/(D.m*6e4));return `<span class="${ptDone(D,i)?'done':i===c?'on':''}"><i><u style="width:${Math.round(p*100)}%"></u></i><small>${t}</small></span>`}).join('')}</span></button>`}
 const ptBtn=k=>{if(k!==dayKey()||ptAll(k))return '';const D=ptDay(k),c=ptCur(D);return c<0?'':ptIsAll()&&ptOpen(D).length>1?' · כל החלקים שנשארו':` · חלק ${c+1}`};
 /* ---- notifications ---- */
@@ -45,20 +49,20 @@ const PTIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 const ptCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ptReq=async b=>{const r=await fetch('/api/push',b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.err||'http '+r.status);return j};
 const ptBody=()=>{const D=ptDay(),k=dayKey();return {cfg:{ts:ptCfg().ts,on:!!ptCfg().on,t:ptCfg().t||1,tz:Intl.DateTimeFormat().resolvedOptions().timeZone},state:{day:k,done:D.u.map((x,i)=>ptAll(k)||ptDone(D,i)?1:0),m:D.m}}};
-let PTP=0;function ptPost(){if(!ptCfg().on)return;clearTimeout(PTP);PTP=setTimeout(()=>{ptReq(ptBody()).catch(()=>{})},800)}
+let PTP=0;function ptPost(){if(!ptCfg().on)return;clearTimeout(PTP);PTP=setTimeout(()=>{ptReq(ptBody()).then(ptGot).catch(()=>{})},800)}
 const ptSub=async()=>{if(!ptCan())return null;const r=await navigator.serviceWorker.getRegistration('/');return r?r.pushManager.getSubscription():null};
 const ptKey=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function ptEnable(){const p=await Notification.requestPermission();if(p!=='granted')throw new Error('denied');
   const [{key}]=await Promise.all([ptReq(),navigator.serviceWorker.register('/sw.js',{scope:'/'})]);const r=await navigator.serviceWorker.ready;
   let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ptKey(key)});
   AMS.pn={...ptCfg(),on:1,t:amNow()};amSave();await ptReq({sub:s.toJSON(),...ptBody()});return s}
-const ptErr=e=>{const m=String(e&&e.message||e);return m==='denied'?'ההתראות חסומות לאתר הזה. באייפון: הגדרות ← התראות ← מילון אנגלית ← לאפשר התראות.':'לא הצליח ('+m+'). נסי שוב בעוד רגע.'};
+const ptErr=e=>{const m=String(e&&e.message||e);return m==='denied'?'ההתראות חסומות לאתר הזה. באייפון: הגדרות ← התראות ← אמירנט ← לאפשר התראות.':'לא הצליח ('+m+'). נסי שוב בעוד רגע.'};
 async function ptSheet(){const C=ptCfg(),n=C.ts.length,on=await ptSub().catch(()=>null),D=ptDay();let ts=C.ts.slice();
   const row=()=>ts.map((t,i)=>`<label class="pt-t"><span>חלק ${i+1}</span><input type="time" step="300" value="${t}" data-ptt="${i}"></label>`).join('');
   amSheet('חלקי היום והתראות',`<p>המסע היומי מתחלק לחלקים שווים. בכל חלק ממשיכים מהמקום שבו עצרת, וכשהזמן שלו נגמר מופיעה הודעה שאפשר לעצור.</p>
     <div class="pt-n"><b>כמה חלקים ביום</b><span><button class="home-btn" id="ptMinus" aria-label="פחות">−</button><b id="ptN">${n}</b><button class="home-btn" id="ptPlus" aria-label="יותר">+</button></span></div><p class="hint" id="ptM" style="margin:0"></p>
     <div class="pt-ts" id="ptTs">${row()}</div><button class="btn" id="ptSave">לשמור את השעות</button>
-    <h4>🔔 התראות במכשיר הזה</h4><p id="ptMsg">${on&&C.on?'✓ ההתראות פועלות. בכל שעה תגיע התראה על החלק הראשון שעוד לא בוצע, ובשעה האחרונה – על כל החלקים שנשארו. אם כבר עשית את כל החלקים עד אותה שעה, לא תגיע התראה.':!ptCan()?(PTIOS&&!PTAPP()?'ההתראות עובדות רק כשפותחים את האתר מהאייקון שבמסך הבית.':PTIOS?'האייקון שבמסך הבית נוצר לפני שהיו התראות. צריך למחוק אותו, לפתוח את האתר בספארי, ללחוץ שיתוף ← הוספה למסך הבית, ולהיכנס מהאייקון החדש. ההתקדמות שלך שמורה בחשבון. (צריך iOS 16.4 ומעלה)':'הדפדפן הזה לא תומך בהתראות.'):'לחיצה אחת, ואז "אפשר" בחלון של הטלפון.'}</p>
+    <h4>🔔 התראות במכשיר הזה</h4><p id="ptMsg">${on&&C.on?'✓ ההתראות פועלות. בכל שעה תגיע התראה על החלק הראשון שעוד לא בוצע. אם פספסת חלק, הזמן שנשאר עד השעה האחרונה מתחלק מחדש שווה בשווה בין החלקים שלא בוצעו. בשעה האחרונה – התראה על כל מה שנשאר.':!ptCan()?(PTIOS&&!PTAPP()?'ההתראות עובדות רק כשפותחים את האתר מהאייקון שבמסך הבית.':PTIOS?'האייקון שבמסך הבית נוצר לפני שהיו התראות. צריך למחוק אותו, לפתוח את האתר בספארי, ללחוץ שיתוף ← הוספה למסך הבית, ולהיכנס מהאייקון החדש. ההתקדמות שלך שמורה בחשבון. (צריך iOS 16.4 ומעלה)':'הדפדפן הזה לא תומך בהתראות.'):'לחיצה אחת, ואז "אפשר" בחלון של הטלפון.'}</p>
     ${ptCan()?(on&&C.on?'<button class="btn secondary" id="ptTest">לשלוח התראה לניסיון</button><button class="btn secondary" id="ptOff">לכבות את ההתראות</button>':'<button class="btn" id="ptOn">🔔 להפעיל התראות</button>'):''}`);
   const tot=Math.max(D.m*D.n,1),info=()=>{setTxt($('ptN'),String(ts.length));setTxt($('ptM'),`כל חלק: בערך ${Math.ceil(tot/ts.length)} דקות היום`)},re=()=>{$('ptTs').innerHTML=row();info();bind()};
   const bind=()=>document.querySelectorAll('[data-ptt]').forEach(e=>e.onchange=()=>{if(e.value)ts[+e.dataset.ptt]=ptT(Math.round(ptMin(e.value)/5)*5%1440)});
@@ -89,5 +93,5 @@ let PTAU=0;function ptAuto(){const me=++PTAU,t0=Date.now(),stop=()=>{PTAU++};add
     const f=()=>window.BOOTED&&typeof amLoad==='function'?amLoad().then(()=>ptEnter(v)).catch(()=>go({screen:'am'})):setTimeout(f,60);f()}
   if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.part)amLoad().then(()=>ptEnter(e.data.part))});
     /* a device that has notifications on renews its registration and today's state on every open (iPhone may replace the address) */
-    setTimeout(async()=>{try{const s=await ptSub();if(s&&ptCfg().on&&Notification.permission==='granted'){await amLoad();await ptReq({sub:s.toJSON(),...ptBody()})}}catch(e){}},6000)}
+    setTimeout(async()=>{try{const s=await ptSub();if(s&&ptCfg().on&&Notification.permission==='granted'){await amLoad();await ptReq({sub:s.toJSON(),...ptBody()}).then(ptGot)}}catch(e){}},6000)}
 })();
