@@ -45,6 +45,8 @@ function amMerge(a,b){a=a||{};b=b||{};const o={a:{},w:{},n:(b.t||0)>(a.t||0)?b.n
   if(o.ar)for(const k in o.ex)if((o.ex[k].t||0)<=o.ar)delete o.ex[k];
   /* the open learning round / question session, so another device goes on from the same place (newest wins) */
   /* the answered pages of the last journey steps (Dec 25): both devices' answers together */
+  /* the day in parts: the newer hours; per day the newer split, each part keeps the longer time (only when both devices split the day the same way) */
+  {const x=a.pn,y=b.pn,v=!x?y:!y?x:(y.t||0)>(x.t||0)?y:x;if(v)o.pn=v}o.pd={};for(const s of [a.pd||{},b.pd||{}])for(const k in s){const x=s[k],y=o.pd[k];if(!y){o.pd[k]=x;continue}const z=(x.t||0)>(y.t||0)?x:y,w=z===x?y:x;o.pd[k]=z.n===w.n?{...z,m:Math.min(z.m,w.m),u:z.u.map((v,i)=>Math.max(v||0,w.u[i]||0))}:z}
   o.jv={};for(const s of [a.jv||{},b.jv||{}])for(const k in s){const y=o.jv[k];if(!y){o.jv[k]={t:s[k].t,L:s[k].L.slice()};continue}const hv=new Set(y.L.map(e=>e.k+'|'+e.t));y.L=y.L.concat(s[k].L.filter(e=>!hv.has(e.k+'|'+e.t))).sort((p,q)=>p.t-q.t);y.t=Math.max(y.t||0,s[k].t||0)}
   jvCap(o.jv);
   {const x=a.rp,y=b.rp;const v=!x?y:!y?x:(y.t||0)>(x.t||0)?y:x;if(v)o.rp=v}
@@ -1425,8 +1427,8 @@ function jrWhat(x){if(x.k==='rev2'&&!x.done){const n=wDueR('rev2',x.go?0:18e5).l
 let JACT=Date.now(),JTICK=0;['pointerdown','keydown','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{JACT=Date.now()},{passive:true,capture:true}));
 setInterval(()=>{const jnS=['quiz','cards','car'].includes(S.screen)&&/^[FC]?J/.test(String(S.active||''));if(document.visibilityState!=='visible'||!(/^am/.test(S.screen)||jnS)||S.screen==='amhelp'||Date.now()-JACT>300e3)return;
   /* words carried over from an earlier day are finished on top of the half hour (Nov 25, her request): time on them isn't counted */
-  if(jrCarryNow()){const k=dayKey();AMS.tx=AMS.tx||{};AMS.tx[k]=(AMS.tx[k]||0)+15e3;LS.set('dictAm',JSON.stringify(AMS));if(++JTICK%8===0){AMS.t=amNow();amSave()}return}
-  const k=dayKey();AMS.tm=AMS.tm||{};AMS.tm[k]=(AMS.tm[k]||0)+15e3;const ck=jrCurKey(),P=ck&&AMS.jp[ck],cur=P&&jrCur(P);
+  if(jrCarryNow()){const k=dayKey();AMS.tx=AMS.tx||{};AMS.tx[k]=(AMS.tx[k]||0)+15e3;ptTick(15e3);LS.set('dictAm',JSON.stringify(AMS));if(++JTICK%8===0){AMS.t=amNow();amSave()}return}
+  const k=dayKey();AMS.tm=AMS.tm||{};AMS.tm[k]=(AMS.tm[k]||0)+15e3;ptTick(15e3);const ck=jrCurKey(),P=ck&&AMS.jp[ck],cur=P&&jrCur(P);
   /* the minutes go to the step she is actually working on (any step of the plan, not only the next one) – shown on its tile as "done / planned" */
   if(P){const on=P.b.find(x=>(S.screen==='amq'&&AQ&&AQ.jr===x.id)||(S.screen==='amwl'&&WS&&WS.jr===x.id))||(cur&&cur.k!=='brk'&&(S.screen==='amjb'||(cur.k==='new'&&(S.screen==='amnw'||jnS)))?cur:null)||((S.screen==='amnw'||jnS)?P.b.find(x=>x.k==='new'&&!x.done):null);if(on)on.used=(on.used||0)+15e3}
   LS.set('dictAm',JSON.stringify(AMS));if(++JTICK%8===0){AMS.t=amNow();amSave()}},15e3);
@@ -1493,10 +1495,11 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
       <p class="jh-k">${lbl}${ck<T?' · יום שפספסת':''}</p>
       <h2>${nb?JBx(nb)[0]+' '+JBx(nb)[1]:bn?(goal>=60?'השעה הושלמה 🎉':'חצי השעה הושלמה 🎉'):ck===T?'סיימת את היום 🎉':'היום הזה הושלם ✓'}</h2>
       <p class="jh-d">${nb?(nb.x&&nb.k==='new'?`עוד קבוצת מילים עד היעד · עוד ${Math.max(0,goal-mins)} דק׳`:nb.x||fill?`תרגול עד היעד · עוד ${Math.max(0,goal-mins)} דק׳`:jrWhat(nb)):bn?`למדת ${mins} דקות ✓ · מכאן הכול בונוס: ${JBx(bn)[0]} ${JBx(bn)[1]}`:`למדת היום ${mins} דקות${mins<goal?` · היעד ${goal}`:' ✓'}`}</p>${ck===T&&jrExtraTxt(T)?`<p class="jh-d" style="font-size:.8rem">⏱ זמן נוסף היום: ${jrExtraTxt(T)}</p>`:''}
-      ${nb?`<button class="btn jh-go" id="jrGo">▶ ${jrOpen(nb)||nb.d||nb.used?'להמשיך':'להתחיל'}</button>`:bn?`<button class="btn jh-go" id="jrBo">▶ בונוס</button>${ck===T||ck>T?'<button class="link jh-l" id="jrNext">לתוכנית של מחר</button>':''}`:ck===T||ck>T?`<button class="btn jh-go" id="jrNext">▶ לתוכנית של מחר</button>`:''}
+      ${nb?`<button class="btn jh-go" id="jrGo">▶ ${jrOpen(nb)||nb.d||nb.used?'להמשיך':'להתחיל'}${ptBtn(ck)}</button>`:bn?`<button class="btn jh-go" id="jrBo">▶ בונוס</button>${ck===T||ck>T?'<button class="link jh-l" id="jrNext">לתוכנית של מחר</button>':''}`:ck===T||ck>T?`<button class="btn jh-go" id="jrNext">▶ לתוכנית של מחר</button>`:''}
       ${!nb&&ck===T&&wQueueCount()>0?'<button class="link jh-l" id="jrMoreW">➕ ללמוד עוד קבוצת מילים</button>':''}
       ${nb&&nb.x?'<button class="link jh-l" id="jrNext">לעבור לתוכנית של מחר בכל זאת</button>':''}${ck!==T?`<button class="link jh-l" id="jrToday">← חזרה למסע של היום</button>`:''}
     </section>
+    ${ck?ptHub(ck):''}
     <div class="jh-steps" style="--bn:${Math.min(5,Math.max(3,P.b.filter(x=>x.bo).length))}">${P.b.filter(x=>!x.bo).map(x=>`<button class="jh-st row${x.skip?' skip':x.done?' done':x===nb?' on':''}" data-jstep="${esc(x.id)}"><span class="i" data-e="${JBx(x)[0].replace(/\uFE0F/g,'')}">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}${(()=>{const R=revOver(x);return R&&R.over?`<span class="ov">+${R.over} דק׳</span>`:''})()}</button>`).join('')}${P.b.some(x=>x.bo)?`<p class="jh-bo">⭐ בונוס · לא חובה</p>`+P.b.filter(x=>x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" data-jstep="${esc(x.id)}"><span class="i" data-e="${JBx(x)[0].replace(/\uFE0F/g,'')}">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}</button>`).join(''):''}</div>
     <div class="jh-foot">
       <button data-go="amp"><span class="i">📊</span>התקדמות</button>
