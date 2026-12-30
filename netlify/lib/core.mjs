@@ -66,12 +66,12 @@ async function dayState(st, cfg, day, A) {
 const str = (x, n) => String(x == null ? '' : x).slice(0, n);
 const cleanQ = x => x && Array.isArray(x.o) && x.o.length === 4 && x.a >= 0 && x.a < 4 ? { k: str(x.k, 120), s: +x.s || 0, t: x.t === 'he' ? 'he' : 'en', q: str(x.q, 400), o: x.o.map(o => str(o, 40)), w: (Array.isArray(x.w) ? x.w : []).slice(0, 4).map(o => str(o, 40)), a: +x.a, en: str(x.en, 400), he: str(x.he, 400), e: str(x.e, 60), m: str(x.m, 120), kn: x.kn ? 1 : 0 } : null;
 const cleanItem = x => { const q = cleanQ(x); return q && /^[\w-]{5,60}$/.test(x.i || '') && /^\d{4}-\d\d-\d\d$/.test(x.d || '') ? { i: x.i, d: x.d, ...q } : null };
-const cleanGrp = x => x && /^[\w-]{5,60}$/.test(x.g || '') && Array.isArray(x.v) ? { g: x.g, b: Math.max(0, Math.min(99, +x.b || 0)), r: x.r === 2 ? 2 : 1, n: x.n ? 1 : 0, v: x.v.slice(0, 3).map(cleanQ).filter(Boolean) } : null;
+const cleanGrp = x => x && /^[\w-]{5,60}$/.test(x.g || '') && Array.isArray(x.v) ? { g: x.g, b: Math.max(0, Math.min(99, +x.b || 0)), r: x.r === 2 ? 2 : 1, n: x.n ? 1 : 0, ty: x.ty === 0 ? 0 : 1, v: x.v.slice(0, 3).map(cleanQ).filter(Boolean) } : null;
 /* the questions left, in order: the reviews, then the new words' round 1, then round 2 once round 1 is all right. A miss comes again at the end of its round with its next question */
 function queue(Q, A, day) {
   const by = new Map(A.map(x => [x.i, x])), rev = (Q.items || []).filter(x => x.d <= day && !by.has(x.i)), R = { 1: [], 2: [] }; let typed = 0;
-  for (const g of Q.L || []) { if (!g.v.length) continue; let n = g.b, ok = false, last = 0; for (; by.has(g.g + '_' + n); n++) { const x = by.get(g.g + '_' + n); last = x.t; if (x.c === x.q.a) ok = true } if (ok) { if (g.r === 2) typed++; continue }
-    R[g.r].push({ i: g.g + '_' + n, r: g.r, nw: g.r === 1 && g.n && n === g.b ? 1 : 0, last, ...g.v[n % g.v.length] }) }
+  for (const g of Q.L || []) { if (!g.v.length) continue; let n = g.b, ok = false, last = 0; for (; by.has(g.g + '_' + n); n++) { const x = by.get(g.g + '_' + n); last = x.t; if (x.c === x.q.a) ok = true } if (ok) { if (g.r === 2 && g.ty !== 0) typed++; continue }
+    R[g.r].push({ i: g.g + '_' + n, r: g.r, nw: g.r === 1 && g.n && n === g.b ? 1 : 0, ty: g.ty !== 0 ? 1 : 0, last, ...g.v[n % g.v.length] }) }
   const s = L => L.sort((a, b) => a.last - b.last); return { rev, r1: s(R[1]), r2: s(R[2]), typed };
 }
 /* the widget: GET = the questions left for today + where the day stands; POST {a:[{i,c,t,ms}]} = answers. The site: GET ?take=1 = the answers, POST {ack,pub} = taken in + the new questions */
@@ -102,7 +102,7 @@ async function status(st, cfg0, now) {
   const cfg = cfg0 || { ts: Q.ts || ['09:00'], tz: Q.tz || 'Asia/Jerusalem', on: false }, day = local(new Date(now.getTime() - H5), cfg.tz).day, n = cfg.ts.length, S = await dayState(st, cfg, day, A), same = Q.day === day;
   const W = queue(Q, A, day), O = openParts(S, n), m = S ? S.m : Q.m, f = O.length ? O[0] : -1, P = cfg.on ? await plan(st, cfg, day, local(now, cfg.tz).min) : null, T = P ? times(cfg, P, O) : cfg.ts;
   const sort = same ? Q.sort || 0 : -1, L = [...W.rev, ...(W.r1.length ? W.r1 : W.r2)], nl = W.r1.length + W.r2.length;
-  const typ = Q.typ + W.typed + W.r2.length;
+  const typ = Q.typ + W.typed + W.r2.filter(x => x.ty).length;
   const ch = Q.na ? [['choose', Q.na]] : [], so = sort ? [['sort', sort]] : [];
   /* reviews that have no ready question for the widget come before the sorting, like in the journey */
   const app = [...(Q.nar && same ? [...ch, ...so] : [...so, ...ch]), ...(typ || sort ? [['typ', typ]] : []), ...(Q.rev || typ ? [['rest', Q.rev]] : [])];
