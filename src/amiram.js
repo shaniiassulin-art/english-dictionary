@@ -1761,8 +1761,8 @@ function amGaps(){if(!AMD)return amLoading();const T=dayKey(),G=jrGapInfo(),g=jr
 
 /* ================= 📅 schedule: when will all the dictionary meanings be learned =================
    left = meanings still to start (her added words + ✗ cards + unmarked cards; ✓ cards – also ones she marks in the dictionary – count as known).
-   Plan days give wNPer(day) new meanings (13 / 16); behind = the plan days she still owes are added on. A meaning is "learned" ~55 days after it starts. */
-const WLEARN=55;
+   Plan days give wNPer(day) new meanings (13 / 16); behind = the plan days she still owes are added on. A meaning is "learned" ~WLEARN days after it starts. */
+const WLEARN=Math.round(WINT.slice(2).reduce((a,x)=>a+x,0)/DAY);/* from the reviews' own intervals: 18 days with the 4 reviews (55 with the archived 6) */
 function schCounts(){const all=DW.length,y=DW.filter(isY).length,n=DW.filter(isN).length,W=Object.values(AMS.w);
   const inW=W.filter(w=>w.st>=1&&w.st<WMAST).length,done=W.filter(w=>w.st>=WMAST).length;return {all,y,n,u:all-y-n,left:wQueueCount(),inW,done}}
 function schSim(left){/* plan days from today (missed days simply leave more words for the days ahead) */
@@ -1779,7 +1779,7 @@ function schHtml(){const {c,d,endK}=schPlan(),learnK=kAdd(endK,WLEARN),gap=jrGap
   const base=AMS.sch,known=c.y,pc=Math.round(known/c.all*100);
   let markY=0;if(base)DW.forEach(w=>{const k=KNOW[w.id];if(k&&k[0]==='y'&&k[1]>=base.t&&!AMS.w['c:'+w.id])markY++});
   return `<section class="am-hero2"><p class="hr-k">${c.left?'המילה האחרונה תתחיל ב־':'כל המילים התחילו 🎉'}</p><h2>${c.left?fmtD(endK):'סיימת!'}</h2>
-      <p class="hr-d">${c.left?`עוד ${c.left} פירושים · כ־${wk} שבועות · הכל נלמד עד הסוף (אחרי החזרה של 30 יום) בערך ב־${fmtD(learnK)}`:''}</p>
+      <p class="hr-d">${c.left?`עוד ${c.left} פירושים · כ־${wk} שבועות · הכל נלמד עד הסוף (אחרי החזרה האחרונה) בערך ב־${fmtD(learnK)}`:''}</p>
       <div><span class="am-mini big"><i style="width:${pc}%"></i></span><p class="hr-d">יודעת ${known.toLocaleString()} מתוך ${c.all.toLocaleString()} פירושים (${pc}%)</p></div></section>
     ${progWordsHtml()}${progQHtml()}
     
@@ -2805,7 +2805,7 @@ function jpQuizDone(){if(!Q||!/^JP/.test(String(Q.key||''))||!FP||FP.key!==Q.key
 
 /* ================= 🛤 the path of a word – a detailed explanation page (from the words page, a word's page and progress) ================= */
 function amPath(){const back=['amw','amwd','amp','am','amwl','amjv'].includes(S.pfrom)?S.pfrom:'amw';
-  const T=[['היום','למידה','4 סבבים, בקבוצות של 4 מילים (פירוט למטה).'],...RVI.map(i=>['אחרי '+WREV[i][0],'חזרה '+i+' · '+WREV[i][1],WREV[i][2]]),['כ־55 יום מההתחלה','🏆 נלמדה','המילה מסומנת ✓ במילון ויוצאת מהחזרות.']];
+  const T=[['היום','למידה','4 סבבים, בקבוצות של 4 מילים (פירוט למטה).'],...RVI.map(i=>['אחרי '+WREV[i][0],'חזרה '+i+' · '+WREV[i][1],WREV[i][2]]),['כ־'+WLEARN+' יום מההתחלה','🏆 נלמדה','המילה מסומנת ✓ במילון ויוצאת מהחזרות.']];
   app.innerHTML=`<div class="screen am-scr">
     ${amNav(back,back==='amwd'?'המילה':back==='amp'?'התקדמות':back==='am'?'המסע':back==='amwl'?'חזרה לתרגול':'מילים')}
     <div class="am-title"><div><h2>🛤 המסלול של מילה</h2><p>מה קורה למילה מהרגע שמתחילים ללמוד אותה ועד שהיא נלמדה.</p></div></div>
@@ -4003,7 +4003,7 @@ function wDone(){const n=WS?WS.list.length:0;
   app.innerHTML=`<div class="screen">${amNav(WS&&WS.from||'amw','חזרה')}
     <p class="am-big">🎉</p><h2 class="center">סיימת את הסבב!</h2>
     ${WS&&(WS.qok||WS.qbad)?`<div class="am-box center"><p style="margin:0;font-size:1.05rem"><b>ענית על ${(WS.qok||0)+(WS.qbad||0)} שאלות</b></p><p style="margin:6px 0 0;font-size:1.1rem"><b style="color:var(--ok)">✓ ${WS.qok||0} נכון</b> · <b style="color:var(--bad)">✗ ${WS.qbad||0} לא נכון</b></p><p class="hint" style="margin:6px 0 0">${new Set(WS.list).size} מילים בסבב</p></div>`:`<p class="center sub">${n} מילים${WS&&WS.ok?` · ${WS.ok} נשלפו נכון`:''}.</p>`}
-    <div class="am-box"><h4>מה עכשיו?</h4><p>המילים יחזרו אלייך ב"חזרה פעילה" – הראשונה כשתסיימי את כל הסבבים של היום (אם לא – מחר), ואז אחרי יום, בעוד 3 ימים, שבוע, שבועיים וחודש. אין צורך לחזור עליהן לפני כן.</p><p class="hint" style="margin:0">את כל המילים, מתי כל אחת חוזרת והיומן שלה – ב"מילים ← המילים שלי".</p></div>
+    <div class="am-box"><h4>מה עכשיו?</h4><p>המילים יחזרו אלייך ב"חזרה פעילה" – הראשונה כשתסיימי את כל הסבבים של היום (אם לא – מחר), ואז עוד ${WNR-1} חזרות: ${RVI.slice(1).map(i=>'אחרי '+WREV[i][0]).join(', ')}. אין צורך לחזור עליהן לפני כן.</p><p class="hint" style="margin:0">את כל המילים, מתי כל אחת חוזרת והיומן שלה – ב"מילים ← המילים שלי".</p></div>
     <button class="btn" id="wBack">חזרה</button></div>`;
   amBindNav();$('wBack').onclick=()=>{const f=WS&&WS.from||'amw',jr=WS&&WS.jr;if(jr){const x=jrBlock(jr);if(x&&x.k==='new'&&Array.isArray(x.ws)){if(!jnPend(x).length)jrFinish(jr,1)}else jrFinish(jr)}WS=null;wSave();go({screen:jr?'am':f})}}
 
@@ -4101,7 +4101,7 @@ const AMHELP={
   <li><b>🎯 הכנה לאמירנט</b> – שאלות מהמבחן לפי השיטה, חקירת טעויות, ולמידת מילים פעילה עם חזרות בזמן הנכון.</li></ul>
   <p>בכל מסך יש כפתור <b>i</b> למעלה – הוא פותח את ההסבר של המסך שאת נמצאת בו.</p>
   <p>הכול נשמר אוטומטית ומסתנכרן בין המכשירים שלך.</p>`],
- schedule:['📅','לוח הזמנים','אמירנט',`<p>לוח הזמנים מחשב מתי תתחילי את כל המילים במילון שעוד לא סימנת ✓, ומתי הן ייסגרו סופית.</p><ul><li>כל יום נכנסות 13 מילים חדשות (ביום ארוך 16) – בדיוק מה שנכנס בבלוק "מילים חדשות" של המסע.</li><li>כל מילה חוזרת אחרי סיום הסבבים של היום, יום, 3, 7, 14 ו־30 יום – בערך 55 יום עד שהיא "נלמדה".</li><li>אם פספסת יום, התאריך זז, ותראי כמה את מאחור לעומת התוכנית הראשונה.</li><li>כל ✓ שאת מסמנת במילון מוריד מילה מהרשימה – לכן מבחן מהיר על "לא סומנו" מקצר את הדרך הכי הרבה.</li></ul>`],
+ schedule:['📅','לוח הזמנים','אמירנט',`<p>לוח הזמנים מחשב מתי תתחילי את כל המילים במילון שעוד לא סימנת ✓, ומתי הן ייסגרו סופית.</p><ul><li>כל יום נכנסות ${JNEW} מילים חדשות – בדיוק מה שנכנס בבלוק "מילים חדשות" של המסע.</li><li>לכל מילה ${WNR} חזרות – ${RVI.map(i=>'אחרי '+WREV[i][0]).join(', ')} – בערך ${WLEARN} יום עד שהיא "נלמדה".</li><li>אם פספסת יום, התאריך זז, ותראי כמה את מאחור לעומת התוכנית הראשונה.</li><li>כל ✓ שאת מסמנת במילון מוריד מילה מהרשימה – לכן מבחן מהיר על "לא סומנו" מקצר את הדרך הכי הרבה.</li></ul>`],
  daily:['🗺','המסע של היום','אמירנט',`<p>כל יום יש תוכנית קבועה, והמערכת מעבירה אותך בה צעד אחרי צעד – בלי לבחור לבד. <b>▶</b> פותח את הצעד הבא, עם הסבר למה הוא עכשיו ומה עושים בו.</p>
 <p><b>היעד: שעה כל יום</b> – כולה מילים: מילים חדשות ואז חזרה על מילים (אם יש הרבה חזרות – הן חובה גם מעבר לשעה). אם סיימת לפני שעה – נכנסת עוד קבוצת מילים חדשות. כל השאלות (השלמת משפטים, ניסוח מחדש, הבנת הנקרא, החלק הנוסף של המבחן) והשיטה הם <b>⭐ בונוס</b> – לא חובה, ולא נחשב פער אם לא עשית. מותר לעשות הפסקות; נספר רק זמן שבו את פעילה באפליקציה. כל יום נשמר ב📊 התקדמות והיסטוריה – הושלם ✓ או לא ✗.</p>
 <p><b>הסדר ולמה:</b></p><ol><li>🌱 <b>מילים חדשות</b> – ראשונות, כשהראש רענן, בקבוצות של 4.</li><li>🔁 <b>חזרה על מילים</b> – כל מה שהגיע זמנו, ובסוף המילים שלמדת היום. למדת עוד מילים אחר כך? השלב נדלק שוב מעצמו.</li><li>✏️ <b>השלמת משפטים</b>, 🔁 <b>ניסוח מחדש</b>, 📖 <b>הבנת הנקרא</b> – צעד לכל סוג: שאלות שעוד לא פתרת, מיחידות שונות, קודם הקלות; טעות נחקרת מיד.</li><li>🧭 <b>שיטה ולקחים</b> – סיכום קצר.</li></ol>
