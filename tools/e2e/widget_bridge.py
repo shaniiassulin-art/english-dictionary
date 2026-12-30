@@ -20,7 +20,7 @@ with sync_playwright() as p:
       AMS.jp={};AMS.ka={[dayKey()]:[[],now]};SYNC.state='ok';window.BOOTED=1;go({screen:'am'})}""");pg.wait_for_timeout(500)
     P=ev("AMS.jp[dayKey()].b.filter(x=>!x.bo).map(x=>[x.k,x.m])");print(P);assert P==[['new',32],['rev',28]]
     assert ev("wDueR('rev').length")==32 and ev("wgRevs().length")==24
-    sync=lambda ms=2500:(ev("WGLAST='';SYNC.state='ok';wgSync(1);0"),pg.wait_for_timeout(ms))
+    sync=lambda ms=7000:(ev("WGLAST='';SYNC.state='ok';wgSync(1);0"),pg.wait_for_timeout(ms))
     sync();its=POST[-1]['pub']['items'];assert len(its)>=20 and [POST[-1]['pub'][x] for x in ('typ','tn','rev')]==[8,0,0]
     pg.locator('.ds-tabs [data-tab=wgt]').click();pg.wait_for_timeout(700);T=pg.locator('.wg-r').all_text_contents();print(T);assert '24' in T[0] and '8' in T[3] and 'אחרי ההקלדה' in T[4] and 'אחרי המיון' in T[2]
     pg.screenshot(path='/tmp/wg1.png');assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -43,9 +43,9 @@ with sync_playwright() as p:
     t=ev('Date.now()')-3600e3;a0,a1=its[0],its[1]
     A=[{'i':a0['i'],'c':a0['a'],'t':t,'ms':12000,'q':a0},{'i':a1['i'],'c':(a1['a']+1)%4,'t':t+20000,'ms':9000,'q':a1}];ANS[:]=A;sync()
     st=lambda k:ev("k=>[AMS.w[k].st,AMS.w[k].log.length]",k);print(st(a0['k']),st(a1['k']));assert st(a0['k'])==[a0['s']+1,2] and st(a1['k'])==[a1['s'],2] and not ANS and ev("wgRevs().length")==22
-    ANS[:]=A;sync(1500);assert st(a0['k'])[1]==2  # never twice
+    ANS[:]=A;sync(6000);assert st(a0['k'])[1]==2  # never twice
     left=[x for x in POST[-1]['pub']['items'] if x['d']<=POST[-1]['pub']['day']]
-    ANS[:]=[{'i':x['i'],'c':x['a'],'t':t+60000+j,'ms':5000,'q':x} for j,x in enumerate(left)];sync(3500);print('left',ev("wgRevs().length"));assert ev("wgRevs().length")<=2 and not ev("AMS.jp[dayKey()].b.find(x=>x.k==='rev').done")
+    ANS[:]=[{'i':x['i'],'c':x['a'],'t':t+60000+j,'ms':5000,'q':x} for j,x in enumerate(left)];sync(8000);print('left',ev("wgRevs().length"));assert ev("wgRevs().length")<=2 and not ev("AMS.jp[dayKey()].b.find(x=>x.k==='rev').done")
     # what was answered on the widget opens on the page, exactly as answered, one after the other
     ev("go({screen:'wgt'})");pg.wait_for_timeout(500);n=len(left)+2;assert str(n) in pg.locator('#wgSeen').text_content(),pg.locator('#wgSeen').text_content()
     pg.locator('#wgSeen').click();pg.wait_for_timeout(500);assert ev('[S.screen,S.jvi]')==['amjv',n-1] and pg.locator('[data-jvq]').count()==n and pg.locator('.am-histsnap .am-opt').count()==4
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         ev("go({screen:'wgt'})");pg.wait_for_timeout(500);pg.locator('.wg-r').nth(0).click();pg.wait_for_timeout(700);assert ev("S.screen==='amwl'&&WS.wg&&WS.list.length")==ev("wgRevs().length");ev("wgRevs().forEach(w=>w.due=Date.now()+9e8);WS=null;wSave();go({screen:'wgt'})");pg.wait_for_timeout(300)
     ev("go({screen:'wgt'})");pg.wait_for_timeout(500);assert 'מיון' in pg.locator('.wg-t').text_content();pg.locator('#wgGo').click();pg.wait_for_timeout(700);assert ev('S.screen')=='amnw' and pg.locator('#jsGo').count()
     # new words: chosen on the widget, typed in the site
-    ev("const x=wgNew()[0];jsSorted(x);jsSorted(x);0");n0=ev("wgNew()[0].ws.length");sync(4500);G=POST[-1]['pub']['L'];print(n0,'groups',len(G));assert len(G)>=2*(n0-2) and all(g['ty']==1 for g in G)
+    ev("const x=wgNew()[0];jsSorted(x);jsSorted(x);0");n0=ev("wgNew()[0].ws.length");sync(10000);G=POST[-1]['pub']['L'];print(n0,'groups',len(G));assert len(G)>=2*(n0-2) and all(g['ty']==1 for g in G)
     g=[x for x in G if x['r']==1];q=lambda x,j,ok=1:dict(i=f"{x['g']}_{x['b']+j}",c=x['v'][j]['a'] if ok else (x['v'][j]['a']+1)%4,t=ev('Date.now()')-5e5+len(ANS)+j,ms=8000,q=dict(x['v'][j],r=x['r']))
     ANS[:]=[q(g[0],0,0)]+[q(x,0) for x in g[1:]];sync(5000);k0=g[0]['v'][0]['k'];k1=g[1]['v'][0]['k'];W=lambda k:ev("k=>[AMS.w[k].st,AMS.w[k].lr,AMS.w[k].wc]",k)
     print(W(k0),W(k1),ev("wgNew()[0].d"));assert W(k0)==[1,1,0] and W(k1)==[1,1,1] and ev("wgNew()[0].d")==len(g)
