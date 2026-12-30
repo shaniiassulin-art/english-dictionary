@@ -4,14 +4,14 @@ with sync_playwright() as p:
   b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':844});pg=cx.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)))
   pg.route('**/firestore.googleapis.com/**',lambda r:r.abort());pg.route('**/generativelanguage.googleapis.com/**',lambda r:r.abort())
   pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
-  pg.evaluate("""(()=>{AMS.w={};AMS.js=dayKey();AMS.ka={[dayKey()]:[[],1]};['illness','brain','river','kitchen'].forEach((x,i)=>{const c=DW.find(c=>c.e===x),k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:i<2?2:1,lr:5,pv:2,due:Date.now()-1000,log:[],t:Date.now(),used:[]}});WS=null;const P=jrPlan(dayKey());amSave();jrRun(P.b.find(x=>x.k==='rev'))})()""")
+  pg.evaluate("""(()=>{AMS.w={};AMS.js=dayKey();AMS.ka={[dayKey()]:[[],1]};['illness','brain','river','kitchen'].forEach((x,i)=>{const c=DW.find(c=>c.e===x),k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:i<2?2:1,lr:5,pv:2,due:Date.now()-1000,log:[],t:Date.now(),used:[]}});WS=null;const P=jrPlan(dayKey());amSave();jrRun(P.b.find(x=>x.k==='reva'))})()""")
   pg.wait_for_selector('[data-wmc]');want=[]
   for i in range(4):
     pg.wait_for_selector('[data-wmc]');w=pg.evaluate("AMS.w[WS.list[WS.i]].e");wrong=i==1
     o=[x for x in pg.evaluate("WS.opts[WS.list[WS.i]]") if (x==w)!=wrong][0];s=pg.evaluate("WS.shown.he||WS.shown.en")
     pg.locator(f'[data-wmc="{o}"]').click();pg.wait_for_timeout(750);want.append((w,not wrong,s));pg.click('#wOn');pg.wait_for_timeout(300)
   pg.click('#wBack');pg.wait_for_timeout(500)
-  x=pg.evaluate("(()=>{const x=AMS.jp[dayKey()].b.find(x=>x.k==='rev');return [x.id,!!x.done]})()");assert x[1],x
+  x=pg.evaluate("(()=>{const x=AMS.jp[dayKey()].b.find(x=>x.k==='reva');return [x.id,!!x.done]})()");assert x[1],x
   pg.wait_for_timeout(1200);before=pg.evaluate("JSON.stringify(Object.values(AMS.w).map(w=>[w.st,w.log.length]))")
   def look():
     pg.wait_for_selector(f'[data-jstep="{x[0]}"]');pg.click(f'[data-jstep="{x[0]}"]');pg.wait_for_timeout(500)

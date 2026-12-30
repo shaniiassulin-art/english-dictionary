@@ -5,7 +5,7 @@ page = (src / "template.html").read_text(encoding="utf-8").replace("__DATA__", (
 extra = {}
 for f in sorted((src / "extra").glob("*.json")) if (src / "extra").exists() else []:
     [extra.setdefault(k, {}).update(v) for k, v in __import__("json").loads(f.read_text(encoding="utf-8")).items()]
-page = page.replace("/*__AMIRAM_JS__*/", (src / "amiram.js").read_text(encoding="utf-8") + "\n" + (src / "parts.js").read_text(encoding="utf-8") + "\n(function(){const st=document.createElement('style');st.id='ds-css';st.textContent=" + __import__("json").dumps((src / "design.css").read_text(encoding="utf-8"), ensure_ascii=False) + ";document.head.appendChild(st)})();\n" + (src / "design.js").read_text(encoding="utf-8"))  # the look (src/design.*)
+page = page.replace("/*__AMIRAM_JS__*/", (src / "amiram.js").read_text(encoding="utf-8") + "\n" + (src / "parts.js").read_text(encoding="utf-8") + "\n" + (src / "widget.js").read_text(encoding="utf-8") + "\n(function(){const st=document.createElement('style');st.id='ds-css';st.textContent=" + __import__("json").dumps((src / "design.css").read_text(encoding="utf-8"), ensure_ascii=False) + ";document.head.appendChild(st)})();\n" + (src / "design.js").read_text(encoding="utf-8"))  # the look (src/design.*)
 _am = __import__("json").loads((src / "amiram.json").read_text(encoding="utf-8"))
 _am["xp"] = {}
 for f in sorted((src / "amxpl").glob("*.json")) if (src / "amxpl").exists() else []:

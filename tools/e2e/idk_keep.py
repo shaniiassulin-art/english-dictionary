@@ -16,8 +16,8 @@ with sync_playwright() as p:
     if key: assert any(k.split('___')[0].strip()[:15] in after for k in key),'same sentence'
     assert pg.evaluate("WS.res&&WS.res.ok===false"),'graded wrong'
   # translation step: לא יודעת
-  pg.evaluate("""()=>{AMS.w={};const cs=DW.filter(x=>x.l<=2&&!x.e.includes(' ')&&x.s&&!Array.isArray(x.s)).slice(0,3);cs.forEach(x=>{const kk='c:'+x.id;AMS.w[kk]={k:kk,e:x.e,h:x.h[0],st:0,pv:2,due:0,log:[],t:1,add:1}});
-    WS=null;go({screen:'amw'});wRound(1,Object.keys(AMS.w));draw()}""");pg.wait_for_timeout(2000)
+  pg.evaluate("""()=>{AMS.w={};const cs=DW.filter(x=>x.l<=2&&!x.e.includes(' ')&&x.s&&!Array.isArray(x.s)).slice(0,3);cs.forEach(x=>{const kk='c:'+x.id;AMS.w[kk]={k:kk,e:x.e,h:x.h[0],st:1,lr:3,lv:2,pv:2,due:0,log:[],t:1,add:1}});
+    WS=null;go({screen:'amw'});wRound(3,Object.keys(AMS.w));draw()}""");pg.wait_for_timeout(2000)
   print(pg.inner_text('.screen')[:300])
   pg.locator('#trIdk').click();pg.wait_for_timeout(800);t=pg.inner_text('.screen');print(t[:300])
   assert 'עכשיו את מכירה אותה' in t

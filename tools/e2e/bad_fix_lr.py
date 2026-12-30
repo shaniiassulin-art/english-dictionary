@@ -13,7 +13,7 @@ with sync_playwright() as p:
     r.fulfill(status=200,content_type='application/json',body=body(j))
   pg.route('**/generativelanguage.googleapis.com/**',gem)
   pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200);pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(1200);pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
-  pg.evaluate("""(()=>{EXTRA.than=Object.assign({},EXTRA.than,{trm:'אחי מבוגר [[ממני]].'});AMS.w={};const c=DW.find(c=>c.e==='than');const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:3,pv:2,due:Date.now()+9e7,log:[],t:Date.now(),used:[]};WS=null;go({screen:'amw'});wRound(3,[k])})()""");pg.wait_for_timeout(2500)
+  pg.evaluate("""(()=>{EXTRA.than=Object.assign({},EXTRA.than,{trm:'אחי מבוגר [[ממני]].'});AMS.w={};const c=DW.find(c=>c.e==='than');const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:1,lv:2,pv:2,due:Date.now()+9e7,log:[],t:Date.now(),used:[]};WS=null;go({screen:'amw'});wRound(1,[k])})()""");pg.wait_for_timeout(2500)
   print(pg.inner_text('.screen .am-card')[:200])
   pg.click('#wBadS');pg.wait_for_timeout(2500)
   t=pg.inner_text('.screen .am-card');print(t[:200])

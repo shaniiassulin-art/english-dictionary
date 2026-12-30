@@ -118,7 +118,7 @@ async def main():
       if await E("S.screen")=='amq':await q_drive(60)
       if await E("S.screen")=='amwl':await ws_drive()
     log.append('hub after plan: extra='+str(await E("jrPlan().b.some(x=>x.x)"))+' next='+str(await pg.locator('#jrNext').count()))
-    await go("Object.values(AMS.w).forEach(w=>{if(w.st>=1)w.due=Date.now()+2*DAY});AMS.tm[dayKey()]=200*6e4;AMS.jp[dayKey()].b.forEach(x=>x.done=x.done||Date.now());go({screen:'am'})",400)
+    await go("Object.values(AMS.w).forEach(w=>{if(w.st>=1){w.due=Date.now()+2*DAY;w.lr=5}});AMS.tm[dayKey()]=200*6e4;AMS.jp[dayKey()].b.forEach(x=>x.done=x.done||Date.now());go({screen:'am'})",400)
     log.append('tomorrow btn='+str(await pg.locator('#jrNext').count()))
     await pg.click('#jrNext');await pg.wait_for_timeout(400);log.append('ahead cur:'+await E("jrCurKey()"))
     # simulation

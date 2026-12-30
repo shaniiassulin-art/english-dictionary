@@ -7,7 +7,7 @@ with sync_playwright() as p:
   pg.goto('http://localhost:8765/');pg.wait_for_timeout(1500)
   pg.evaluate("amLoad()");pg.wait_for_timeout(2500)
   pg.evaluate("window.aiRun=async()=>({why:'quota'});window.amTrans=async()=>({h:'תרגום'})")
-  pg.evaluate("""(()=>{AMS.w={};const ks=[];['important','however','significant','despite'].forEach(e=>{const c=DW.find(c=>c.e===e);const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:0,log:[],t:Date.now(),src:'dict:'+c.id};ks.push(k)});go({screen:'amw'});wStart('collect',ks)})()""")
+  pg.evaluate("""(()=>{AMS.w={};const ks=[];['important','however','significant','despite'].forEach(e=>{const c=DW.find(c=>c.e===e);const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:1,lr:3,lv:2,log:[],t:Date.now(),src:'dict:'+c.id};ks.push(k)});go({screen:'amw'});wRound(3,ks)})()""")
   pg.wait_for_timeout(1500)
   print('R1:',T(pg)[:330]);pg.screenshot(path='r1.png')
   # translate word 1, skip check via later
@@ -20,7 +20,7 @@ with sync_playwright() as p:
     if pg.locator('#wOn').count():pg.click('#wOn');pg.wait_for_timeout(600)
   print('counts:',pg.evaluate("wRoundCounts()"),'lr:',pg.evaluate("Object.values(AMS.w).map(w=>lrOf(w))"))
   # switch to round 2 with the 2 done words
-  pg.locator('[data-round="2"]').first.click();pg.wait_for_timeout(800)
+  pg.locator('[data-round="4"]').first.click();pg.wait_for_timeout(800)
   print('R2 page:',T(pg)[:260])
   assert pg.evaluate('WS.phase')=='e2h'  # round 2 is the typed meaning step now (Nov 25)
   print('after skip:',pg.evaluate("[WS&&WS.round,WS&&WS.list.length,wRoundCounts()]"),T(pg)[:200])

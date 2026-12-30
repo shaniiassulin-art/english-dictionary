@@ -33,12 +33,12 @@ export async function api(req) {
   if (b.state && /^\d{4}-\d\d-\d\d$/.test(b.state.day || '') && Array.isArray(b.state.done)) {
     const k = 'state/' + b.state.day, o = await st.get(k, { type: 'json' }), d = b.state.done.slice(0, 12).map(x => x ? 1 : 0);
     if (o && o.n === d.length) o.done.forEach((v, i) => { if (v) d[i] = 1 });
-    await st.setJSON(k, { n: d.length, done: d, m: Math.min(180, Math.max(1, Math.round(+b.state.m || 10))) });
+    await st.setJSON(k, { ...(o && o.n === d.length && o.u ? { u: o.u } : {}), n: d.length, done: d, m: Math.min(180, Math.max(1, Math.round(+b.state.m || 10))) });
   }
   if (b.test && sub) { if (!await st.get(id)) return J({ err: 'nosub' }, 404); const s = await send(sub, { title: 'ככה תיראה ההתראה 🔔', body: 'לחיצה פותחת את המסע היומי', url: '/?part=now', tag: 'test' }, await keys(st)); return J({ ok: s < 300 ? 1 : 0, status: s }) }
   /* the hours of today's parts, after they were divided again */
   const c = await st.get('cfg', { type: 'json' }); if (!c || !c.on) return J({ ok: 1 });
-  const { day, min } = local(new Date(), c.tz), P = await plan(st, c, day, min), S = await st.get('state/' + day, { type: 'json' });
+  const { day, min } = local(new Date(), c.tz), P = await plan(st, c, day, min), S = await dayState(st, c, day);
   return J({ ok: 1, day, k: c.ts.join(), times: times(c, P, openParts(S, c.ts.length)) });
 }
 export function local(now, tz) {
@@ -51,6 +51,61 @@ const r5 = m => Math.round(m / 5) * 5;
 async function plan(st, cfg, day, min) {
   const k = cfg.ts.join(), P = await st.get('plan/' + day, { type: 'json' }); if (P && P.k === k) return P;
   const a = cfg.ts.map(mn).filter(m => m > min - 20); return { k, next: a.length ? a[0] : null, T: null, f: null, re: 0 };
+}
+/* answers from the widget that the site hasn't taken in yet: wa/<question id> = {i,c,t,ms,q}; their time counts for the day's parts right away */
+export async function answers(st) { const L = []; for (const b of (await st.list({ prefix: 'wa/' })).blobs) { const x = await st.get(b.key, { type: 'json' }); if (x) L.push(x) } return L }
+const H5 = 5 * 3600e3;
+async function dayState(st, cfg, day, A) {
+  let S = await st.get('state/' + day, { type: 'json' }); const n = cfg.ts.length; A = (A || await answers(st)).filter(x => local(new Date(x.t - H5), cfg.tz).day === day);
+  if (!A.length && (!S || S.n === n)) return S;
+  if (!S || S.n !== n) { const Q = await st.get('wq', { type: 'json' }); S = { n, m: Q && Q.n === n && Q.m || 10, done: Array(n).fill(0) } }
+  const u = Array.from({ length: n }, (_, i) => S.done[i] ? S.m * 6e4 : (S.u || [])[i] || 0); let ms = A.reduce((a, x) => a + (x.ms || 0), 0);
+  for (let i = 0; i < n && ms > 0; i++) if (!S.done[i]) { const g = Math.min(ms, Math.max(0, S.m * 6e4 - u[i])); u[i] += g; ms -= g; if (u[i] >= S.m * 6e4 - 1) S.done[i] = 1 }
+  return { ...S, u };
+}
+const str = (x, n) => String(x == null ? '' : x).slice(0, n);
+const cleanQ = x => x && Array.isArray(x.o) && x.o.length === 4 && x.a >= 0 && x.a < 4 ? { k: str(x.k, 120), s: +x.s || 0, t: x.t === 'he' ? 'he' : 'en', q: str(x.q, 400), o: x.o.map(o => str(o, 40)), w: (Array.isArray(x.w) ? x.w : []).slice(0, 4).map(o => str(o, 40)), a: +x.a, en: str(x.en, 400), he: str(x.he, 400), e: str(x.e, 60), m: str(x.m, 120), kn: x.kn ? 1 : 0 } : null;
+const cleanItem = x => { const q = cleanQ(x); return q && /^[\w-]{5,60}$/.test(x.i || '') && /^\d{4}-\d\d-\d\d$/.test(x.d || '') ? { i: x.i, d: x.d, ...q } : null };
+const cleanGrp = x => x && /^[\w-]{5,60}$/.test(x.g || '') && Array.isArray(x.v) ? { g: x.g, b: Math.max(0, Math.min(99, +x.b || 0)), r: x.r === 2 ? 2 : 1, n: x.n ? 1 : 0, v: x.v.slice(0, 3).map(cleanQ).filter(Boolean) } : null;
+/* the questions left, in order: the reviews, then the new words' round 1, then round 2 once round 1 is all right. A miss comes again at the end of its round with its next question */
+function queue(Q, A, day) {
+  const by = new Map(A.map(x => [x.i, x])), rev = (Q.items || []).filter(x => x.d <= day && !by.has(x.i)), R = { 1: [], 2: [] }; let typed = 0;
+  for (const g of Q.L || []) { if (!g.v.length) continue; let n = g.b, ok = false, last = 0; for (; by.has(g.g + '_' + n); n++) { const x = by.get(g.g + '_' + n); last = x.t; if (x.c === x.q.a) ok = true } if (ok) { if (g.r === 2) typed++; continue }
+    R[g.r].push({ i: g.g + '_' + n, r: g.r, nw: g.r === 1 && g.n && n === g.b ? 1 : 0, last, ...g.v[n % g.v.length] }) }
+  const s = L => L.sort((a, b) => a.last - b.last); return { rev, r1: s(R[1]), r2: s(R[2]), typed };
+}
+/* the widget: GET = the questions left for today + where the day stands; POST {a:[{i,c,t,ms}]} = answers. The site: GET ?take=1 = the answers, POST {ack,pub} = taken in + the new questions */
+export async function widget(req, now = new Date()) {
+  const st = mk(), url = new URL(req.url), cfg0 = await st.get('cfg', { type: 'json' });
+  if (req.method === 'POST') {
+    const txt = await req.text(); if (txt.length > 300000) return J({ err: 'big' }, 413); let b; try { b = JSON.parse(txt) } catch { return J({ err: 'json' }, 400) }
+    if (Array.isArray(b.a)) { const Q = await st.get('wq', { type: 'json' }), find = i => { const q = (Q && Q.items || []).find(x => x.i === i); if (q) return q; const m = /^(.+)_(\d+)$/.exec(String(i || '')), g = m && (Q && Q.L || []).find(x => x.g === m[1] && x.v.length); return g && +m[2] >= g.b && +m[2] < g.b + 60 ? { i, r: g.r, ...g.v[+m[2] % g.v.length] } : null }; let n = 0;
+      for (const x of b.a.slice(0, 60)) { const q = find(x && x.i), c = +(x && x.c); if (!q || !(c >= 0 && c < 4)) continue; const t = Math.min(now.getTime(), Math.max(now.getTime() - 3 * 864e5, +x.t || now.getTime())); await st.setJSON('wa/' + q.i, { i: q.i, c, t, ms: Math.min(6e4, Math.max(0, +x.ms || 0)), q }, { onlyIfNew: true }); n++ } if (!b.pub) return status(st, cfg0, now) }
+    const p = b.pub;
+    if (p && Array.isArray(p.items) && /^\d{4}-\d\d-\d\d$/.test(p.day || '')) {
+      const n = Math.min(12, Math.max(1, +p.n || 6)), m = Math.min(180, Math.max(1, Math.round(+p.m || 10))), u = Array.from({ length: n }, (_, i) => Math.max(0, +(p.u || [])[i] || 0)), k = 'state/' + p.day, o = await st.get(k, { type: 'json' });
+      const c = cleanCfg({ ts: p.ts, tz: p.tz, on: 0 });
+      await st.setJSON('wq', { items: p.items.slice(0, 160).map(cleanItem).filter(Boolean), n, m, day: p.day, ts: c && c.ts, tz: c && c.tz, L: (Array.isArray(p.L) ? p.L : []).slice(0, 60).map(cleanGrp).filter(Boolean), sort: +p.sort || 0, typ: +p.typ || 0, na: +p.na || 0, rev: +p.rev || 0 });
+      const same = o && o.n === n, uu = u.map((v, i) => Math.max(v, same && o.u && o.u[i] || 0));
+      await st.setJSON(k, { n, m, u: uu, done: uu.map((v, i) => v >= m * 6e4 - 1 || (same && o.done[i]) ? 1 : 0) });
+      for (const i of (Array.isArray(b.ack) ? b.ack : []).slice(0, 400)) if (/^[\w-]{5,60}$/.test(i)) await st.delete('wa/' + i);
+    }
+    return J({ ok: 1 });
+  }
+  if (req.method !== 'GET') return J({ err: 'method' }, 405);
+  if (url.searchParams.get('take')) return J({ answers: await answers(st) });
+  return status(st, cfg0, now);
+}
+/* step: rev (choosing reviews) · new (new words, choosing) – both in the widget; sort · choose (no ready question) · typ · rest = to do in the app; done */
+async function status(st, cfg0, now) {
+  const A = await answers(st), Q = await st.get('wq', { type: 'json' }); if (!Q) return J({ ready: 0 });
+  const cfg = cfg0 || { ts: Q.ts || ['09:00'], tz: Q.tz || 'Asia/Jerusalem', on: false }, day = local(new Date(now.getTime() - H5), cfg.tz).day, n = cfg.ts.length, S = await dayState(st, cfg, day, A), same = Q.day === day;
+  const W = queue(Q, A, day), O = openParts(S, n), m = S ? S.m : Q.m, f = O.length ? O[0] : -1, P = cfg.on ? await plan(st, cfg, day, local(now, cfg.tz).min) : null, T = P ? times(cfg, P, O) : cfg.ts;
+  const sort = same ? Q.sort || 0 : -1, L = [...W.rev, ...(W.r1.length ? W.r1 : W.r2)], nl = W.r1.length + W.r2.length;
+  const typ = Q.typ + W.typed + W.r2.length;
+  const app = [...(sort ? [['sort', sort]] : []), ...(Q.na ? [['choose', Q.na]] : []), ...(typ || sort ? [['typ', typ]] : []), ...(Q.rev || typ ? [['rest', Q.rev]] : [])];
+  const step = W.rev.length ? 'rev' : nl ? 'new' : app.length ? app[0][0] : 'done';
+  return J({ ready: 1, day, n, m, part: f + 1, leftMin: f < 0 ? 0 : Math.max(0, Math.ceil((m * 6e4 - ((S && S.u || [])[f] || 0)) / 6e4)), doneParts: n - O.length, next: O.length > 1 ? [O[1] + 1, T[O[1]]] : null, step, left: W.rev.length + nl, app, items: L.slice(0, 24).map(({ i, t, q, o, a, en, he, e, m, r, nw }) => ({ i, t, q, o, a, en, he, e, m, r: r || 0, nw: nw || 0 })) });
 }
 const openParts = (S, n) => Array.from({ length: n }, (_, i) => i).filter(i => !(S && S.n === n && S.done[i]));
 /* the hour of every part as it stands now – shown on the journey page */
@@ -66,7 +121,7 @@ export async function tick(now = new Date()) {
   const st = mk(), cfg = await st.get('cfg', { type: 'json' }); if (!cfg || !cfg.on) return { sent: 0 };
   const { day, min } = local(now, cfg.tz), n = cfg.ts.length, t = cfg.ts.map(mn), end = t[n - 1], P = await plan(st, cfg, day, min); let sent = 0;
   if (P.next === null || min < P.next) return { sent: 0 };
-  const S = await st.get('state/' + day, { type: 'json' }), O = openParts(S, n), ok = S && S.n === n, save = () => st.setJSON('plan/' + day, P); if (!O.length) return { sent: 0 };
+  const S = await dayState(st, cfg, day), O = openParts(S, n), ok = S && S.n === n, save = () => st.setJSON('plan/' + day, P); if (!O.length) return { sent: 0 };
   const f = O[0], last = P.next >= end, T = min - P.next > 20 ? min : P.next;
   if (T - end > 20) { P.next = null; await save(); return { sent: 0 } }
   if (!last && T < t[f]) { P.next = t[f]; await save(); return { sent: 0 } }

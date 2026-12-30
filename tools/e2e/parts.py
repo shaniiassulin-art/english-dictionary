@@ -22,7 +22,7 @@ with sync_playwright() as p:
     ev("AMS.pn={ts:ptCfg().ts,on:1,t:5};ptTick(5*6e4)");assert 300000<=ev('ptDay().u')[3]<=345000
     ev("ptTick(5*6e4)");pg.wait_for_timeout(1200);assert not pg.locator('#ptEnd').is_visible();assert API and API[-1]['state']['done']==[0,0,0,1,0,0],API[-1:]
     # answered page: still waits; next word: the window
-    pg.fill('#gsIn',ev("AMS.w[WS.list[WS.i]].h.split(',')[0]"));pg.locator('#gsGo').click();pg.wait_for_timeout(900);assert not pg.locator('#ptEnd').is_visible()
+    pg.locator(f'''[data-wmc="{ev("AMS.w[WS.list[WS.i]].e")}"]''').click();pg.wait_for_timeout(900);assert not pg.locator('#ptEnd').is_visible()
     pg.locator('#wOn').click();pg.wait_for_timeout(900);assert pg.locator('#ptEnd').is_visible();print(pg.locator('#ptEnd').inner_text());pg.screenshot(path='/tmp/p2.png')
     pg.locator('#ptStop').click();pg.wait_for_timeout(600);assert ev('S.screen')=='am' and pg.locator('.pt-row .done').count()==1 and ev('!!WS')
     # settings
