@@ -42,17 +42,20 @@ export function local(now, tz) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
 }
-/* every 5 minutes: a part whose time has come (up to 20 minutes ago), isn't done and wasn't sent yet */
+/* every 5 minutes: at each hour that has come (up to 20 minutes ago, once) – the FIRST part not done yet; at the day's last hour – all the parts left.
+   Nothing when she is ahead (every part up to this hour is done). */
 export async function tick(now = new Date()) {
   const st = mk(), cfg = await st.get('cfg', { type: 'json' }); if (!cfg || !cfg.on) return { sent: 0 };
   const { day, min } = local(now, cfg.tz), n = cfg.ts.length, due = cfg.ts.map((t, i) => ({ t, i, d: min - (+t.slice(0, 2) * 60 + +t.slice(3)) })).filter(x => x.d >= 0 && x.d < 20);
   if (!due.length) return { sent: 0 };
   const S = await st.get('state/' + day, { type: 'json' }); let sent = 0;
   for (const x of due) {
-    if (S && S.n === n && S.done[x.i]) continue;
+    const ok = S && S.n === n, open = Array.from({ length: n }, (_, i) => i).filter(i => !(ok && S.done[i])), f = open[0], all = x.i === n - 1 && open.length > 1;
+    if (f === undefined || f > x.i) continue;
     const r = await st.set(`sent/${day}/${x.i}-${x.t.replace(':', '')}`, '1', { onlyIfNew: true }); if (r && r.modified === false) continue;
-    const left = S && S.n === n ? S.done.filter(v => !v).length : n, k = await keys(st);
-    const p = { title: `חלק ${x.i + 1} מתוך ${n}${S ? ` · ${S.m} דקות` : ''}`, body: left === 1 ? 'החלק האחרון להיום – לחצי כדי להתחיל' : 'המסע היומי מחכה לך – לחצי כדי להתחיל', url: `/?part=${x.i + 1}`, tag: 'journey' };
+    const k = await keys(st);
+    const p = all ? { title: `נשארו ${open.length} חלקים להיום${ok ? ` · ${S.m * open.length} דקות` : ''}`, body: `${open.length === n ? 'כל החלקים של היום' : 'חלקים ' + open.map(i => i + 1).join(', ')} – לחצי כדי להשלים את כולם ברצף`, url: '/?part=all', tag: 'journey' }
+      : { title: `חלק ${f + 1} מתוך ${n}${ok ? ` · ${S.m} דקות` : ''}`, body: open.length === 1 ? 'החלק האחרון להיום – לחצי כדי להתחיל' : f < x.i ? 'החלק הזה עוד לא בוצע – לחצי כדי להתחיל' : 'המסע היומי מחכה לך – לחצי כדי להתחיל', url: `/?part=${f + 1}`, tag: 'journey' };
     for (const b of (await st.list({ prefix: 'sub/' })).blobs) {
       const sub = await st.get(b.key, { type: 'json' }); if (!sub) continue;
       try { const s = await send(sub, p, k); if (s === 404 || s === 410) await st.delete(b.key); else if (s < 300) sent++; else console.log('push status', s) } catch (e) { console.log('push error', e && e.message) }

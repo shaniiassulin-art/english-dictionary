@@ -33,4 +33,11 @@ with sync_playwright() as p:
     # message from the service worker while the app is open on another page
     ev("go({screen:'home'})");pg.wait_for_timeout(300);ev("ptEnter('3')");pg.wait_for_timeout(5500);print(ev('S.screen'));assert ev('S.screen')=='amwl' and ev('PTA')[1]==2 and pg.locator('#ptChip').is_visible()  # goes on with the open round
     k=ev('WS.list[WS.i]');ev("ptEnter('2')");pg.wait_for_timeout(1500);assert ev('S.screen')=='amwl' and ev('WS.list[WS.i]')==k and ev('PTA')[1]==1
+    # no part opened: the first one not done, whatever the hour
+    ev("PTA=null;ptDay().u=[9e9,0,9e9,0];0");assert ev('ptCur(ptDay())')==1
+    # the day's last notification: all the parts left in a row, one window at the end
+    ev("ptEnter('all')");pg.wait_for_timeout(600);print(pg.locator('#ptChip').text_content());assert '2 חלקים · עוד 30' in pg.locator('#ptChip').text_content()
+    ev("go({screen:'am'})");pg.wait_for_timeout(400);print(pg.locator('.pt-h').inner_text(),'|',pg.locator('#jrGo').text_content());pg.screenshot(path='/tmp/p4.png');assert 'כל החלקים שנשארו' in pg.locator('#jrGo').text_content()
+    ev("ptTick(15*6e4)");pg.wait_for_timeout(500);assert not pg.locator('#ptEnd').is_visible() and ev('PTA')[1]==3
+    ev("ptTick(15*6e4)");pg.wait_for_timeout(500);assert 'את כל החלקים' in pg.locator('#ptEnd').inner_text()
     assert not E,E;print('OK');b.close()
