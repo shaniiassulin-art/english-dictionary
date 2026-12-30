@@ -45,11 +45,12 @@ function wgSeed(){if(JVR||!WS||!WS.list||WS.res)return;const k=WS.list[WS.i],w=A
   else{const tg=(wSM(w)||{}).tag;if(tg==null)return;WS.sd={k,task:'mc'};if(!(w.rv&&w.rv.st===tg&&w.rv.en===it.en))w.rv={st:tg,en:it.en,he:it.he||'',src:it.src||'bank',lab:it.lab||''};if(it.he)TRC[it.en.toLowerCase()]=TRC[it.en.toLowerCase()]||{h:it.he,src:'הספר'};WS.cur=Object.assign({k},w.rv)}}
 const wgSd=w=>WS&&!WS.res&&WS.sd&&WS.sd.k===wK(w)?WS.sd:null;
 /* ---- an answer given in the site leaves the widget at once ---- */
-let WGOFF=(()=>{try{const a=JSON.parse(LS.get('dictWgOff')||'null');return a&&a.day===dayKey()?a.ids:[]}catch(e){return []}})(),WGOT=0,WGFULL=0,WGPB=0;
+/* WGOK = in this visit the account was read and the widget got its questions. Before that this device may hold old or no data (a browser with empty storage), and must not replace the widget's questions */
+let WGOK=false,WGOFF=(()=>{try{const a=JSON.parse(LS.get('dictWgOff')||'null');return a&&a.day===dayKey()?a.ids:[]}catch(e){return []}})(),WGOT=0,WGFULL=0,WGPB=0;
 const wgOffSave=()=>LS.set('dictWgOff',JSON.stringify({day:dayKey(),ids:WGOFF}));
-function wgOffBody(){const D=ptDay(),nd=wgRevs().filter(w=>!WGC[wgId(wK(w),w)]).length;const o={day:dayKey(),ids:WGOFF.slice(-300),n:D.n,m:D.m,u:D.u,rev:wgNwR().length,na:nd,nar:nd};if(WGP&&WGP.ty!=null){o.typ=WGP.ty+wgTyR().length;o.tn=WGP.ty}return JSON.stringify({off:o})}
+function wgOffBody(){const D=ptDay();if(!WGOK)return JSON.stringify({off:{day:dayKey(),ids:WGOFF.slice(-300),n:D.n,m:D.m,u:D.u}});const nd=wgRevs().filter(w=>!WGC[wgId(wK(w),w)]).length;const o={day:dayKey(),ids:WGOFF.slice(-300),n:D.n,m:D.m,u:D.u,rev:wgNwR().length,na:nd,nar:nd};if(WGP&&WGP.ty!=null){o.typ=WGP.ty+wgTyR().length;o.tn=WGP.ty}return JSON.stringify({off:o})}
 async function wgOff(){WGOT=0;if(!window.BOOTED||!AMD||JVR)return;if(WGPB||WGBUSY){WGOT=setTimeout(wgOff,700);return}
-  if(WGFULL){WGFULL=0;try{await wgPub([]);WGOFF=[];wgOffSave()}catch(e){WGFULL=1}return}
+  if(WGFULL){if(!WGOK)return;/* the next wgSync sends everything */WGFULL=0;try{await wgPub([]);WGOFF=[];wgOffSave()}catch(e){WGFULL=1}return}
   const n=WGOFF.length;if(!n)return;try{const r=await fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:wgOffBody(),keepalive:true});if(r.ok){WGOFF=WGOFF.slice(n);wgOffSave()}}catch(e){}}
 {const a0=wAfter;wAfter=function(w,ok){const live=!JVR&&WS&&!WS.wgA&&wLive(w),rv=live&&WS.mode==='rev'&&!WS.perWord,id=rv?wgId(wK(live),live):'';const r=a0.apply(this,arguments);
   if(live){try{if(id){if(!WGOFF.includes(id))WGOFF.push(id);wgOffSave()}else WGFULL=1;if(!WGOT)WGOT=setTimeout(wgOff,id?300:2500)}catch(e){}}return r}}
@@ -98,7 +99,7 @@ async function wgSync(force){if(WGBUSY||(!force&&Date.now()-WGT<45e3)||!AMD||!wi
     if(n){const t0=amNow()-8*DAY;for(const q in AMS.wga)if(AMS.wga[q]<t0)delete AMS.wga[q];AMS.t=amNow();const P=(AMS.jp||{})[dayKey()],s=P&&P.b.find(b=>b.k==='rev'&&!b.bo);if(P)P.t=amNow();
       if(s&&!s.done&&!(WS&&WS.jr===s.id&&WS.i<WS.list.length)&&!wDue().length)jrFinish(s.id);wgNew().forEach(x=>{if(Array.isArray(x.ws)&&x.d>=x.n&&!jsNeed(x)&&!jnPend(x).length&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length))jrFinish(x.id)});amSave();amToast(n===1?'✓ נקלטה תשובה מהווידגט':`✓ נקלטו ${n} תשובות מהווידגט`);
       if(S.screen==='am'||S.screen==='wgt'||(S.screen==='amwl'&&!(WS&&WS.res)))draw()}
-    await wgPub(A.map(x=>x.i));WGERR='';return true}catch(e){WGERR=String(e&&e.message||e);console.warn('widget',e)}finally{WGBUSY=0;if(S.screen==='wgt'&&!$('amSheet'))draw()}}
+    await wgPub(A.map(x=>x.i));WGERR='';WGOK=true;return true}catch(e){WGERR=String(e&&e.message||e);console.warn('widget',e)}finally{WGBUSY=0;if(S.screen==='wgt'&&!$('amSheet'))draw()}}
 /* the questions answered on the widget (Dec 30, her request), oldest first – today's, else those of the last day it was used. An answer from the widget is told by its time (AMS.wga) */
 function wgAns(){const T=new Set(Object.values(AMS.wga||{}));if(!T.size)return [];const t0=dayKey(),D=[...T].some(t=>dayKey(t)===t0)?t0:dayKey(Math.max(...T)),seen=new Set();
   return ((AMS.jp||{})[D]||{b:[]}).b.filter(b=>b.k==='rev'||b.k==='new').flatMap(b=>jvList(b)).filter(e=>{const i=e.k+'|'+e.lt;if(!T.has(e.lt)||seen.has(i))return false;seen.add(i);return true}).sort((a,b)=>a.lt-b.lt)}
@@ -135,5 +136,5 @@ function wgPage(){if(!AMD)return amLoading();const Z=wgSteps(),c=Z.find(z=>z.n),
   const f=()=>{if(!window.BOOTED)return setTimeout(f,60);amLoad().then(()=>{go({screen:'wgt'});const w=()=>{if(stop||S.screen!=='wgt')return;if((!['ok','error'].includes(SYNC.state)||WGBUSY||!WGP&&!WGERR)&&Date.now()-t0<7000)return setTimeout(w,200);const c=wgSteps().find(z=>z.n);if(c&&!c.w)wgRun(c)};setTimeout(w,500)}).catch(()=>go({screen:'am'}))};f()})();
 (function(){const d0=draw;draw=function(){const r=d0.apply(this,arguments);if(S.screen==='am'||S.screen==='wgt')setTimeout(()=>wgSync(),400);return r};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){/* until the account has answered – once was not enough on a slow connection */let n=0;const f=async()=>{if(document.visibilityState!=='visible'||++n>20)return;if(!(await wgSync(1)))setTimeout(f,1500)};setTimeout(f,600)}
-    else if(window.BOOTED&&AMD){/* leaving: the small message goes out even while the phone puts the page to sleep */try{if(WGP||WGOFF.length)fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:wgOffBody(),keepalive:true}).then(r=>{if(r.ok){WGOFF=[];wgOffSave()}}).catch(()=>{})}catch(e){}if(!WGBUSY)wgPub([]).catch(()=>{})}});
+    else if(window.BOOTED&&AMD){/* leaving: the small message goes out even while the phone puts the page to sleep */const ok=WGOK;try{if(ok||WGOFF.length)fetch('/api/widget',{method:'POST',headers:{'content-type':'application/json'},body:wgOffBody(),keepalive:true}).then(r=>{if(r.ok){WGOFF=[];wgOffSave()}}).catch(()=>{})}catch(e){}if(ok&&!WGBUSY)wgPub([]).catch(()=>{});WGOK=false}});
   let n=0;const f=()=>{if(++n>40)return;if(SYNC.state==='ok'&&window.BOOTED){if(!AMD)amLoad().then(()=>wgSync(1)).catch(()=>{});else wgSync(1)}else setTimeout(f,1500)};setTimeout(f,3000)})();
