@@ -1552,7 +1552,7 @@ function enterWord(j){Q.i=j;const s=(Q.st||{})[j],w=Q.list[j];Object.assign(Q,bl
   if(!s&&w&&(Q.marks||{})[w.id])Object.assign(Q,{stage:'pick',opts:buildOpts(w),sel:[],checked:true,old:true})}
 function goTo(j){if(j<0||j>=Q.list.length)return;Q.st=Q.st||{};Q.st[Q.i]=curState();enterWord(j);saveQ();draw();window.scrollTo(0,0);if(!Q.checked)autoSay()}
 function recount(){const m=Q.marks||{};Q.score=(Q.base||0)+Q.list.filter(w=>m[w.id]==='y').length;Q.mist=Q.list.filter(w=>m[w.id]==='n')}
-function qMark(v){const w=Q.list[Q.i];/* the learning rounds' quiz (JW…): the mark only moves the word in the rounds – the dictionary gets ✓ when it finishes all 4 */if(!/^JW/.test(String(Q.key||'')))setKnow(w.id,v);Q.marks=Q.marks||{};Q.marks[w.id]=v;recount();
+function qMark(v){const w=Q.list[Q.i];/* the learning rounds' quiz (JW…): the mark only moves the word in the rounds – the dictionary gets ✓ when it finishes all 4 */if(!/^JW/.test(String(Q.key||'')))setKnow(w.id,v);if(/^JS/.test(String(Q.key||''))&&typeof jsMarked==='function')jsMarked(w.id);Q.marks=Q.marks||{};Q.marks[w.id]=v;recount();
   /* marked before answering: open the answer (options with the right ones, tip, notes) as if checked, and stay on the word */
   if(!Q.checked&&!V.on){if(!Q.opts)Q.opts=buildOpts(w);Q.stage='pick';Q.sel=[];Q.checked=true;Q.skip=true;Q.sent=Q.sent;saveQ();draw();window.scrollTo(0,0);meanSay(w.e);return false}
   return qNext()}

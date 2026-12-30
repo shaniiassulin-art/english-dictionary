@@ -27,7 +27,9 @@ if(AMS.ar&&AMS.ar!==AR0){AMS.ar=AR0;LS.set('dictAm',JSON.stringify(AMS))}
 function jpMerge(p,q){if(!p||!Array.isArray(p.b))return q;if(!q||!Array.isArray(q.b))return p;const nw=(q.t||0)>(p.t||0)?q:p,ol=nw===p?q:p;const byId={};ol.b.forEach(x=>{if(x&&x.id)byId[x.id]=x});
   const b=nw.b.map(x=>{const y=x&&byId[x.id];if(!y)return x;const z={...x};z.d=Math.max(x.d||0,y.d||0);z.used=Math.max(x.used||0,y.used||0);z.go=Math.max(x.go||0,y.go||0)||x.go||y.go||0;
     /* a step really finished on the other copy stays finished (a step skipped there may come back on by itself) */if(!x.done&&y.done&&!y.skip&&!(x.k==='rev2'||x.k==='new'||(x.rl||0)>y.done))z.done=y.done;
-    for(const f of ['qs','ws','theme','qt0','qv'])if(z[f]==null&&y[f]!=null)z[f]=y[f];return z});return{...nw,b}}
+    for(const f of ['qs','ws','theme','qt0','qv'])if(z[f]==null&&y[f]!=null)z[f]=y[f];
+    /* sorting done on either copy stays (Dec 31): the words that were sorted stay the step's words */if(x.k==='new'){const sx=x.sorted||(x.srt||[]).length,sy=y.sorted||(y.srt||[]).length;if(sy&&!sx&&Array.isArray(y.ws)&&!(x.d>y.d)){for(const f of ['ws','srt','sorted','srn','carry'])if(y[f]!=null)z[f]=y[f]}else if(sx&&sy){z.srt=[...new Set([...(x.srt||[]),...(y.srt||[])])];if(!z.srt.length)delete z.srt;z.sorted=x.sorted||y.sorted;z.srn=Math.max(x.srn||0,y.srn||0)}}
+    return z});return{...nw,b}}
 function amMerge(a,b){a=a||{};b=b||{};const o={a:{},w:{},n:(b.t||0)>(a.t||0)?b.n||a.n||8:a.n||b.n||8,nd:{},na:(b.t||0)>(a.t||0)?(b.na??a.na):(a.na??b.na),sch:(b.sch&&(!a.sch||b.sch.t>a.sch.t))?b.sch:a.sch,t:Math.max(a.t||0,b.t||0),ar:(a.ar||b.ar)?AR0:0};
   for(const s of [a.a||{},b.a||{}])for(const k in s){const x=s[k],y=o.a[k];
     if(!y){o.a[k]=JSON.parse(JSON.stringify(x));continue}
@@ -41,7 +43,7 @@ function amMerge(a,b){a=a||{};b=b||{};const o={a:{},w:{},n:(b.t||0)>(a.t||0)?b.n
   o.js=[a.js,b.js].filter(Boolean).sort()[0];o.tm={};for(const x of [a.tm||{},b.tm||{}])for(const k in x)o.tm[k]=Math.max(o.tm[k]||0,x[k]);o.tx={};for(const x of [a.tx||{},b.tx||{}])for(const k in x)o.tx[k]=Math.max(o.tx[k]||0,x[k]);
   /* day plans: the newer plan gives the steps, but each step keeps the progress made on either device (counts, minutes, started / done) – a device with an old copy that only touched the plan (a skip, a relit step, an extra step) must not erase progress */
   o.jp={};for(const x of [a.jp||{},b.jp||{}])for(const k in x){const y=o.jp[k];o.jp[k]=y?jpMerge(y,x[k]):x[k]}
-  for(const f of ['ls','hc','rd','ex','wpa','uw','ka','wga']){o[f]={};for(const s of [a[f]||{},b[f]||{}])for(const k in s){const v=s[k],w=o[f][k],tv=Array.isArray(v)?v[1]:v&&v.t||v,tw=Array.isArray(w)?w[1]:w&&w.t||w;if(w===undefined||(tv||0)>(tw||0))o[f][k]=v}}
+  for(const f of ['ls','hc','rd','ex','wpa','uw','ka','wga','so']){o[f]={};for(const s of [a[f]||{},b[f]||{}])for(const k in s){const v=s[k],w=o[f][k],tv=Array.isArray(v)?v[1]:v&&v.t||v,tw=Array.isArray(w)?w[1]:w&&w.t||w;if(w===undefined||(tv||0)>(tw||0))o[f][k]=v}}
   if(o.ar)for(const k in o.ex)if((o.ex[k].t||0)<=o.ar)delete o.ex[k];
   /* the open learning round / question session, so another device goes on from the same place (newest wins) */
   /* the answered pages of the last journey steps (Dec 25): both devices' answers together */
@@ -1597,7 +1599,7 @@ function jnBatch(x){if(!x)return [];if(!Array.isArray(x.ws)){const n=Math.max(0,
     /* words she already sorted on an earlier day and didn't start come first (Dec 17) */const sw=wSortedWait().slice(0,n);
     jnSet(x,sw.map(k=>AMS.w[k]).concat(n-sw.length>0?jnFirst(wQueue(n*6+60).filter(w=>!sw.includes(wK(w))),n-sw.length):[]));if(sw.length)x.srt=[...new Set([...(x.srt||[]),...sw])]}
   /* a batch chosen before this (nothing started, nothing sorted in it) takes the waiting sorted words first */
-  else if(!x.done&&!x.sorted&&!(x.srt||[]).length&&!x.ws.some(k=>(AMS.w[k]||{}).st>=1)){const n=x.ws.length,sw=wSortedWait(x.ws).slice(0,n);if(sw.length){const keep=x.ws.filter(k=>!sw.includes(k)).slice(0,Math.max(0,n-sw.length));x.ws=sw.concat(keep);x.srt=sw.slice()}}
+  else if(!x.done&&!x.sorted&&!(x.srt||[]).length&&!x.ws.some(k=>(AMS.w[k]||{}).st>=1)){const n=x.ws.length,SS=wSortedSet(),sw=x.ws.some(k=>SS.has(k))?[]:wSortedWait(x.ws).slice(0,n);if(sw.length){const keep=x.ws.filter(k=>!sw.includes(k)).slice(0,Math.max(0,n-sw.length));x.ws=sw.concat(keep);x.srt=sw.slice()}}
   /* words whose learning started but didn't finish (an earlier day, another batch) continue here – never orphaned, never in the reviews */
   if(!x.done){const add=wCarry().filter(k=>!x.ws.includes(k));if(add.length){x.ws=add.concat(x.ws);x.carry=(x.carry||[]).concat(add);amSave()}}
   return x.ws}
@@ -1683,13 +1685,15 @@ const jsFresh=x=>jnBatch(x).filter(k=>{const w=AMS.w[k],c=jnCard(k);return w&&w.
 /* Dec 17 (her report: she sorted 12 words yesterday, didn't start learning, and today was asked to sort them again): sorting is remembered per word –
    a word sorted in any new-words step (its x.srt, or every word of an older step marked x.sorted, or w.srt) is never sorted again */
 function wSortedSet(){const S=new Set();for(const P of Object.values(AMS.jp||{}))for(const b of (P&&P.b)||[])if(b&&b.k==='new'&&Array.isArray(b.ws)){(b.srt||(b.sorted?b.ws:[])).forEach(k=>S.add(k))}
-  for(const [k,w] of Object.entries(AMS.w||{}))if(w&&w.srt)S.add(k);return S}
+  /* Dec 31 (her report – sorted yesterday and it was lost): every mark in the sorting is kept by itself (AMS.so, joined from all devices, never replaced); and a word marked ✗ after it was put in a batch was sorted, also when the step's own list was lost */for(const k in AMS.so||{})S.add(k);
+  for(const [k,w] of Object.entries(AMS.w||{})){if(!w)continue;if(w.srt){S.add(k);continue}if(w.st===0&&w.add&&!S.has(k)){const c=jnCard(k),m=c&&KNOW[c.id];if(m&&m[0]==='n'&&m[1]>w.add&&m[1]>Date.now()-30*DAY)S.add(k)}}return S}
+function jsMarked(id){if(!AMS)return;AMS.so=AMS.so||{};AMS.so['c:'+id]=amNow();amSave()}
 /* sorted words still waiting for learning (not started, not ✓) – they come first in a new batch */
 function wSortedWait(ex){const S=wSortedSet();return [...S].filter(k=>{const w=AMS.w[k],c=jnCard(k);return w&&w.st===0&&c&&!isY(c)&&!(ex||[]).includes(k)})}
 const jsToSort=x=>{if(x.sorted&&!x.srt)return [];const S=wSortedSet();return jsFresh(x).filter(k=>!(x.srt||[]).includes(k)&&!S.has(k))};
 const jsNeed=x=>jsToSort(x).length>0;
 function jsStart(x){const key=jsKey(x),m=S.mode;S.mode='read';try{if(SESS[key]&&SESS[key].kind==='quiz')resumeQuiz(key);else{const L=jsToSort(x).map(jnCard).filter(Boolean);if(!L.length){x.sorted=amNow();x.srt=jsFresh(x);amSave();return draw()}startQuiz(shuffle(L),'מיון המילים של היום','amnw',key)}}finally{S.mode=m}}
-function jsSorted(x){const ts=jsToSort(x);x.sorted=amNow();x.srt=[...new Set([...(x.srt||[]),...ts])];ts.forEach(k=>{const w=AMS.w[k];if(w)w.srt=amNow()});jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wLog(w,'known',1,0);wMaster(w);jrCount(x.id)}});
+function jsSorted(x){const ts=jsFresh(x).filter(k=>!(x.srt||[]).includes(k));x.sorted=amNow();x.srt=[...new Set([...(x.srt||[]),...ts])];ts.forEach(k=>{const w=AMS.w[k];if(w)w.srt=amNow()});jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wLog(w,'known',1,0);wMaster(w);jrCount(x.id)}});
   /* words she knew leave the batch – fill it up with more words to sort until there are enough to learn (Nov 25, her request) */
   let add=0;const need=Math.max(0,(x.n||JNEW)-jsFresh(x).length);
   if(need>0){const q=wQueue(need*6+20).filter(w=>!x.ws.includes(wK(w))),pick=[],es=new Set(x.ws.map(k=>String((AMS.w[k]||{}).e||'').toLowerCase()));
