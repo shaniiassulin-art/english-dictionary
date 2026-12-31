@@ -75,7 +75,7 @@ async function ptSheet(){const C=ptCfg(),n=C.ts.length,on=await ptSub().catch(()
   go('ptTest',async()=>{const s=await ptSub();const r=await ptReq({sub:s.toJSON(),test:1});msg(r.ok?'נשלחה – היא אמורה להופיע תוך כמה שניות.':'שירות ההתראות של הטלפון לא קיבל את ההודעה ('+r.status+').')});
   go('ptOff',async()=>{const s=await ptSub();if(s){await ptReq({sub:s.toJSON(),off:1}).catch(()=>{});await s.unsubscribe()}if(S.screen==='am')draw();await ptSheet()})}
 /* opened from a notification: ?part=<n> (a closed app) or a message from sw.js (an open one) */
-function ptEnter(v){S.jday=null;const D=ptDay(),i=+v-1;ptSetAll(v==='all');if(i>=0&&i<D.n&&!ptDone(D,i))ptSet(i);else{PTA=null;LS.set('dictPart','')}const s=$('amSheet');if(s)s.remove();const e=$('ptEnd');if(e)e.remove();PTEND=null;
+function ptEnter(v){awayCheck();S.jday=null;const D=ptDay(),i=+v-1;ptSetAll(v==='all');if(i>=0&&i<D.n&&!ptDone(D,i))ptSet(i);else{PTA=null;LS.set('dictPart','')}const s=$('amSheet');if(s)s.remove();const e=$('ptEnd');if(e)e.remove();PTEND=null;
   /* already in the middle of studying: stay on the question, only the part changes */
   if(ptMid()&&((S.screen==='amwl'&&WS.jr)||(S.screen==='amq'&&AQ.jr)))return ptChip();
   if(['amq','amwl'].includes(S.screen))amGoHome();if(S.screen==='am')draw();else go({screen:'am'});ptAuto()}

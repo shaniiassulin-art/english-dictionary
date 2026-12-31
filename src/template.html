@@ -793,18 +793,24 @@ function highlight(s,e){const toks=e.toLowerCase().match(/[a-z]+/g)||[];let out=
 
 /* state */
 let S={screen:'am',l:1,g:0,mode:'read',active:null};let CARON=LS.get('dictCar')==='1';
-try{Object.assign(S,JSON.parse(localStorage.getItem('dictNav2')||'{}'));if(!['home','all','level','group','words','quiz','cards','sent','car','tr','start','am','amu','amq','amx','amw','amwl','amm','amh','amrd','aml','amhelp','amqh','amwm','amwd','amls','amp','amwp','ammt','amjb','amsch','amnw','amgap','amfp','amfpl','ampath','amrp','amjv'].includes(S.screen))S.screen='am'}catch(e){}
-/* a fresh launch opens on the app chooser; a reload (refresh button, iPhone restoring the tab) stays where it was */
-/* coming back: the site stays exactly where she was; after a long break (3 h) it opens on the first page */
-try{const lt=+localStorage.getItem('dictLastT')||0;
-  /* sessionStorage lives as long as the tab / app is open (also across refreshes); iPhone sometimes reloads a page it put to sleep
-     without it, so a very recent visit (under 10 min) still counts as "the same visit" */
-  /* (Nov 20, her request) leaving the app and coming back always keeps the same place – no jump to the app chooser */void lt;sessionStorage.setItem('dictOpen','1')}catch(e){}
-const markLast=()=>{try{localStorage.setItem('dictLastT',String(Date.now()))}catch(e){}};markLast();
-['pointerdown','keydown','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(!markLast.t||Date.now()-markLast.t>15e3){markLast.t=Date.now();markLast()}},{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markLast();else markLast()});
-window.addEventListener('pagehide',markLast);
-function persist(){try{localStorage.setItem('dictNav2',JSON.stringify({screen:S.screen,l:S.l,g:S.g,mode:S.mode,active:S.active,amt:S.amt,amTab:S.amTab,aml:S.aml,amrd:S.amrd,hk:S.hk,hfrom:S.hfrom,wk:S.wk,wf:S.wf,jb:S.jb,mfrom:S.mfrom,jday:S.jday,fps:S.fps,fpsrc:S.fpsrc,pfrom:S.pfrom,jv:S.jv,jvi:S.jvi}))}catch(e){}}
+try{Object.assign(S,JSON.parse(localStorage.getItem('dictNav2')||'{}'));if(!['home','all','level','group','words','quiz','cards','sent','car','tr','start','am','amu','amq','amx','amw','amwl','amm','amh','amrd','aml','amhelp','amqh','amwm','amwd','amls','amp','amwp','ammt','amjb','amsch','amnw','amgap','amfp','amfpl','ampath','amrp','amjv','wgt','days','result'].includes(S.screen))S.screen='am'}catch(e){}
+/* Dec 31 (her request): away for more than an hour → the app opens on the home screen (the journey); within the hour → exactly the screen she was on.
+   LASTT = the last moment the app was open in front of her (kept while it is visible, so reading without touching is not "away"). */
+const HOMEAFTER=3600e3;let LASTT=+localStorage.getItem('dictLastT')||0,AWAYT=0;
+if(LASTT&&Date.now()-LASTT>HOMEAFTER){AWAYT=LASTT;S.screen='am';S.q='';S.so=false;try{localStorage.setItem('dictScroll','null')}catch(e){}}
+const markLast=()=>{LASTT=Date.now();try{localStorage.setItem('dictLastT',String(LASTT))}catch(e){}};markLast();
+/* a simulation left open stops its clock at the moment she left */
+function awayExam(t){try{if(typeof AQ!=='undefined'&&AQ&&AQ.mode==='exam'&&!AQ.paused&&AQ.i<AQ.ids.length){AQ.paused=t;amSaveQ()}}catch(e){}}
+function awayCheck(){const t=LASTT;if(!t||Date.now()-t<=HOMEAFTER)return markLast();markLast();
+  ['amSheet','favDlg','trCf','ptEnd'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});
+  try{if(S.screen==='car')carStop();else{stopAudio();speechSynthesis.cancel()}}catch(e){}try{stopVoice(true)}catch(e){}
+  awayExam(t);S.so=false;
+  if(S.screen==='am'){window.scrollTo(0,0);return}go({screen:'am'})}
+['pointerdown','keydown','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(Date.now()-LASTT>15e3)awayCheck()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markLast();else awayCheck()});
+window.addEventListener('pageshow',()=>{if(window.BOOTED)awayCheck()});window.addEventListener('pagehide',()=>{if(document.visibilityState==='visible')markLast()});
+setInterval(()=>{if(document.visibilityState==='visible')awayCheck()},20e3);
+function persist(){try{localStorage.setItem('dictNav2',JSON.stringify({screen:S.screen,l:S.l,g:S.g,mode:S.mode,active:S.active,amt:S.amt,amTab:S.amTab,aml:S.aml,amrd:S.amrd,hk:S.hk,hfrom:S.hfrom,wk:S.wk,wf:S.wf,jb:S.jb,mfrom:S.mfrom,jday:S.jday,fps:S.fps,fpsrc:S.fpsrc,pfrom:S.pfrom,jv:S.jv,jvi:S.jvi,wl:S.wl,filter:S.filter,q:S.q,so:S.so}))}catch(e){}}
 function go(patch){if(patch.screen&&patch.screen!==S.screen)S.q='';Object.assign(S,patch);persist();draw();window.scrollTo(0,0)}
 /* keep the keyboard open: if an answer box had focus, focus it again after the screen is redrawn */
 /* ↑ button: back to the top of long pages */
@@ -1761,6 +1767,7 @@ function quizScreen(){
   }
 }
 function result(){
+  try{LS.set('dictRes',JSON.stringify({...Q,st:undefined,list:Q.list.map(w=>w.id),mist:Q.mist.map(w=>w.id)}))}catch(e){}
   const done=(Q.base||0)+Q.list.filter(w=>(Q.marks||{})[w.id]).length,p=Q.max?Math.round(Q.pts/Q.max*100):0;
   app.innerHTML=`<div class="screen">
     <div class="center"><p class="sub" style="margin:0 0 10px">${esc(Q.name)}</p><div class="big">${Q.score}/${done}</div><p class="sub">מילים שידעת · ${Q.pts}/${Q.max} פירושים נכונים (${p}%)</p></div>
@@ -1998,7 +2005,7 @@ const scrKey=()=>[S.screen,S.l,S.g,S.wl||'',S.filter||''].join('|');
 const SCR={restoring:true,t:null};
 function saveScroll(){if(SCR.restoring)return;LS.set('dictScroll',JSON.stringify({k:scrKey(),y:Math.round(window.scrollY)}))}
 window.addEventListener('scroll',()=>{clearTimeout(SCR.t);SCR.t=setTimeout(saveScroll,150)},{passive:true});
-window.addEventListener('pagehide',saveScroll);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveScroll()});
+window.addEventListener('pagehide',()=>{persist();saveScroll()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){persist();saveScroll()}});
 /* sentences page: the text cursor is remembered (which box + where in it) and put back after leaving / reloading */
 const CARET_K='dictCaret';
 function saveCaret(t){if(!t||!t.dataset||!t.dataset.id)return;try{LS.set(CARET_K,JSON.stringify({id:t.dataset.id,f:t.dataset.f,a:t.selectionStart,b:t.selectionEnd}))}catch(e){}}
@@ -2030,6 +2037,8 @@ function reopenFresh(){
   if(S.screen==='cards'&&S.active){const ss=SESS[S.active];if(ss&&ss.kind==='cards')C={key:S.active,deck:objs(ss.ids),i:ss.i,open:false,from:ss.from}}
   if(S.screen==='amwl'&&!WS)S.screen='am';if(S.screen==='amq'&&!AQ)S.screen='am'}
 (function boot(){
+  if(AWAYT)awayExam(AWAYT);
+  if(S.screen==='result'){try{const r=JSON.parse(LS.get('dictRes')||'null');Q={...r,list:objs(r.list),mist:objs(r.mist)}}catch(e){S.screen='home'}}
   if(S.screen==='quiz'){if(!(S.active&&loadQ(S.active)))S.screen=S.active&&S.active.startsWith('L')?'level':'home'}
   if(S.screen==='cards'){const ss=S.active&&SESS[S.active];if(ss&&ss.kind==='cards'){C={key:S.active,deck:objs(ss.ids),i:ss.i,open:false,from:ss.from}}else S.screen='group'}
   if(S.screen==='car'){const cs=S.active&&SESS['C'+S.active];if(cs&&cs.kind==='car'){CAR={key:S.active,deck:objs(cs.ids),i:cs.i,cur:cs.i,name:cs.name,from:cs.from,play:false,tok:0,step:'',needTap:true}}else S.screen=S.active&&S.active.startsWith('L')?'level':'group'}

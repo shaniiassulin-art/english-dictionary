@@ -1020,18 +1020,24 @@ function highlight(s,e){const toks=e.toLowerCase().match(/[a-z]+/g)||[];let out=
 
 /* state */
 let S={screen:'am',l:1,g:0,mode:'read',active:null};let CARON=LS.get('dictCar')==='1';
-try{Object.assign(S,JSON.parse(localStorage.getItem('dictNav2')||'{}'));if(!['home','all','level','group','words','quiz','cards','sent','car','tr','start','am','amu','amq','amx','amw','amwl','amm','amh','amrd','aml','amhelp','amqh','amwm','amwd','amls','amp','amwp','ammt','amjb','amsch','amnw','amgap','amfp','amfpl','ampath','amrp','amjv'].includes(S.screen))S.screen='am'}catch(e){}
-/* a fresh launch opens on the app chooser; a reload (refresh button, iPhone restoring the tab) stays where it was */
-/* coming back: the site stays exactly where she was; after a long break (3 h) it opens on the first page */
-try{const lt=+localStorage.getItem('dictLastT')||0;
-  /* sessionStorage lives as long as the tab / app is open (also across refreshes); iPhone sometimes reloads a page it put to sleep
-     without it, so a very recent visit (under 10 min) still counts as "the same visit" */
-  /* (Nov 20, her request) leaving the app and coming back always keeps the same place – no jump to the app chooser */void lt;sessionStorage.setItem('dictOpen','1')}catch(e){}
-const markLast=()=>{try{localStorage.setItem('dictLastT',String(Date.now()))}catch(e){}};markLast();
-['pointerdown','keydown','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(!markLast.t||Date.now()-markLast.t>15e3){markLast.t=Date.now();markLast()}},{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markLast();else markLast()});
-window.addEventListener('pagehide',markLast);
-function persist(){try{localStorage.setItem('dictNav2',JSON.stringify({screen:S.screen,l:S.l,g:S.g,mode:S.mode,active:S.active,amt:S.amt,amTab:S.amTab,aml:S.aml,amrd:S.amrd,hk:S.hk,hfrom:S.hfrom,wk:S.wk,wf:S.wf,jb:S.jb,mfrom:S.mfrom,jday:S.jday,fps:S.fps,fpsrc:S.fpsrc,pfrom:S.pfrom,jv:S.jv,jvi:S.jvi}))}catch(e){}}
+try{Object.assign(S,JSON.parse(localStorage.getItem('dictNav2')||'{}'));if(!['home','all','level','group','words','quiz','cards','sent','car','tr','start','am','amu','amq','amx','amw','amwl','amm','amh','amrd','aml','amhelp','amqh','amwm','amwd','amls','amp','amwp','ammt','amjb','amsch','amnw','amgap','amfp','amfpl','ampath','amrp','amjv','wgt','days','result'].includes(S.screen))S.screen='am'}catch(e){}
+/* Dec 31 (her request): away for more than an hour → the app opens on the home screen (the journey); within the hour → exactly the screen she was on.
+   LASTT = the last moment the app was open in front of her (kept while it is visible, so reading without touching is not "away"). */
+const HOMEAFTER=3600e3;let LASTT=+localStorage.getItem('dictLastT')||0,AWAYT=0;
+if(LASTT&&Date.now()-LASTT>HOMEAFTER){AWAYT=LASTT;S.screen='am';S.q='';S.so=false;try{localStorage.setItem('dictScroll','null')}catch(e){}}
+const markLast=()=>{LASTT=Date.now();try{localStorage.setItem('dictLastT',String(LASTT))}catch(e){}};markLast();
+/* a simulation left open stops its clock at the moment she left */
+function awayExam(t){try{if(typeof AQ!=='undefined'&&AQ&&AQ.mode==='exam'&&!AQ.paused&&AQ.i<AQ.ids.length){AQ.paused=t;amSaveQ()}}catch(e){}}
+function awayCheck(){const t=LASTT;if(!t||Date.now()-t<=HOMEAFTER)return markLast();markLast();
+  ['amSheet','favDlg','trCf','ptEnd'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});
+  try{if(S.screen==='car')carStop();else{stopAudio();speechSynthesis.cancel()}}catch(e){}try{stopVoice(true)}catch(e){}
+  awayExam(t);S.so=false;
+  if(S.screen==='am'){window.scrollTo(0,0);return}go({screen:'am'})}
+['pointerdown','keydown','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(Date.now()-LASTT>15e3)awayCheck()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markLast();else awayCheck()});
+window.addEventListener('pageshow',()=>{if(window.BOOTED)awayCheck()});window.addEventListener('pagehide',()=>{if(document.visibilityState==='visible')markLast()});
+setInterval(()=>{if(document.visibilityState==='visible')awayCheck()},20e3);
+function persist(){try{localStorage.setItem('dictNav2',JSON.stringify({screen:S.screen,l:S.l,g:S.g,mode:S.mode,active:S.active,amt:S.amt,amTab:S.amTab,aml:S.aml,amrd:S.amrd,hk:S.hk,hfrom:S.hfrom,wk:S.wk,wf:S.wf,jb:S.jb,mfrom:S.mfrom,jday:S.jday,fps:S.fps,fpsrc:S.fpsrc,pfrom:S.pfrom,jv:S.jv,jvi:S.jvi,wl:S.wl,filter:S.filter,q:S.q,so:S.so}))}catch(e){}}
 function go(patch){if(patch.screen&&patch.screen!==S.screen)S.q='';Object.assign(S,patch);persist();draw();window.scrollTo(0,0)}
 /* keep the keyboard open: if an answer box had focus, focus it again after the screen is redrawn */
 /* ↑ button: back to the top of long pages */
@@ -1988,6 +1994,7 @@ function quizScreen(){
   }
 }
 function result(){
+  try{LS.set('dictRes',JSON.stringify({...Q,st:undefined,list:Q.list.map(w=>w.id),mist:Q.mist.map(w=>w.id)}))}catch(e){}
   const done=(Q.base||0)+Q.list.filter(w=>(Q.marks||{})[w.id]).length,p=Q.max?Math.round(Q.pts/Q.max*100):0;
   app.innerHTML=`<div class="screen">
     <div class="center"><p class="sub" style="margin:0 0 10px">${esc(Q.name)}</p><div class="big">${Q.score}/${done}</div><p class="sub">מילים שידעת · ${Q.pts}/${Q.max} פירושים נכונים (${p}%)</p></div>
@@ -2225,7 +2232,7 @@ const scrKey=()=>[S.screen,S.l,S.g,S.wl||'',S.filter||''].join('|');
 const SCR={restoring:true,t:null};
 function saveScroll(){if(SCR.restoring)return;LS.set('dictScroll',JSON.stringify({k:scrKey(),y:Math.round(window.scrollY)}))}
 window.addEventListener('scroll',()=>{clearTimeout(SCR.t);SCR.t=setTimeout(saveScroll,150)},{passive:true});
-window.addEventListener('pagehide',saveScroll);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveScroll()});
+window.addEventListener('pagehide',()=>{persist();saveScroll()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){persist();saveScroll()}});
 /* sentences page: the text cursor is remembered (which box + where in it) and put back after leaving / reloading */
 const CARET_K='dictCaret';
 function saveCaret(t){if(!t||!t.dataset||!t.dataset.id)return;try{LS.set(CARET_K,JSON.stringify({id:t.dataset.id,f:t.dataset.f,a:t.selectionStart,b:t.selectionEnd}))}catch(e){}}
@@ -5643,7 +5650,7 @@ const wInRound=(k,r)=>{const w=AMS.w[k];if(!w||w.st>=WMAST)return false;const c=
 function jwWordDone(c){if(!c||!WS||!WS.list||!Q||!/^JW/.test(String(Q.key||'')))return;
   const k=WS.list.find(x=>{const w=AMS.w[x];const cc=w&&wCard(w);return cc&&cc.id===c.id});const w=k&&AMS.w[k];if(w&&lrOf(w)===2){if((Q.marks||{})[c.id]==='n'){w.dqm=(w.dqm||0)+1}else{w.lr=3;delete w.dqm}w.t=w.pt=amNow();amSave()}}
 /* the numbers under the rounds inside a round = the whole day's words, the same as on the new-words page (Dec 31, her report: 11 there, 4 here); the group being learned is said beside the count */
-const wDayK=()=>{const x=WS&&WS.jr&&jrBlock(WS.jr);return x&&x.k==='new'&&Array.isArray(x.ws)&&(WS.all||[]).every(k=>x.ws.includes(k))?x.ws:wAllK()};
+const wDayK=()=>{const x=WS&&WS.jr&&jrBlock(WS.jr);return x&&x.k==='new'&&Array.isArray(x.ws)?[...new Set(x.ws.concat(wAllK()))]:wAllK()};
 const wRoundCounts=keys=>[1,2,3,4].map(r=>(keys||wAllK()).filter(k=>wInRound(k,r)).length);
 /* Dec 29 (her request): learning goes in short groups of 4 – all 4 rounds on one group, then the next; words already started come first. 5 left = one group (never a lone word) */
 const JGRP=4;
@@ -5906,7 +5913,7 @@ function amWordLearn0(){if(WS&&WS.perWord&&WS.nv&&!JVR){WS=null;wSave();return g
     if(hint>=3&&task==='he2en'){const s=blankOut(w.my||ctx,w.e);if(s)hs.push('<bdi style="font-family:var(--en)">'+esc(s)+'</bdi>')}
     if(hs.length)h+=`<div class="am-hints">${hs.map(x=>`<div class="am-hint">${x}</div>`).join('')}</div>`;
     if(!res&&task==='en2he'&&WS.e2hOther)h+=`<div class="am-box"><p style="margin:0">${WS.e2hOther/* built with esc() already – shown as HTML (was escaped twice: "<b>…</b>" showed as text) */}</p></div>`;
-    if(!res&&task!=='mc'&&task!=='hecl'){h+=`<input class="am-in ${task==='en2he'?'':'en'}" id="wAns" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${task==='en2he'?'הפירוש בעברית':'כתבי את המילה באנגלית'}">
+    if(!res&&task!=='mc'&&task!=='hecl'){h+=`<input class="am-in ${task==='en2he'?'':'en'}" id="wAns" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${task==='en2he'?'הפירוש בעברית':'כתבי את המילה באנגלית'}" value="${esc(WS.draft||'')}">
       <div class="am-nav"><button class="btn secondary" id="wHint" ${hint>=(task==='en2he'?1:3)||(task==='en2he'&&!w.as)?'disabled':''}>💡 רמז ${hint?'נוסף':''}</button><button class="btn" id="wGo">בדיקה</button></div>
       ${IDKB('wGive')}${EXB('<b>בדיקה</b> – בודק מה כתבת (טעות הקלדה קטנה נחשבת). <b>💡 רמז</b> – כל לחיצה נותנת רמז נוסף: האסוציאציה, האות הראשונה, המשפט שלך עם חור. רמז לא מקדם שלב. <b>לא זוכרת</b> – מראה את התשובה.')}`}
     else if(res){
@@ -6023,11 +6030,11 @@ function wBind(w,x){
     if(WS.sentOnly){amSave();WS=null;wSave();go({screen:'amwd'});return}
     if(WS.step==='write'){WS.step='first';WS.hint=0;WS.res=null;amSave();wSave();draw();window.scrollTo(0,0)}
     else{wGrade(w,true,0);wNextWord()}};
-  const ans=$('wAns');if(ans){setTimeout(()=>{try{ans.focus({preventScroll:true})}catch(e){}},50);ans.onkeydown=e=>{if(e.key==='Enter')$('wGo').click()}}
+  const ans=$('wAns');if(ans){ans.oninput=()=>{WS.draft=ans.value;clearTimeout(ans._t);ans._t=setTimeout(wSave,400)};setTimeout(()=>{try{ans.focus({preventScroll:true})}catch(e){}},50);ans.onkeydown=e=>{if(e.key==='Enter')$('wGo').click()}}
   const e2s=$('e2hSent');if(e2s)e2s.onclick=()=>{WS.e2hS=wK(w)+'|'+WS.i;amRedrawKeep();const c=app.querySelector('.e2h .sentence [data-amsay]');if(c&&AUTO)amSay(c.dataset.amsay)};
   const hb=$('wHint');if(hb)hb.onclick=()=>{WS.hint=(WS.hint||0)+1;wSave();amRedrawKeep()};
   const task=wTaskNow(w);
-  const gb=$('wGo');if(gb)gb.onclick=()=>{const v=(ans.value||'').trim();if(!v)return;
+  const gb=$('wGo');if(gb)gb.onclick=()=>{const v=(ans.value||'').trim();if(!v)return;clearTimeout(ans._t);WS.draft='';
     if(task==='en2he'){WS.e2hOther='';if(heMatch(v,w.h))WS.res={ok:true,typed:v};
       else{const oth=wOtherMeanings(w);if(oth.some(m=>heMatch(v,m))){WS.e2hOther=`<b>${esc(v)}</b> הוא פירוש נכון של <bdi>${esc(w.e)}</bdi> – אבל כאן מתרגלים פירוש אחר שלה. נסי שוב.`;ans.value='';wSave();return amRedrawKeep()}
         if(GKEY()){WS.res={pend:true,typed:v};wSave();draw();e2hCheck(w,v);return}WS.res={self:true,typed:v}}}
@@ -6151,7 +6158,7 @@ function wTrBind(w){setTimeout(wBadBind,0);
     /* Dec 24: her translation holds a word of this meaning → right at once; Gemini's notes on the rest of the sentence come in when ready */
     if(GKEY()){const j={ok:false,feedback:''};trMeanFix(j,w,v);if(j.ok){WS.res.ai={ok:true,word_ok:true,feedback:j.feedback.trim(),loc:1};wTrDone(w,true)}}
     wSave();draw();window.scrollTo(0,0);if(!GKEY())return;trCheck(w,v,t,key)})};
-  const gi=$('gsIn'),gg=$('gsGo');if(gi){gi.oninput=()=>{WS.draft=gi.value};gi.onkeydown=e=>{if(e.key==='Enter')gg.click()};setTimeout(()=>{try{gi.focus({preventScroll:true})}catch(e){}},50);gg.onclick=()=>{const v=gi.value.trim();if(v)wGuessDone(w,v);else gi.focus()}}
+  const gi=$('gsIn'),gg=$('gsGo');if(gi){gi.oninput=()=>{WS.draft=gi.value;clearTimeout(gi._t);gi._t=setTimeout(wSave,400)};gi.onkeydown=e=>{if(e.key==='Enter')gg.click()};setTimeout(()=>{try{gi.focus({preventScroll:true})}catch(e){}},50);gg.onclick=()=>{const v=gi.value.trim();if(v)wGuessDone(w,v);else gi.focus()}}
   {const y=$('gsY'),n=$('gsN');if(y)y.onclick=()=>wGuessGrade(w,true);if(n)n.onclick=()=>wGuessGrade(w,false)}
   const gt=$('gsTr');if(gt)gt.onclick=()=>{WS.trw=wK(w);WS.hint=0;wSave();draw();window.scrollTo(0,0)};
   const tk=$('trIdk');if(tk)tk.onclick=()=>{if(wGuessOn(w))return wGuessDone(w,'');const t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv):w.trc;if(!t)return;WS.draft='';
@@ -6551,7 +6558,7 @@ async function ptSheet(){const C=ptCfg(),n=C.ts.length,on=await ptSub().catch(()
   go('ptTest',async()=>{const s=await ptSub();const r=await ptReq({sub:s.toJSON(),test:1});msg(r.ok?'נשלחה – היא אמורה להופיע תוך כמה שניות.':'שירות ההתראות של הטלפון לא קיבל את ההודעה ('+r.status+').')});
   go('ptOff',async()=>{const s=await ptSub();if(s){await ptReq({sub:s.toJSON(),off:1}).catch(()=>{});await s.unsubscribe()}if(S.screen==='am')draw();await ptSheet()})}
 /* opened from a notification: ?part=<n> (a closed app) or a message from sw.js (an open one) */
-function ptEnter(v){S.jday=null;const D=ptDay(),i=+v-1;ptSetAll(v==='all');if(i>=0&&i<D.n&&!ptDone(D,i))ptSet(i);else{PTA=null;LS.set('dictPart','')}const s=$('amSheet');if(s)s.remove();const e=$('ptEnd');if(e)e.remove();PTEND=null;
+function ptEnter(v){awayCheck();S.jday=null;const D=ptDay(),i=+v-1;ptSetAll(v==='all');if(i>=0&&i<D.n&&!ptDone(D,i))ptSet(i);else{PTA=null;LS.set('dictPart','')}const s=$('amSheet');if(s)s.remove();const e=$('ptEnd');if(e)e.remove();PTEND=null;
   /* already in the middle of studying: stay on the question, only the part changes */
   if(ptMid()&&((S.screen==='amwl'&&WS.jr)||(S.screen==='amq'&&AQ.jr)))return ptChip();
   if(['amq','amwl'].includes(S.screen))amGoHome();if(S.screen==='am')draw();else go({screen:'am'});ptAuto()}
@@ -6779,6 +6786,8 @@ function reopenFresh(){
   if(S.screen==='cards'&&S.active){const ss=SESS[S.active];if(ss&&ss.kind==='cards')C={key:S.active,deck:objs(ss.ids),i:ss.i,open:false,from:ss.from}}
   if(S.screen==='amwl'&&!WS)S.screen='am';if(S.screen==='amq'&&!AQ)S.screen='am'}
 (function boot(){
+  if(AWAYT)awayExam(AWAYT);
+  if(S.screen==='result'){try{const r=JSON.parse(LS.get('dictRes')||'null');Q={...r,list:objs(r.list),mist:objs(r.mist)}}catch(e){S.screen='home'}}
   if(S.screen==='quiz'){if(!(S.active&&loadQ(S.active)))S.screen=S.active&&S.active.startsWith('L')?'level':'home'}
   if(S.screen==='cards'){const ss=S.active&&SESS[S.active];if(ss&&ss.kind==='cards'){C={key:S.active,deck:objs(ss.ids),i:ss.i,open:false,from:ss.from}}else S.screen='group'}
   if(S.screen==='car'){const cs=S.active&&SESS['C'+S.active];if(cs&&cs.kind==='car'){CAR={key:S.active,deck:objs(cs.ids),i:cs.i,cur:cs.i,name:cs.name,from:cs.from,play:false,tok:0,step:'',needTap:true}}else S.screen=S.active&&S.active.startsWith('L')?'level':'group'}

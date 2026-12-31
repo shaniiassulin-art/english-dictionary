@@ -3392,7 +3392,7 @@ const wInRound=(k,r)=>{const w=AMS.w[k];if(!w||w.st>=WMAST)return false;const c=
 function jwWordDone(c){if(!c||!WS||!WS.list||!Q||!/^JW/.test(String(Q.key||'')))return;
   const k=WS.list.find(x=>{const w=AMS.w[x];const cc=w&&wCard(w);return cc&&cc.id===c.id});const w=k&&AMS.w[k];if(w&&lrOf(w)===2){if((Q.marks||{})[c.id]==='n'){w.dqm=(w.dqm||0)+1}else{w.lr=3;delete w.dqm}w.t=w.pt=amNow();amSave()}}
 /* the numbers under the rounds inside a round = the whole day's words, the same as on the new-words page (Dec 31, her report: 11 there, 4 here); the group being learned is said beside the count */
-const wDayK=()=>{const x=WS&&WS.jr&&jrBlock(WS.jr);return x&&x.k==='new'&&Array.isArray(x.ws)&&(WS.all||[]).every(k=>x.ws.includes(k))?x.ws:wAllK()};
+const wDayK=()=>{const x=WS&&WS.jr&&jrBlock(WS.jr);return x&&x.k==='new'&&Array.isArray(x.ws)?[...new Set(x.ws.concat(wAllK()))]:wAllK()};
 const wRoundCounts=keys=>[1,2,3,4].map(r=>(keys||wAllK()).filter(k=>wInRound(k,r)).length);
 /* Dec 29 (her request): learning goes in short groups of 4 – all 4 rounds on one group, then the next; words already started come first. 5 left = one group (never a lone word) */
 const JGRP=4;
@@ -3655,7 +3655,7 @@ function amWordLearn0(){if(WS&&WS.perWord&&WS.nv&&!JVR){WS=null;wSave();return g
     if(hint>=3&&task==='he2en'){const s=blankOut(w.my||ctx,w.e);if(s)hs.push('<bdi style="font-family:var(--en)">'+esc(s)+'</bdi>')}
     if(hs.length)h+=`<div class="am-hints">${hs.map(x=>`<div class="am-hint">${x}</div>`).join('')}</div>`;
     if(!res&&task==='en2he'&&WS.e2hOther)h+=`<div class="am-box"><p style="margin:0">${WS.e2hOther/* built with esc() already – shown as HTML (was escaped twice: "<b>…</b>" showed as text) */}</p></div>`;
-    if(!res&&task!=='mc'&&task!=='hecl'){h+=`<input class="am-in ${task==='en2he'?'':'en'}" id="wAns" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${task==='en2he'?'הפירוש בעברית':'כתבי את המילה באנגלית'}">
+    if(!res&&task!=='mc'&&task!=='hecl'){h+=`<input class="am-in ${task==='en2he'?'':'en'}" id="wAns" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${task==='en2he'?'הפירוש בעברית':'כתבי את המילה באנגלית'}" value="${esc(WS.draft||'')}">
       <div class="am-nav"><button class="btn secondary" id="wHint" ${hint>=(task==='en2he'?1:3)||(task==='en2he'&&!w.as)?'disabled':''}>💡 רמז ${hint?'נוסף':''}</button><button class="btn" id="wGo">בדיקה</button></div>
       ${IDKB('wGive')}${EXB('<b>בדיקה</b> – בודק מה כתבת (טעות הקלדה קטנה נחשבת). <b>💡 רמז</b> – כל לחיצה נותנת רמז נוסף: האסוציאציה, האות הראשונה, המשפט שלך עם חור. רמז לא מקדם שלב. <b>לא זוכרת</b> – מראה את התשובה.')}`}
     else if(res){
@@ -3772,11 +3772,11 @@ function wBind(w,x){
     if(WS.sentOnly){amSave();WS=null;wSave();go({screen:'amwd'});return}
     if(WS.step==='write'){WS.step='first';WS.hint=0;WS.res=null;amSave();wSave();draw();window.scrollTo(0,0)}
     else{wGrade(w,true,0);wNextWord()}};
-  const ans=$('wAns');if(ans){setTimeout(()=>{try{ans.focus({preventScroll:true})}catch(e){}},50);ans.onkeydown=e=>{if(e.key==='Enter')$('wGo').click()}}
+  const ans=$('wAns');if(ans){ans.oninput=()=>{WS.draft=ans.value;clearTimeout(ans._t);ans._t=setTimeout(wSave,400)};setTimeout(()=>{try{ans.focus({preventScroll:true})}catch(e){}},50);ans.onkeydown=e=>{if(e.key==='Enter')$('wGo').click()}}
   const e2s=$('e2hSent');if(e2s)e2s.onclick=()=>{WS.e2hS=wK(w)+'|'+WS.i;amRedrawKeep();const c=app.querySelector('.e2h .sentence [data-amsay]');if(c&&AUTO)amSay(c.dataset.amsay)};
   const hb=$('wHint');if(hb)hb.onclick=()=>{WS.hint=(WS.hint||0)+1;wSave();amRedrawKeep()};
   const task=wTaskNow(w);
-  const gb=$('wGo');if(gb)gb.onclick=()=>{const v=(ans.value||'').trim();if(!v)return;
+  const gb=$('wGo');if(gb)gb.onclick=()=>{const v=(ans.value||'').trim();if(!v)return;clearTimeout(ans._t);WS.draft='';
     if(task==='en2he'){WS.e2hOther='';if(heMatch(v,w.h))WS.res={ok:true,typed:v};
       else{const oth=wOtherMeanings(w);if(oth.some(m=>heMatch(v,m))){WS.e2hOther=`<b>${esc(v)}</b> הוא פירוש נכון של <bdi>${esc(w.e)}</bdi> – אבל כאן מתרגלים פירוש אחר שלה. נסי שוב.`;ans.value='';wSave();return amRedrawKeep()}
         if(GKEY()){WS.res={pend:true,typed:v};wSave();draw();e2hCheck(w,v);return}WS.res={self:true,typed:v}}}
@@ -3900,7 +3900,7 @@ function wTrBind(w){setTimeout(wBadBind,0);
     /* Dec 24: her translation holds a word of this meaning → right at once; Gemini's notes on the rest of the sentence come in when ready */
     if(GKEY()){const j={ok:false,feedback:''};trMeanFix(j,w,v);if(j.ok){WS.res.ai={ok:true,word_ok:true,feedback:j.feedback.trim(),loc:1};wTrDone(w,true)}}
     wSave();draw();window.scrollTo(0,0);if(!GKEY())return;trCheck(w,v,t,key)})};
-  const gi=$('gsIn'),gg=$('gsGo');if(gi){gi.oninput=()=>{WS.draft=gi.value};gi.onkeydown=e=>{if(e.key==='Enter')gg.click()};setTimeout(()=>{try{gi.focus({preventScroll:true})}catch(e){}},50);gg.onclick=()=>{const v=gi.value.trim();if(v)wGuessDone(w,v);else gi.focus()}}
+  const gi=$('gsIn'),gg=$('gsGo');if(gi){gi.oninput=()=>{WS.draft=gi.value;clearTimeout(gi._t);gi._t=setTimeout(wSave,400)};gi.onkeydown=e=>{if(e.key==='Enter')gg.click()};setTimeout(()=>{try{gi.focus({preventScroll:true})}catch(e){}},50);gg.onclick=()=>{const v=gi.value.trim();if(v)wGuessDone(w,v);else gi.focus()}}
   {const y=$('gsY'),n=$('gsN');if(y)y.onclick=()=>wGuessGrade(w,true);if(n)n.onclick=()=>wGuessGrade(w,false)}
   const gt=$('gsTr');if(gt)gt.onclick=()=>{WS.trw=wK(w);WS.hint=0;wSave();draw();window.scrollTo(0,0)};
   const tk=$('trIdk');if(tk)tk.onclick=()=>{if(wGuessOn(w))return wGuessDone(w,'');const t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLive(w).rv):w.trc;if(!t)return;WS.draft='';
