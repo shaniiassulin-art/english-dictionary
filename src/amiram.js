@@ -1595,11 +1595,16 @@ function amBlock(){if(!AMD)return amLoading();const x=jrBlock(S.jb);if(!x)return
    The step keeps its batch in x.ws (workshop keys 'c:<card id>'). Step 1: quiz / cards / car mode on these cards, like any dictionary group
    (✓ = already known → leaves the learning, ✗ = to learn). Step 2: write the word (he→en) and then choose it in a sentence (the r2 round) –
    after that the words are in the spaced path (20 min, 1, 3, 7, 14, 30 days). */
+/* words another open new-words step of the same day already holds */
+const jnOth=x=>((AMS.jp[String(x.id).split('|')[0]]||{}).b||[]).filter(b=>b&&b.id!==x.id&&b.k==='new'&&!b.done&&Array.isArray(b.ws)).flatMap(b=>b.ws);
 function jnBatch(x){if(!x)return [];if(!Array.isArray(x.ws)){const n=Math.max(0,x.n-x.d);
     /* words she already sorted on an earlier day and didn't start come first (Dec 17) */const sw=wSortedWait().slice(0,n);
     jnSet(x,sw.map(k=>AMS.w[k]).concat(n-sw.length>0?jnFirst(wQueue(n*6+60).filter(w=>!sw.includes(wK(w))),n-sw.length):[]));if(sw.length)x.srt=[...new Set([...(x.srt||[]),...sw])]}
-  /* a batch chosen before this (nothing started, nothing sorted in it) takes the waiting sorted words first */
-  else if(!x.done&&!x.sorted&&!(x.srt||[]).length&&!x.ws.some(k=>(AMS.w[k]||{}).st>=1)){const n=x.ws.length,SS=wSortedSet(),sw=x.ws.some(k=>SS.has(k))?[]:wSortedWait(x.ws).slice(0,n);if(sw.length){const keep=x.ws.filter(k=>!sw.includes(k)).slice(0,Math.max(0,n-sw.length));x.ws=sw.concat(keep);x.srt=sw.slice()}}
+  /* Dec 31 (her question): sorted words that still wait always come before words not sorted yet – also when the batch already holds words she started or sorted
+     (before, one such word was enough to leave yesterday's sorted words outside and ask her to sort others). Words of another open step of the same day stay there. */
+  else if(!x.done&&!(x.sorted&&!x.srt)){const SS=wSortedSet(),un=x.ws.filter(k=>{const w=AMS.w[k],c=jnCard(k);return w&&w.st===0&&c&&!isY(c)&&!SS.has(k)&&!(x.srt||[]).includes(k)});
+    if(un.length){const sw=wSortedWait(x.ws.concat(jnOth(x))).slice(0,un.length);
+      if(sw.length){const out=new Set(un.slice(un.length-sw.length));x.ws=sw.concat(x.ws.filter(k=>!out.has(k)));x.srt=[...new Set([...(x.srt||[]),...sw])];const q=jsKey(x);if(SESS[q]&&!(typeof Q!=='undefined'&&Q&&Q.key===q&&S.screen==='quiz')){SDEL[q]=Date.now();delete SESS[q];saveSess()}amSave()}}}
   /* words whose learning started but didn't finish (an earlier day, another batch) continue here – never orphaned, never in the reviews */
   if(!x.done){const add=wCarry().filter(k=>!x.ws.includes(k));if(add.length){x.ws=add.concat(x.ws);x.carry=(x.carry||[]).concat(add);amSave()}}
   return x.ws}
@@ -1692,17 +1697,19 @@ function jsMarked(id){if(!AMS)return;AMS.so=AMS.so||{};AMS.so['c:'+id]=amNow();a
 function wSortedWait(ex){const S=wSortedSet();return [...S].filter(k=>{const w=AMS.w[k],c=jnCard(k);return w&&w.st===0&&c&&!isY(c)&&!(ex||[]).includes(k)})}
 const jsToSort=x=>{if(x.sorted&&!x.srt)return [];const S=wSortedSet();return jsFresh(x).filter(k=>!(x.srt||[]).includes(k)&&!S.has(k))};
 const jsNeed=x=>jsToSort(x).length>0;
+/* what can be learned right now: everything still in learning except words that wait for sorting (Dec 31, her question – sorted words don't wait for the others to be sorted) */
+const jnReady=x=>{const so=new Set(jsToSort(x));return jnPend(x).filter(k=>!so.has(k))};
 function jsStart(x){const key=jsKey(x),m=S.mode;S.mode='read';try{if(SESS[key]&&SESS[key].kind==='quiz')resumeQuiz(key);else{const L=jsToSort(x).map(jnCard).filter(Boolean);if(!L.length){x.sorted=amNow();x.srt=jsFresh(x);amSave();return draw()}startQuiz(shuffle(L),'מיון המילים של היום','amnw',key)}}finally{S.mode=m}}
 function jsSorted(x){const ts=jsFresh(x).filter(k=>!(x.srt||[]).includes(k));x.sorted=amNow();x.srt=[...new Set([...(x.srt||[]),...ts])];ts.forEach(k=>{const w=AMS.w[k];if(w)w.srt=amNow()});jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wLog(w,'known',1,0);wMaster(w);jrCount(x.id)}});
   /* words she knew leave the batch – fill it up with more words to sort until there are enough to learn (Nov 25, her request) */
   let add=0;const need=Math.max(0,(x.n||JNEW)-jsFresh(x).length);
-  if(need>0){const q=wQueue(need*6+20).filter(w=>!x.ws.includes(wK(w))),pick=[],es=new Set(x.ws.map(k=>String((AMS.w[k]||{}).e||'').toLowerCase()));
+  if(need>0){const oth=jnOth(x),q=wQueue(need*6+20).filter(w=>!x.ws.includes(wK(w))&&!oth.includes(wK(w))),pick=[],es=new Set(x.ws.map(k=>String((AMS.w[k]||{}).e||'').toLowerCase()));
     for(const w of q){if(pick.length>=need)break;const e=String(w.e).toLowerCase();if(es.has(e))continue;es.add(e);pick.push(w)}
     pick.forEach(w=>{if(w.fresh)wAdd(w.e,w.h,w.c,w.src,w.k)});const ks=pick.map(w=>wK(w)).filter(k=>AMS.w[k]&&!x.ws.includes(k));x.ws=x.ws.concat(ks);add=ks.length;if(add)x.srn=(x.srn||0)+1}
   x.added=add;const P=AMS.jp[String(x.id).split('|')[0]];if(P)P.t=amNow();amSave();return add}
 /* called by the dictionary quiz when it ends: back to the new-words page, ready to learn the words she didn't know */
 function jsQuizDone(){if(!Q||!/^JS/.test(String(Q.key||'')))return false;let x=null;Object.values(AMS.jp||{}).forEach(P=>(P.b||[]).forEach(b=>{if(b.k==='new'&&(jsKey(b)===Q.key||String(Q.key).startsWith(jsKey(Object.assign({},b,{srn:0}))+'_')))x=b}));
-  if(!x)return false;const add=jsSorted(x);S.jb=x.id;const n=jsFresh(x).length;go({screen:'amnw'});amToast(add?`✓ ידעת חלק מהמילים – נוספו ${add} מילים חדשות למיון`:n?`✓ המיון הסתיים – ${n} מילים ללמידה`:'✓ ידעת את כל המילים בקבוצה');return true}
+  if(!x)return false;jsSorted(x);S.jb=x.id;const n=jsFresh(x).length,add=jsToSort(x).length;go({screen:'amnw'});amToast(add?`✓ ידעת חלק מהמילים – נוספו ${add} מילים חדשות למיון`:n?`✓ המיון הסתיים – ${n} מילים ללמידה`:'✓ ידעת את כל המילים בקבוצה');return true}
 /* called by the dictionary quiz after each word of a 'J' session: a word that isn't ✓ gets its step 2 at once (write it, then choose it in a sentence), then back to the quiz */
 function jnAfterWord(card,back){try{if(!Q||!/^J/.test(String(Q.key||'').replace(/^[NUY](?=J)/,''))||!card)return false;
   const x=jrBlock(S.jb);if(!x||x.k!=='new'||jnKey(x)!==String(Q.key).replace(/^[NUY](?=J)/,''))return false;
@@ -1711,16 +1718,16 @@ function jnAfterWord(card,back){try{if(!Q||!/^J/.test(String(Q.key||'').replace(
   const t=(EXTRA[card.xid||card.id]||{}).tip;if(!w.as&&t)w.as=t;
   WS={mode:'new',one:1,list:[k],i:0,step:'first',skipMeet:1,hint:0,from:back,ok:0,bad:0,jr:x.id};amSave();wSave();go({screen:'amwl'});return true}catch(e){return false}}
 function amNewWords(){if(!AMD)return amLoading();const x=jrBlock(S.jb);if(!x||x.k!=='new'){go({screen:'am'});return}
-  const ws=jnCards(x),key=jnKey(x),name='מילים חדשות להיום',left=jnPend(x),cnt=wRoundCounts(jnBatch(x)),lrnd=jnBatch(x).filter(k=>{const w=AMS.w[k];return w&&w.st>=1&&w.st<WMAST&&lrOf(w)>=5}).length,known=Math.max(0,ws.filter(isY).length-lrnd),open=WS&&WS.jr===x.id&&WS.perWord&&WS.i<WS.list.length;
-  const cur=open?AMS.w[WS.list[WS.i]]:null,sortNow=!open&&jsNeed(x),sq=SESS[jsKey(x)];
+  const ws=jnCards(x),key=jnKey(x),name='מילים חדשות להיום',left=jnPend(x),cnt=wRoundCounts(jnReady(x).length?jnReady(x):jnBatch(x)),lrnd=jnBatch(x).filter(k=>{const w=AMS.w[k];return w&&w.st>=1&&w.st<WMAST&&lrOf(w)>=5}).length,known=Math.max(0,ws.filter(isY).length-lrnd),open=WS&&WS.jr===x.id&&WS.perWord&&WS.i<WS.list.length;
+  const cur=open?AMS.w[WS.list[WS.i]]:null,toS=jsToSort(x).length,rdy=jnReady(x),sortNow=!open&&toS>0&&!rdy.length,sq=SESS[jsKey(x)];
   app.innerHTML=`<div class="screen jh">
     <div class="nav"><button class="back" id="bk">המסע</button><span class="nav-ic">${HOME}<button class="home-btn jh-q" id="jhHelp" aria-label="הסבר">?</button></span></div>
     <section class="jh-hero">
       <p class="jh-k">${x.theme?'קבוצת היום · '+esc(x.theme):'מהמילון שלך'}</p>
-      <h2>🌱 ${sortNow?jsToSort(x).length+' מילים למיון':left.length+' מילים ללמידה'}</h2>
-      <p class="jh-d">${(()=>{const cy=left.filter(k=>(x.carry||[]).includes(k)).length,nw=left.length-cy,p=[];if(sortNow){const ok=jsFresh(x).length-jsToSort(x).length;if(ok)p.push(ok+' כבר מוכנות ללמידה')}else{if(nw)p.push(nw+' חדשות');if(cy)p.push(cy+' ממשיכות מיום קודם')}if(lrnd)p.push('✓ '+lrnd+' כבר למדת');if(known)p.push(known+' ידעת במיון');return p.join(' · ')||'מילים שסימנת ✗ או שעוד לא סימנת'})()}</p>
+      <h2>🌱 ${sortNow?jsToSort(x).length+' מילים למיון':(n=>n===1?'מילה אחת ללמידה':n+' מילים ללמידה')((toS?rdy:left).length)}</h2>
+      <p class="jh-d">${(()=>{const L0=toS?rdy:left,cy=L0.filter(k=>(x.carry||[]).includes(k)).length,nw=L0.length-cy,p=[];if(sortNow){const ok=jsFresh(x).length-jsToSort(x).length;if(ok)p.push(ok+' כבר מוכנות ללמידה')}else{if(nw)p.push(nw+' חדשות');if(cy)p.push(cy+' ממשיכות מיום קודם')}if(lrnd)p.push('✓ '+lrnd+' כבר למדת');if(known)p.push(known+' ידעת במיון');if(toS&&!sortNow)p.push('עוד '+toS+' מחכות למיון');return p.join(' · ')||'מילים שסימנת ✗ או שעוד לא סימנת'})()}</p>
       <div class="jh-track">${wTrack(null,{counts:cnt,cur:open?WS.round:(cnt.findIndex(n=>n)+1||1)})}</div>
-      ${sortNow?`<p class="jh-d">${(x.srt||[]).length?`<b>מיון של המילים שנוספו:</b> ידעת ${known} מילים במיון, ולכן נוספו ${jsToSort(x).length} מילים חדשות במקומן – ממיינים רק אותן.`:'<b>שלב ראשון · מיון במילון:</b> סמני ✓ ידעתי / ✗ לא ידעתי לכל מילה. ללמידה ייכנסו רק המילים שלא ידעת.'}</p><button class="btn jh-go" id="jsGo">${sq&&sq.kind==='quiz'?`▶ להמשיך במיון · מילה ${Math.min((sq.i||0)+1,(sq.ids||[]).length||1)}/${(sq.ids||[]).length||jsFresh(x).length}`:`▶ למיין ${jsToSort(x).length} מילים במילון`}</button><button class="link" id="jsSkip" style="align-self:center">לדלג על המיון וללמוד את כולן</button>`:left.length?`<button class="btn jh-go" id="nwGo">${open?`▶ להמשיך · סבב ${WS.round||1} · מילה ${WS.i+1} מתוך ${WS.list.length} בקבוצה`:`▶ ללמוד ${jnGrp(x).length===1?'מילה אחת':jnGrp(x).length+' מילים'}`}</button>${left.length>JGRP+1?'<p class="jh-d" style="font-size:.8rem">לומדים 4 בכל פעם – אפשר לעצור בסוף כל קבוצה</p>':''}`:`<p class="jh-d">✓ סיימת את הסבבים של כל המילים בקבוצה</p><button class="btn jh-go" id="nwMore">➕ ללמוד קבוצת מילים נוספת</button><button class="link" id="nwDone" style="align-self:center">סיום ← חזרה למסע</button>`}
+      ${sortNow?`<p class="jh-d">${(x.srt||[]).length?`<b>מיון של המילים שנוספו:</b> ידעת ${known} מילים במיון, ולכן נוספו ${jsToSort(x).length} מילים חדשות במקומן – ממיינים רק אותן.`:'<b>שלב ראשון · מיון במילון:</b> סמני ✓ ידעתי / ✗ לא ידעתי לכל מילה. ללמידה ייכנסו רק המילים שלא ידעת.'}</p><button class="btn jh-go" id="jsGo">${sq&&sq.kind==='quiz'?`▶ להמשיך במיון · מילה ${Math.min((sq.i||0)+1,(sq.ids||[]).length||1)}/${(sq.ids||[]).length||jsFresh(x).length}`:`▶ למיין ${jsToSort(x).length} מילים במילון`}</button><button class="link" id="jsSkip" style="align-self:center">לדלג על המיון וללמוד את כולן</button>`:left.length?`<button class="btn jh-go" id="nwGo">${open?`▶ להמשיך · סבב ${WS.round||1} · מילה ${WS.i+1} מתוך ${WS.list.length} בקבוצה`:`▶ ללמוד ${jnGrp(x).length===1?'מילה אחת':jnGrp(x).length+' מילים'}`}</button>${(toS?rdy:left).length>JGRP+1?'<p class="jh-d" style="font-size:.8rem">לומדים 4 בכל פעם – אפשר לעצור בסוף כל קבוצה</p>':''}${toS&&!open?`<button class="link" id="jsGo" style="align-self:center">${sq&&sq.kind==='quiz'?'להמשיך במיון של המילים הנוספות':'למיין עוד '+toS+' מילים'}</button>`:''}`:`<p class="jh-d">✓ סיימת את הסבבים של כל המילים בקבוצה</p><button class="btn jh-go" id="nwMore">➕ ללמוד קבוצת מילים נוספת</button><button class="link" id="nwDone" style="align-self:center">סיום ← חזרה למסע</button>`}
     </section>
     <div class="jh-foot">
       <button id="carTog" class="${CARON?'on':''}"><span class="i">🚗</span>${CARON?'מצב רכב פועל':'מצב רכב'}</button>
@@ -1729,17 +1736,17 @@ function amNewWords(){if(!AMD)return amLoading();const x=jrBlock(S.jb);if(!x||x.
     </div>
     ${cardSess(key)[1]?'<button class="link dh-all" id="fcNew">כרטיסיות מההתחלה</button>':''}
   </div>`;
-  $('jhHelp').onclick=()=>amSheet('מילים חדשות להיום',`<p>${ws.length} מילים מהמילון – מילים שסימנת ✗ או שעוד לא סימנת${x.theme?`, בקבוצה אחת: <b>${esc(x.theme)}</b>`:''}.</p><p><b>ממשיכות מיום קודם</b> – מילים שהתחלת ללמוד ביום אחר ולא סיימת את ארבעת הסבבים שלהן. הן ממשיכות מהסבב שבו עצרת (למשל סבב 2), ולכן המספרים מופיעים גם בסבבים האחרים.</p><p>מילים שידעת במיון יוצאות מהלמידה, ובמקומן נוספות מילים חדשות למיון – עד שיש ${x.n||JNEW} מילים חדשות ללמידה.</p>`+JNCOND+'<h4>מיון במילון (לפני הסבבים)</h4><p>קודם עוברים על המילים בבוחן של המילון ומסמנים ✓ / ✗. ✓ = כבר יודעת – המילה יוצאת מהלמידה ומסומנת ✓ במילון. ללמידה נכנסות רק המילים שלא ידעת.</p>'+WLRN.map((r,i)=>`<h4>סבב ${i+1} · ${r[0]}</h4><p>${r[1]}</p>`).join('')+'<p>לומדים בקבוצות של 4 מילים: כל ארבעת הסבבים על קבוצה אחת, ורק אז הבאה.</p><p>המספר מתחת לכל סבב = כמה מילים מחכות בו. לחיצה על סבב = ללמוד עכשיו את המילים שמחכות בו.</p><h4>🚗 מצב רכב</h4><p>מקריא את המילים של היום ברצף – להאזנה בנסיעה.</p>');
+  $('jhHelp').onclick=()=>amSheet('מילים חדשות להיום',`<p>${ws.length} מילים מהמילון – מילים שסימנת ✗ או שעוד לא סימנת${x.theme?`, בקבוצה אחת: <b>${esc(x.theme)}</b>`:''}.</p><p><b>ממשיכות מיום קודם</b> – מילים שהתחלת ללמוד ביום אחר ולא סיימת את ארבעת הסבבים שלהן. הן ממשיכות מהסבב שבו עצרת (למשל סבב 2), ולכן המספרים מופיעים גם בסבבים האחרים.</p><p>מילים שידעת במיון יוצאות מהלמידה, ובמקומן נוספות מילים חדשות למיון – עד שיש ${x.n||JNEW} מילים חדשות ללמידה.</p>`+JNCOND+'<h4>מיון במילון (לפני הסבבים)</h4><p>מילים שמיינת ולא הספקת ללמוד נשמרות – גם ליום אחר – ואפשר ללמוד אותן מיד, בלי למיין קודם את השאר.</p><p>קודם עוברים על המילים בבוחן של המילון ומסמנים ✓ / ✗. ✓ = כבר יודעת – המילה יוצאת מהלמידה ומסומנת ✓ במילון. ללמידה נכנסות רק המילים שלא ידעת.</p>'+WLRN.map((r,i)=>`<h4>סבב ${i+1} · ${r[0]}</h4><p>${r[1]}</p>`).join('')+'<p>לומדים בקבוצות של 4 מילים: כל ארבעת הסבבים על קבוצה אחת, ורק אז הבאה.</p><p>המספר מתחת לכל סבב = כמה מילים מחכות בו. לחיצה על סבב = ללמוד עכשיו את המילים שמחכות בו.</p><h4>🚗 מצב רכב</h4><p>מקריא את המילים של היום ברצף – להאזנה בנסיעה.</p>');
   $('bk').onclick=()=>go({screen:'am'});
   $('list').onclick=()=>go({screen:'words',filter:'all',wl:'jn'});
   bindSettings();bindQuizPanel(key,ws,name,'amnw');bindCards(key,ws);
   const jg=$('jsGo');if(jg)jg.onclick=()=>jsStart(x);
   const jk=$('jsSkip');if(jk)jk.onclick=()=>{jsSorted(x);draw()};
-  const g=$('nwGo');if(g)g.onclick=()=>{if(open)return go({screen:'amwl'});if(!jnPend(x).length)return draw();
+  const g=$('nwGo');if(g)g.onclick=()=>{if(open)return go({screen:'amwl'});if(!jnReady(x).length)return draw();
     /* words she marked ✓ in the dictionary leave the learning (counted for the step) */
     jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wLog(w,'known',1,0);wMaster(w);jrCount(x.id)}});
     amSave();const all=jnGrp(x),base={jr:x.id,from:'amnw',t0:amNow(),all,pool:jnBatch(x).slice()};for(let r=1;r<=4;r++)if(wRound(r,all,base))return;draw()};
-  app.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{const r=+b.dataset.round;if(open&&WS.round===r)return go({screen:'amwl'});const rk=jnBatch(x).filter(k=>wInRound(k,r)),ra=open&&(WS.all||[]).some(k=>rk.includes(k))?WS.all:rk.slice(0,rk.length<=JGRP+1?JGRP+1:JGRP);if(!wRound(r,ra,Object.assign({jr:x.id,from:'amnw',t0:amNow(),all:ra,pool:jnBatch(x).slice()},open?{hist:WS.hist,counted:WS.counted}:{})))amToast('אין מילים שמחכות בסבב הזה')});
+  app.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{const r=+b.dataset.round;if(open&&WS.round===r)return go({screen:'amwl'});const so=new Set(jsToSort(x)),rk=jnBatch(x).filter(k=>wInRound(k,r)&&!so.has(k)),ra=open&&(WS.all||[]).some(k=>rk.includes(k))?WS.all:rk.slice(0,rk.length<=JGRP+1?JGRP+1:JGRP);if(!wRound(r,ra,Object.assign({jr:x.id,from:'amnw',t0:amNow(),all:ra,pool:jnBatch(x).slice()},open?{hist:WS.hist,counted:WS.counted}:{})))amToast('אין מילים שמחכות בסבב הזה')});
   /* another group of new words, as many times as she likes (her request): a new 'new' step is added to the day's plan right after this one (synced with the plan) */
   const mo=$('nwMore');if(mo)mo.onclick=()=>{jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wMaster(w);jrCount(x.id)}});jrFinish(x.id,1);
     const day=String(x.id).split('|')[0],P=AMS.jp[day];if(!P)return go({screen:'am'});let i=P.b.length,id;do{id=day+'|new'+(i++)}while(P.b.some(b=>b.id===id));
@@ -3392,11 +3399,11 @@ const wInRound=(k,r)=>{const w=AMS.w[k];if(!w||w.st>=WMAST)return false;const c=
 function jwWordDone(c){if(!c||!WS||!WS.list||!Q||!/^JW/.test(String(Q.key||'')))return;
   const k=WS.list.find(x=>{const w=AMS.w[x];const cc=w&&wCard(w);return cc&&cc.id===c.id});const w=k&&AMS.w[k];if(w&&lrOf(w)===2){if((Q.marks||{})[c.id]==='n'){w.dqm=(w.dqm||0)+1}else{w.lr=3;delete w.dqm}w.t=w.pt=amNow();amSave()}}
 /* the numbers under the rounds inside a round = the whole day's words, the same as on the new-words page (Dec 31, her report: 11 there, 4 here); the group being learned is said beside the count */
-const wDayK=()=>{const x=WS&&WS.jr&&jrBlock(WS.jr);return x&&x.k==='new'&&Array.isArray(x.ws)?[...new Set(x.ws.concat(wAllK()))]:wAllK()};
+const wDayK=()=>{const x=WS&&WS.jr&&jrBlock(WS.jr);return x&&x.k==='new'&&Array.isArray(x.ws)?(so=>[...new Set(x.ws.filter(k=>!so.has(k)).concat(wAllK()))])(new Set(jsToSort(x))):wAllK()};
 const wRoundCounts=keys=>[1,2,3,4].map(r=>(keys||wAllK()).filter(k=>wInRound(k,r)).length);
 /* Dec 29 (her request): learning goes in short groups of 4 – all 4 rounds on one group, then the next; words already started come first. 5 left = one group (never a lone word) */
 const JGRP=4;
-function jnGrp(x){const P=jnPend(x),st=P.filter(k=>wLearning(AMS.w[k])).sort((a,b)=>lrOf(AMS.w[a])-lrOf(AMS.w[b]));/* Dec 31 (her screenshot – one word alone, straight in round 2): words left in the middle no longer make a group of their own; the group is filled with new words, starts with their round 1, and the started words join at their own round */if(st.length>=JGRP)return st.slice(0,JGRP);if(st.length){const so=new Set(jsToSort(x)),fr=P.filter(k=>!st.includes(k)&&!so.has(k)),n=JGRP-st.length;return st.concat(fr.slice(0,fr.length===n+1?n+1:n))}return P.length<=JGRP+1?P:P.slice(0,JGRP)}
+function jnGrp(x){const P=jnReady(x),st=P.filter(k=>wLearning(AMS.w[k])).sort((a,b)=>lrOf(AMS.w[a])-lrOf(AMS.w[b]));/* Dec 31 (her screenshot – one word alone, straight in round 2): words left in the middle no longer make a group of their own; the group is filled with new words, starts with their round 1, and the started words join at their own round */if(st.length>=JGRP)return st.slice(0,JGRP);if(st.length){const so=new Set(jsToSort(x)),fr=P.filter(k=>!st.includes(k)&&!so.has(k)),n=JGRP-st.length;return st.concat(fr.slice(0,fr.length===n+1?n+1:n))}return P.length<=JGRP+1?P:P.slice(0,JGRP)}
 /* start one learning round on the words waiting in it (keeps the learning's other fields) */
 function wRound(r,keys,base){keys=(keys||[]).filter(k=>wInRound(k,r));if(!keys.length)return false;base=base||{};
   WS={jr:base.jr,from:base.from||'amnw',t0:base.t0||amNow(),all:base.all||keys,pool:base.pool,ok:base.ok||0,bad:base.bad||0,counted:base.counted||[],hist:base.hist||[],collect:base.collect,
@@ -3412,7 +3419,7 @@ function wRoundNext(r){const all=wAllK(),base=WS;if(wRound(r,all,base))return;fo
   /* some words still wait in an earlier round – back to the day's words page, where each round shows its count */
   WS=null;wSave();go({screen:'amnw',jb:jr});const lf=jnPend(x).length;amToast(`✓ סיימת קבוצה! ${lf===1?'נשארה עוד מילה אחת':'נשארו עוד '+lf+' מילים'}`)}
 /* switch round (tap on a round in the path): the word on screen stays in its round */
-function wRoundSwitch(r){const all=wAllK();if(WS&&WS.round===r&&WS.i<WS.list.length){go({screen:'amwl'});return draw()}if(wRound(r,all,WS))return;const dk=wDayK().filter(k=>wInRound(k,r)).slice(0,JGRP);if(!dk.length||!wRound(r,dk,Object.assign({},WS,{all:dk})))amToast('אין מילים שמחכות בסבב הזה')}
+function wRoundSwitch(r){const all=wAllK();if(WS&&WS.round===r&&WS.i<WS.list.length){go({screen:'amwl'});return draw()}if(wRound(r,all,WS))return;const jx=WS&&WS.jr&&jrBlock(WS.jr),so=new Set(jx&&jx.k==='new'?jsToSort(jx):[]),dk=wDayK().filter(k=>wInRound(k,r)&&!so.has(k)).slice(0,JGRP);if(!dk.length||!wRound(r,dk,Object.assign({},WS,{all:dk})))amToast('אין מילים שמחכות בסבב הזה')}
 /* an open learning from before rounds were per word: give its words their round */
 function wRoundMigrate(){if(!WS||!WS.perWord||WS.round!=null)return;const L=WS.list||[];WS.all=WS.all||L.slice();
   const setLr=(k,v)=>{const w=AMS.w[k];if(w&&w.lr==null){w.lr=v;w.t=amNow()}};

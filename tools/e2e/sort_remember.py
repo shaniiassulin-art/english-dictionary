@@ -13,7 +13,7 @@ with sync_playwright() as p:
     const r1=[ks.every(k=>ws.includes(k)),jsNeed(x),jsToSort(x).length];
     /* case 2: today's batch already chosen with other words before this fix */
     const other=DW.filter(c=>c.l===4&&!isY(c)).slice(0,4).map(c=>{const k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:0,t:1};return k});
-    const x2={id:T+'|new1',k:'new',m:32,n:4,d:0,done:0,used:0,ws:other.slice()};const ws2=jnBatch(x2).slice();
+    x.done=1;const x2={id:T+'|new1',k:'new',m:32,n:4,d:0,done:0,used:0,ws:other.slice()};const ws2=jnBatch(x2).slice();
     return [r1,ks.every(k=>ws2.includes(k)),jsNeed(x2)]})()""")
   print(r);assert r==[[True,False,0],True,False]
   assert not e,e;print('OK')

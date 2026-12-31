@@ -84,7 +84,7 @@ function ptEnter(v){awayCheck();S.jday=null;const D=ptDay(),i=+v-1;ptSetAll(v===
 let PTAU=0;function ptAuto(){const me=++PTAU,t0=Date.now(),stop=()=>{PTAU++};addEventListener('pointerdown',stop,{once:true,capture:true});
   const f=()=>{if(me!==PTAU)return;if(Date.now()-t0>9000)return removeEventListener('pointerdown',stop,true);
     if(S.screen==='am'){const busy=!['ok','error'].includes(SYNC.state)&&Date.now()-t0<4000,b=$('jrGo');if(busy||!AMD)return setTimeout(f,150);if(!b)return;b.click();return setTimeout(f,250)}
-    if(S.screen==='amnw'){const b=$('jsGo')||$('nwGo');if(!b)return setTimeout(f,250);b.click()}
+    if(S.screen==='amnw'){const b=$('nwGo')||$('jsGo');if(!b)return setTimeout(f,250);b.click()}
     removeEventListener('pointerdown',stop,true)};setTimeout(f,150)}
 (function(){
   const d0=draw;draw=function(){const r=d0.apply(this,arguments);try{ptChip();ptAsk(1)}catch(e){console.warn('parts',e)}return r};
