@@ -3328,7 +3328,8 @@ function wGuessPage(w,h){const k=wK(w),res=WS.res,t=res?{en:res.en,he:res.he||''
   if(!(res.gopts&&res.gopts.length)&&!res.idk)h+=`<p class="mine"><span>מה שכתבת:</span> ${esc(res.typed||'')}</p>`;
   if(res.pend)h+=`<p class="hint center" style="margin:0">⏳ בודקת את התשובה…</p>`;
   else if(res.self)h+=`<p class="center" style="margin:0">הבדיקה לא ענתה עכשיו. התשובה שלך נכונה?</p><div class="am-nav"><button class="btn" id="gsY">✓ כן</button><button class="btn secondary" id="gsN">✗ לא</button></div>`;
-  else h+=`<p class="am-fb ${res.ok?'ok':'bad'}">${res.no?'התשובה נכונה, וסימנת "לא יודעת"':res.ok?'נכון! ✓':res.idk?'זה הפירוש – עכשיו את מכירה אותה':'לא נורא – זה הפירוש:'}</p>${res.ai&&res.ai.feedback?`<p class="hint center" style="margin:0">${bdiEsc(res.ai.feedback)}</p>`:''}`;
+  else h+=`<p class="am-fb ${res.ok?'ok':'bad'}">${res.no?'התשובה נכונה, וסימנת "לא יודעת"':res.ok?'נכון! ✓':res.idk?'זה הפירוש – עכשיו את מכירה אותה':'לא נורא – זה הפירוש:'}</p>${gsFbHtml(w,res)}`;
+  if(res.fbP&&!JVR&&!GSLIVE['n|'+k])setTimeout(()=>gsNotes(w,res.typed,res.en,res.he),0);
   h+=`
     <div class="am-card"><div class="w"><button class="spk" data-amsay="${esc(w.e)}">${SPK}</button><span>${esc(w.e)}</span></div><div class="am-mean"><b>${esc(w.h)}</b></div>${wAllMeans(w)}
     ${w.as?`<p class="am-as1">💡 ${bdiEsc(w.as)}</p>`:WSGEN[k]?'<p class="hint" style="margin:0">⏳ ממציאה אסוציאציה…</p>':''}${WSGERR[k]?`<p class="hint" style="margin:0">${esc(WSGERR[k])}</p>`:''}
@@ -3343,15 +3344,35 @@ function wGuessDone(w,v){const t=wRevNow(w)?(WS.cur&&WS.cur.k===wK(w)?WS.cur:wLi
   WS.e2hOther='';WS.res={task:'gs',typed:v||'',en:T.en,he:T.he||'',src:T.src,lab:T.lab};if(!v)WS.res.idk=1;
   if(ok==null){if(GKEY())WS.res.pend=1;else WS.res.self=1;wSave();draw();window.scrollTo(0,0);return}
   wGuessGrade(w,ok)}
-function wGuessGrade(w,ok,fb){const R=WS&&WS.res;if(!R||R.rec)return;delete R.pend;delete R.self;if(fb)R.ai={ok,feedback:fb};
+/* Gemini's notes after answering (Dec 31, her request – "there used to be Gemini's feedback here"): an answer graded at once gets them a few seconds later, without holding the next word;
+   none when she wrote exactly the dictionary's wording (nothing to say) or didn't know */
+function gsExact(w,v){const a=heNorm(v);return [w.h].concat(String(w.h).split(/[·;,/()]| או /)).some(m=>heNorm(m)===a)}
+/* she wrote a translation of the sentence, not only the word → the notes are about the whole translation */
+function gsIsSent(w,v){const M=heNorm(w.h).split(' '),V=heNorm(v).split(' ').filter(Boolean);return V.length>=4&&V.filter(x=>!M.some(m=>m===x||x.length>3&&x.slice(1)===m)).length>=2}
+const gsPromptE=(w,v,en)=>promptE2H(w,v,wOtherMeanings(w))+`\nShe saw the word in this sentence and worked out its meaning from the context: "${en}". An answer that carries the same idea in this sentence is "right", also in another form or a looser everyday wording. The feedback talks to her (second person, feminine): 1–2 short sentences – for "right" say if her wording is exact or only close, and what the word says in this sentence; don't invent mistakes.`;
+function gsFbHtml(w,res){const f=res.ai&&res.ai.feedback;
+  return `<div id="gsFb" class="gs-fb">${f?`<div class="am-box ${res.ok?'good':'why'}"><p style="margin:0">${bdiEsc(f)}</p></div>${askBox('gs|'+wK(w)+'|'+res.en,`Task: she typed the Hebrew meaning of the highlighted word in an English sentence. The learned word: "${w.e}" = "${w.h}".\nEnglish sentence: ${res.en}\nCorrect Hebrew translation: ${res.he||''}\nHer answer: ${res.typed||''}\nVerdict: ${res.ok?'correct':'wrong'}\nFeedback she got: ${f}`)}`
+    :JVR?'':res.fbP?'<p class="hint center am-gsw" style="margin:0">⏳ ההערות של ג׳מיני יופיעו כאן – אפשר כבר להמשיך</p>':res.fbE?`<p class="hint center am-gsw" style="margin:0">ההערות של ג׳מיני לא הגיעו (${esc(res.fbE)}). <button class="link small-link" data-gsre="1">🔄 לנסות שוב</button></p>`:''}</div>`}
+function gsPaint(w){const b=$('gsFb');if(b&&S.screen==='amwl'&&WS&&WS.view==null&&WS.res&&WS.res.task==='gs'&&WS.list[WS.i]===wK(w))b.outerHTML=gsFbHtml(w,WS.res)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gsre]');if(!b||!WS||!WS.res)return;const w=AMS.w[WS.list[WS.i]];if(!w)return;delete WS.res.fbE;WS.res.fbP=1;wSave();gsPaint(w);gsNotes(w,WS.res.typed,WS.res.en,WS.res.he)});
+async function gsNotes(w,v,en,he){const k=wK(w),lk='n|'+k;if(GSLIVE[lk])return;GSLIVE[lk]=1;const sent=gsIsSent(w,v);let q=null;
+  try{if(sent&&!he){const x=await trSentMean(en,w);he=x&&x.he||(typeof x==='string'?x:'')}}catch(e){}
+  try{q=await aiTry({prompt:sent?promptTr(w,en,typeof he==='string'?he:'',v):gsPromptE(w,v,en),temp:.2})}catch(e){}
+  delete GSLIVE[lk];const f=q&&q.j&&String(q.j.feedback||'').trim(),same=x=>x&&x.task==='gs'&&x.typed===v&&x.en===en;if(!WS)return;
+  const set=x=>{delete x.fbP;if(f){x.ai={ok:!!x.ok,feedback:f};delete x.fbE}else x.fbE=aiWhyText(q&&q.why||'timeout')};
+  if(WS.list&&WS.list[WS.i]===k&&same(WS.res)){set(WS.res);wSave();return gsPaint(w)}
+  /* she is already on another word: the notes wait for her in "→ למילה הקודמת" and in the finished step */
+  if(!f)return;const it=(WS.hist||[]).filter(x=>x.k===k&&same(x.res)).pop();if(it){set(it.res);delete it.hid;wSave()}
+  const jr=WS.jr;if(jr){let n=0;[(JV[jr]||{}).L,((AMS.jv||{})[jr]||{}).L].forEach(L=>(L||[]).forEach(x=>{if(x.k===k&&same(x.res)){x.res.ai={ok:!!x.res.ok,feedback:f};x.h='';n++}}));if(n){JVS.save();amSave()}}}
+function wGuessGrade(w,ok,fb){const R=WS&&WS.res;if(!R||R.rec)return;delete R.pend;delete R.self;if(fb)R.ai={ok,feedback:fb};else if(GKEY()&&R.typed&&!R.idk&&!gsExact(w,R.typed))R.fbP=1;
   wTrDone(w,ok);WS.res.at=Date.now();wSave();if(S.screen==='amwl')amRedrawKeep()}
 const GSLIVE={};
 async function wGuessCheck(w,v,en){const k=wK(w);if(GSLIVE[k])return;GSLIVE[k]=1;let r=null;
-  const prompt=promptE2H(w,v,wOtherMeanings(w))+`\nShe saw the word in this sentence and worked out its meaning from the context: "${en}". An answer that carries the same idea in this sentence is "right", also in another form or a looser everyday wording.`;
-  try{for(let a=0;a<2;a++){r=await aiRun('','',null,{prompt,temp:.1,cap:10000,hedge:2500});if(r&&r.j&&r.j.verdict||r&&['quota','key','rate'].includes(r.why))break}}catch(e){}
+  const sent=gsIsSent(w,v),prompt=sent?promptTr(w,en,(WS.res&&WS.res.he)||'',v):gsPromptE(w,v,en),good=()=>r&&r.j&&(sent?typeof (r.j.word_ok==null?r.j.ok:r.j.word_ok)==='boolean':r.j.verdict);
+  try{for(let a=0;a<2;a++){r=await aiRun('','',null,{prompt,temp:.1,cap:10000,hedge:2500});if(good()||r&&['quota','key','rate'].includes(r.why))break}}catch(e){}
   delete GSLIVE[k];const R=WS&&WS.res;if(!R||!R.pend||R.task!=='gs'||WS.list[WS.i]!==k||R.typed!==v)return;
-  if(!(r&&r.j&&r.j.verdict)){delete R.pend;R.self=1;wSave();if(S.screen==='amwl')amRedrawKeep();return}
-  const ok=r.j.verdict==='right';wGuessGrade(wLive(w),ok,ok?'':String(r.j.feedback||''))}
+  if(!good()){delete R.pend;R.self=1;wSave();if(S.screen==='amwl')amRedrawKeep();return}
+  if(sent){r.j.ok=r.j.word_ok==null?r.j.ok:r.j.word_ok;trMeanFix(r.j,w,v)}const ok=sent?!!r.j.ok:r.j.verdict==='right';wGuessGrade(wLive(w),ok,String(r.j.feedback||''))}
 function wTrPage(w,h){if(wGuessOn(w))return wGuessPage(w,h);if(WS.res&&WS.res.rec&&WS.res.en&&!WS.res.he&&!WS.res.heP&&!WS.res.heErr&&!WS.res.pend&&!(w.rv&&w.rv.en===WS.res.en&&w.rv.he)&&!(w.trc&&w.trc.en===WS.res.en&&w.trc.he)){const k0=wK(w),e0=WS.res.en;WS.res.heP=1;setTimeout(()=>trFillHe(w,k0,e0),0)}if(WS.res&&WS.res.pend&&!TRLIVE[wK(w)]&&!WS.res.ai&&!WS.res.rec&&!(WS.res.until>Date.now())){if(GKEY()){TRLIVE[wK(w)]=1;trCheck(w,WS.res.typed,{en:WS.res.en,he:WS.res.he},wK(w))}else{WS.res.pend=0;WS.res.err='אין בדיקה חכמה – השווי לתרגום הנכון וסמני בעצמך.'}}
   const k=wK(w),res=WS.res,t=res&&res.en?{en:res.en,he:res.he||(w.rv&&w.rv.en===res.en&&w.rv.he)||(w.trc&&w.trc.he)||'',src:res.src,lab:res.lab}:trSent(w);
   /* the next sentences are made ahead, so there is no wait between words */
@@ -3973,7 +3994,7 @@ function trCheck(w,v,t,key){
 /* the answered page as she saw it, for "→ למילה הקודמת" (Nov 16, her request): saved on this device only (localStorage dictWsHistH, last 40) */
 let WHH=null,WHHS=null;const whh=()=>{if(!WHH){try{WHH=JSON.parse(localStorage.getItem('dictWsHistH')||'{}')||{}}catch(e){WHH={}}WHHS=pObj('wshist',WHH,'dictWsHistH',40)}return WHH};setTimeout(whh,0);
 function wSnap(){const sc=app.querySelector('.screen');if(!sc)return '';const c=sc.cloneNode(true);
-  c.querySelectorAll('.nav,.am-cta,.am-wnav,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,#wGive,#wNoK,#wNoU,.am-hist-nav').forEach(e=>e.remove());
+  c.querySelectorAll('.nav,.am-cta,.am-wnav,#wPrev,.am-exb,.am-ex,.am-bar,.am-prog,.prog,.am-pbar,#pgHelp,.am-toast,.am-gsw,#wGive,#wNoK,#wNoU,.am-hist-nav').forEach(e=>e.remove());
   c.querySelectorAll('[id]').forEach(e=>{if(['wGen1','wPrevAs','trW'].includes(e.id))e.dataset.hid=e.id;e.removeAttribute('id')});c.querySelectorAll('input,textarea,select').forEach(e=>e.setAttribute('disabled',''));return c.innerHTML}
 /* Dec 16 (her request): in the reviews she can skip a word and answer others, then come back to it ("⏭ לדלג"); skipped words wait in WS.skip
    (moved to the end of the list) and show as chips to go back to at any time; leaving the reviews and coming back starts with the skipped words, then the rest */
