@@ -12,7 +12,7 @@ const AMSRC=['amiram.json','https://cdn.jsdelivr.net/gh/shaniiassulin-art/englis
 let AMD=null,AMDP=null;
 function amLoad(){if(AMD)return Promise.resolve(AMD);if(AMDP)return AMDP;
   AMDP=(async()=>{for(const u of AMSRC){try{const r=await fetch(u+(u==='amiram.json'?'?v='+AMV:''));if(r.ok){AMD=await r.json();return AMD}}catch(e){}}AMDP=null;throw 0})();return AMDP}
-const AMV='6';
+const AMV='7';
 let AMS={a:{},w:{},n:8,nd:{},t:0};try{Object.assign(AMS,JSON.parse(LS.get('dictAm')||'{}'))}catch(e){}
 try{setTimeout(()=>{amFixW&&amFixW();try{wLrUnmark()}catch(e){}try{wLrBack()}catch(e){}try{wR1Release()}catch(e){}try{wLearnedSync()}catch(e){}},0)}catch(e){}
 function amSave(){if(JVR)return;AMS.t=Date.now();LS.set('dictAm',JSON.stringify(AMS));dirty()}
@@ -1633,7 +1633,9 @@ const VPRE=new Set('to will would can could may might must should shall do does 
 function tokPos(t,e){const tok=wTok(t,e);if(!tok)return '';const lo=tok.toLowerCase();if(/(ed|ing)$/.test(lo)&&!/(ed|ing)$/.test(String(e).toLowerCase()))return 'verb';
   const i=String(t).indexOf(tok),pre=((String(t).slice(0,i).match(/([A-Za-z']+)\W*$/)||[])[1]||'').toLowerCase(),nx=((String(t).slice(i+tok.length).match(/^\W*([A-Za-z']+)/)||[])[1]||'').toLowerCase();
   if(VPRE.has(pre))return 'verb';if(NDET.has(pre)||/(al|ive|ful|ous|ent|ant|ic|able|ible|ary)$/.test(pre)&&pre.length>4)return 'noun';if(nx==='of'&&pre&&!VPRE.has(pre))return 'noun';return ''}
-function pPosOk(w,t){const me=wPos(w.e,w.h);if(me!=='noun'&&me!=='verb')return false;const oth=wOtherMeanings(w).map(h=>wPos(w.e,h));if(!oth.length||oth.includes(me))return false;return tokPos(t,w.e)===me}
+/* Jan 1 (her screenshot: "four orders of french fries" for order = מסדר דתי): the part of speech alone can't tell a sense that isn't in the dictionary –
+   every exam sentence that passed only by it was read by hand; the wrong ones are in src/badsense.json (AMD.bs: card id → 1 = none fits, or a list of sentences) */
+function pPosOk(w,t){const bc=wCard(w),B=bc&&AMD&&AMD.bs&&AMD.bs[bc.id];if(B&&(B===1||B.includes(String(t))))return false;const me=wPos(w.e,w.h);if(me!=='noun'&&me!=='verb')return false;const oth=wOtherMeanings(w).map(h=>wPos(w.e,h));if(!oth.length||oth.includes(me))return false;return tokPos(t,w.e)===me}
 function senseOk(w,he,whe){const T=String(whe||he||'');if(!T)return true;const st=t=>t.length>=4?t.slice(0,-1):t,has=t=>T.includes(st(t));
   const mine=[...heToks(w.h)];if(mine.some(has))return true;/* Dec 20: a word with several meanings – Gemini's own Hebrew word for it must be this meaning's word (לשים קונדישנר ≠ להכשיר) */if(whe&&mine.length&&wOtherMeanings(w).length)return false;const oth=wOtherMeanings(w).flatMap(m=>[...heToks(m)]).filter(t=>!mine.includes(t));return !oth.some(has)}
 const heToks=h=>new Set(String(h||'').replace(/\(.*?\)/g,' ').split(/[^א-ת]+/).map(t=>t.replace(/^[והבלמש](?=[א-ת]{3})/,'')).filter(t=>t.length>=2));
