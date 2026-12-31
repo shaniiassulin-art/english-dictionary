@@ -66,7 +66,7 @@ with sync_playwright() as p:
     pg.locator('#wgGo').click();pg.wait_for_timeout(600);pg.locator('#nwGo').click();pg.wait_for_timeout(800);assert ev('WS.round')==1 and pg.locator('#gsIn').is_visible()
     # typed rounds 1-2, then the word skips the two rounds it did on the widget; the day's count doesn't grow twice
     d0=ev("wgNew()[0].d");r=ev("""()=>{const k=WS.list[0],out=[];WS.i=0;WS.res={ok:true};WS.step='first';wAfter(AMS.w[k],true);AMS.w[k].lr=2;WS.step='tr';
-      wRound(2,[k],WS);WS.res={ok:true};wAfter(AMS.w[k],true);return [AMS.w[k].lr,AMS.w[k].wc===undefined,isY(wCard(AMS.w[k]))]}""");print(r);assert r==[5,True,True] and ev("(AMS.jp[dayKey()].b.find(x=>x.k==='new')).d")==d0
+      wRound(2,[k],WS,1);WS.res={ok:true};wAfter(AMS.w[k],true);return [AMS.w[k].lr,AMS.w[k].wc===undefined,isY(wCard(AMS.w[k]))]}""");print(r);assert r==[5,True,True] and ev("(AMS.jp[dayKey()].b.find(x=>x.k==='new')).d")==d0
     # typing goes on with the typed reviews; the last step holds only the new words learned today
     ev("()=>{const now=Date.now();wgNew()[0].ws.forEach(k=>{const w=AMS.w[k];w.lr=5;delete w.wc;w.st=1;w.due=now-1;w.log=(w.log||[]).concat([[now,'r2',1,0]])});WS=null;wSave();go({screen:'wgt'})}""");pg.wait_for_timeout(500)
     print(pg.locator('.wg-r').all_text_contents()[3:]);pg.locator('#wgGo').click();pg.wait_for_timeout(700);assert ev("[S.screen,WS.wg,WS.list.length,WS.list.every(k=>WPATH[AMS.w[k].st]==='en2he')]")==['amwl','typ',8,True];assert pg.locator('#wPrev').count();pg.locator('#wPrev').click();pg.wait_for_timeout(400);assert pg.locator('.am-histsnap .am-opt').count()==4;pg.locator('#hBack').click();pg.wait_for_timeout(300)

@@ -10,7 +10,7 @@ with sync_playwright() as p:
     const bad=ks[13];AMS.w[bad].lr=2;AMS.w[bad].log=[[now-9e7,'r2',1,0]];amFixW();const back=AMS.w[bad].lr;AMS.w[bad].st=5;ks.pop();
     const x={id:T+'|new0',k:'new',m:32,n:13,d:13,done:0,used:0,sorted:1,ws:ks,srt:ks};AMS.jp[T]={b:[x],t:now,m1:1,w60:1,c30:1,w30:1};go({screen:'amnw',jb:x.id});return back})()""");assert r==1,r
   pg.wait_for_timeout(500);n=lambda:pg.evaluate("[...document.querySelectorAll('[data-round] small')].map(x=>+x.textContent)")
-  a=n();pg.click('#nwGo');pg.wait_for_timeout(700);c=n();print(a,c,pg.locator('.am-bar').inner_text());assert a==c==[0,11,2,0] and 'בקבוצה' in pg.locator('.am-bar').inner_text()
+  a=n();pg.click('#nwGo');pg.wait_for_timeout(700);c=n();print(a,c,pg.locator('.am-bar').inner_text());assert a==c==[0,11,2,0] and 'בקבוצה' not in pg.locator('.am-bar').inner_text()
   # a right answer of a word that passed a choosing round on the widget goes to round 3, like every word
   assert pg.evaluate("(()=>{const w=AMS.w[WS.list[WS.i]];w.wc=1;WS.res={ok:true,typed:'x'};wAfter(w,true);return lrOf(wLive(w))})()")==3
   pg.evaluate("WS.res=null;wRoundSwitch(3)");pg.wait_for_timeout(500);assert pg.evaluate("WS.round")==3

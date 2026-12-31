@@ -43,8 +43,8 @@ with sync_playwright() as p:
   sortall(r['ids'][:2])
   st=pg.evaluate("(()=>{const x=jrBlock(S.jb);return [S.screen,x.ws.length,jsToSort(x).length,jsFresh(x).length,x.srn]})()");print('after first sort',st)
   assert st[0]=='amnw' and st[1]==6 and st[2]==2 and st[3]==4 and pg.locator('#jsGo').count()==1
-  # Dec 31: the 2 sorted words can be learned at once, sorting the 2 added ones waits below
-  h=pg.locator('.jh-hero h2').inner_text();print(h);assert '2 מילים ללמידה' in h and 'למיין עוד 2 מילים' in pg.locator('#jsGo').inner_text() and pg.locator('#nwGo').count()==1
+  # Dec 31: sorting the 2 added words comes first, the 2 sorted ones can be learned right away with the second button
+  h=pg.locator('.jh-hero h2').inner_text();print(h);assert '2 מילים למיון' in h and 'למיין 2 מילים' in pg.locator('#jsGo').inner_text() and pg.locator('#nwGo').count()==1
   pg.click('#jsGo');pg.wait_for_timeout(800);print('2nd quiz',pg.evaluate("[Q.key,Q.list.length]"));assert pg.evaluate("Q.list.length")==2
   sortall([])
   st=pg.evaluate("(()=>{const x=jrBlock(S.jb);return [S.screen,jsToSort(x).length,jnPend(x).length]})()");print('after second sort',st)

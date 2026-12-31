@@ -15,7 +15,7 @@ with sync_playwright() as p:
   for ns,ca in ((5,2),(5,0),(1,0)):
     R=setup(ns,ca);pg.wait_for_timeout(400);assert R['inB'] and R['toS']==12-ns and R['n']==12+ca,R
     print(pg.inner_text('.jh-hero'));assert pg.locator('#jsGo').count()==1;pg.screenshot(path='/tmp/sl.png')
-    N="[...document.querySelectorAll('[data-round] small')].map(x=>+x.textContent)";c=pg.evaluate(N);assert c==[ns,ca,0,0],c;pg.click('#nwGo');pg.wait_for_timeout(500);assert pg.evaluate(N)==c;g=pg.evaluate("[S.screen,WS.all]");assert g[0]=='amwl' and len(g[1])==min(5 if ns+ca==5 else 4,ns+ca) and set(g[1])<=set(R['so']+R['ca']),g
+    N="[...document.querySelectorAll('[data-round] small')].map(x=>+x.textContent)";c=pg.evaluate(N);assert c==[ns,ca,0,0],c;pg.click('#nwGo');pg.wait_for_timeout(500);assert pg.evaluate(N)==c;g=pg.evaluate("[S.screen,WS.all]");assert g[0]=='amwl' and len(g[1])==ns+ca and set(g[1])==set(R['so']+R['ca']),g
   # sorting the rest is still there; stopping it in the middle -> the marked ones can be learned at once
   R=setup(0,0);pg.wait_for_timeout(400);assert R['toS']==12 and pg.locator('#nwGo').count()==0
   pg.click('#jsGo');pg.wait_for_timeout(400)

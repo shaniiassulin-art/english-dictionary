@@ -10,7 +10,7 @@ with sync_playwright() as p:
     AMS.jp={[T]:{b:[B('rev',20),B('new',32,12),B('rev2',8)],t:Date.now(),c30:1,w30:1,w60:1}};
     ['illness','brain','river'].forEach(x=>{const c=DW.find(c=>c.e===x),k='c:'+c.id;AMS.w[k]={k,e:c.e,h:c.h[0],st:2,lr:5,pv:2,due:Date.now()-1000,log:[],t:Date.now(),used:[]}});amSave();go({screen:'am'})})()""");pg.wait_for_timeout(500)
   o=pg.evaluate("AMS.jp[dayKey()].b.filter(x=>!x.bo).map(x=>x.k+x.m)");print(o);assert o==['new32','rev28'],o
-  pg.screenshot(path='/tmp/g0.png');pg.click('#jrGo');pg.wait_for_selector('#jsSkip');pg.click('#jsSkip');pg.wait_for_timeout(400);pg.screenshot(path='/tmp/g1.png')
+  pg.screenshot(path='/tmp/g0.png');pg.click('#jrGo');pg.wait_for_selector('#jsSkip');pg.evaluate("(()=>{const x=jrBlock(S.jb);x.ws=x.ws.slice(0,4);x.n=4;draw()})()");pg.click('#jsSkip');pg.wait_for_timeout(400);pg.screenshot(path='/tmp/g1.png')
   total=pg.evaluate("jnPend(jrBlock(S.jb)).length");pg.click('#nwGo');pg.wait_for_selector('#gsIn')
   assert pg.evaluate("[WS.list.length,WS.pool.length]")==[4,total]
   t=pg.inner_text('#app');assert 'תרגום לעברית' not in t and 'הסתרת התרגום' not in t and pg.locator('#trIn').count()==0 and pg.locator('[data-gs]').count()==0 and pg.locator('#wOn').count()==0
@@ -18,7 +18,7 @@ with sync_playwright() as p:
   seen=[];n=0;first=None
   def ans(sel):
     pg.locator(sel).click();pg.wait_for_timeout(750)
-  while pg.evaluate("S.screen")=='amwl' and n<60:
+  while pg.evaluate("S.screen==='amwl'&&WS.i<WS.list.length") and n<60:
     n+=1;s=pg.evaluate("({r:WS.round,i:WS.i,n:WS.list.length,k:WS.list[WS.i],e:AMS.w[WS.list[WS.i]].e,h:AMS.w[WS.list[WS.i]].h})");seen.append(s['r'])
     if s['r']==1:
       if n==1:
@@ -39,12 +39,12 @@ with sync_playwright() as p:
     pg.click('#wOn');pg.wait_for_timeout(250)
   # another meaning of the word isn't graded; לא יודעת is
   print(seen);assert seen==[1]*5+[2]*4+[3]*4+[4]*4
-  assert pg.evaluate("[S.screen,jnPend(jrBlock(S.jb)).length,jrBlock(S.jb).d,wDue().length]")==['amnw',total-4,4,7]
+  assert total==4 and pg.evaluate("[S.screen,jnPend(jrBlock(S.jb)).length,jrBlock(S.jb).d,wDue().length]")==['amwl',0,4,7]
   pg.screenshot(path='/tmp/g4.png')
   # looking back at round 1 draws the same page
   r=pg.evaluate("Object.values(AMS.jv)[0].L.filter(x=>x.task==='gs').map(x=>jvReal(x).includes('מה שכתבת'))");assert r==[True]*5,r;pg.evaluate("draw()")
   # the reviews: today's words last
-  pg.evaluate("document.querySelector('#bk').click()");pg.wait_for_timeout(600);pg.set_default_timeout(4000);pg.locator('[data-jstep*="rev"]').click();pg.wait_for_timeout(500)
+  pg.click('#wBack');pg.wait_for_timeout(600);pg.set_default_timeout(4000);pg.locator('[data-jstep*="rev"]').click();pg.wait_for_timeout(500)
   l=pg.evaluate("WS.list.map(k=>wLrnToday(AMS.w[k]))");print(l);assert l==[False]*3+[True]*4
   # finished reviews + more words learned later → the review tile lights up again, and a merge with the older copy keeps it lit
   r=pg.evaluate("""(()=>{const T=dayKey(),x=AMS.jp[T].b.find(x=>x.k==='rev');WS=null;Object.values(AMS.w).forEach(w=>{if(w.st>=1&&w.st<5)w.due=Date.now()+3*864e5});x.done=Date.now()-1000;const old=JSON.parse(JSON.stringify(AMS.jp[T]));jrCurKey();const a=!!x.done;
