@@ -1392,13 +1392,15 @@ function jrPlan(k=dayKey()){AMS.jp=AMS.jp||{};let P=AMS.jp[k];if(P)return jrNorm
   const B=(kk,m,c)=>({id:k+'|'+kk+(n++),k:kk,m,n:c,d:0,done:0,used:0});const nw=wNPer(k);
   const H=k>=J60,M=k>=JM1,b=[...(M?[]:[B('rev',H?20:10)]),B('new',H?32:16,nw),...(M?[B('rev',28)]:[]),...jrQB(k,long,()=>n++),Object.assign(B('meth',long?10:5,1),{bo:1}),...(M?[]:[B('rev2',H?8:4)])];
   if(!AMS.js||k<AMS.js)AMS.js=k;P=AMS.jp[k]={b,t:amNow(),c30:1,w30:1,w60:1,...(M?{m1:1}:{})};jrNorm(k,P);amSave();return P}
-const jrDone=P=>P.b.every(x=>x.done||x.bo);
+const jrDone=P=>P.b.every(x=>x.done||x.bo||x.vx);/* vx = more words she chose to add – never a gap */
 function jrBlock(id){if(!id)return null;const P=(AMS.jp||{})[String(id).split('|')[0]];return P?P.b.find(x=>x.id===id):null}
 /* the plan she works on now: the first unfinished one from the start of the journey up to today, or one she opened ahead */
 function jrCurKey(){try{wR1Release()}catch(e){}const T=dayKey();if(!AMS.js){const ks=Object.keys(AMS.jp||{}).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();AMS.js=ks[0]&&ks[0]<=T?ks[0]:T;amSave()}
   for(let k=AMS.js,g=0;k<=T&&g<800;k=kAdd(k,1),g++)jrPlan(k);
   /* S.jday = a past day she opened to complete, or a future day she works on ahead */
   let k=S.jday&&AMS.jp&&AMS.jp[S.jday]&&S.jday>=AMS.js?S.jday:T;const P=jrPlan(k);jrNorm(k,P);
+  /* Jan 1 (her request): when every word of the words step is through its rounds the step is finished by itself (also when she left without "סיום"), so the reviews light up */
+  if(k===T)P.b.forEach(x=>{if(x.k==='new'&&!x.done&&x.d>0&&Array.isArray(x.ws)&&x.ws.length&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)&&!jnPend(x).length){x.done=amNow();P.t=amNow();amSave()}});
   if(k===T&&wDueR('rev2',18e5).length)P.b.forEach(x=>{if(x.k==='rev2'&&x.done&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=0;x.skip=0;x.go=0;P.t=amNow();amSave()}});
   /* the review step lights up again when more words are due after it was finished (words learned later today) */
   if(k===T&&!P.b.some(x=>x.k==='rev2')&&wDue().length)P.b.forEach(x=>{if(x.k==='rev'&&!x.bo&&x.done&&!(WS&&WS.jr===x.id&&WS.i<WS.list.length)){x.done=0;x.skip=0;x.go=0;x.rl=amNow();P.t=amNow();amSave()}});
@@ -1410,7 +1412,7 @@ function jrCurKey(){try{wR1Release()}catch(e){}const T=dayKey();if(!AMS.js){cons
 const jrCur=P=>P.b.find(x=>!x.done&&!x.bo),jrBonus=P=>P.b.find(x=>!x.done&&x.bo);
 /* what is left behind: plans of days before today that are not finished */
 function jrGap(){const T=dayKey(),o={days:0,words:0,q:0};if(!AMS.js)return o;for(let k=AMS.js;k<T;k=kAdd(k,1)){const P=(AMS.jp||{})[k];if(!P||jrDone(P))continue;o.days++;
-  P.b.forEach(x=>{if(x.done||x.bo)return;if(x.k==='new')o.words+=Math.max(0,x.n-x.d);if(x.k==='q'||x.k==='sim')o.q+=Math.max(0,x.n-x.d)})}
+  P.b.forEach(x=>{if(x.done||x.bo||x.vx)return;if(x.k==='new')o.words+=Math.max(0,x.n-x.d);if(x.k==='q'||x.k==='sim')o.q+=Math.max(0,x.n-x.d)})}
   let ahead=0;for(let k=kAdd(T,1);(AMS.jp||{})[k];k=kAdd(k,1))if(jrDone(AMS.jp[k]))ahead++;o.ahead=jrDone(jrPlan(T))?ahead:0;return o}
 function jrFinish(id,force){const x=jrBlock(id);if(!x||x.done)return;const P=AMS.jp[id.split('|')[0]];
   if((x.k==='q')&&!force&&x.d<x.n){P.t=amNow();amSave();return}
@@ -1482,6 +1484,18 @@ function wKnownDaily(){try{if(!AMS||!AMS.js||!AMD||typeof DW==='undefined')retur
   AMS.ka[day]=[keys,t];amSave()}catch(e){console.warn('known daily',e)}}
 /* the emblem in the journey page's top bar */
 const DSCAP='<svg viewBox="0 0 48 42" aria-hidden="true"><path d="M12 19v10c0 3.6 5.6 6.4 12 6.4S36 32.600 36 29V19l-12 5.600z" fill="var(--btn2)"/><path d="M24 4 2.500 14 24 24l21.500-10z" fill="var(--btn)"/><path d="M24 14l14.500 3.600V27" fill="none" stroke="#f0a92e" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/><path d="M38.500 26.500l-2 6.500h4z" fill="#f0a92e"/><path d="M8 37.500c6-1.800 11-1.200 16 1.500 5-2.700 10-3.300 16-1.500" fill="none" stroke="var(--accent)" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/></svg>';
+/* Jan 1 (her request): one words row on the hub – more words light the SAME step again (grey → blue), and when they are finished the reviews light up.
+   All the day's word groups are shown as one: the open group is the one the row opens, counts and minutes are added up. */
+function jrRows(P,nb){const N=P.b.filter(x=>x.k==='new'&&!x.bo),out=[];
+  P.b.forEach(x=>{if(x.bo)return;if(x.k!=='new'){out.push(Object.assign({},x,{on:x===nb}));return}if(x!==N[0])return;
+    const c=N.find(y=>y===nb)||N.find(y=>!y.done)||N[N.length-1],sum=f=>N.reduce((a,y)=>a+(+y[f]||0),0);
+    out.push(Object.assign({},c,{d:sum('d'),n:N.reduce((a,y)=>a+(y.done?Math.min(y.n,Math.max(y.d||0,0)):y.n||0),0),m:sum('m'),used:sum('used'),on:N.includes(nb),skip:0}))});return out}
+function jrMoreWords(){const T=dayKey(),P=jrPlan(T),o=P.b.find(x=>x.k==='new'&&!x.done&&!x.bo);S.jday=null;persist();if(o)return jrRun(o);let i=P.b.length,id;do{id=T+'|new'+(i++)}while(P.b.some(b=>b.id===id));
+  const nx={id,k:'new',m:12,n:wNPer(),d:0,done:0,used:0,more:1,x:1,vx:1},N=P.b.filter(x=>x.k==='new'&&!x.bo);P.b.splice(N.length?P.b.indexOf(N[N.length-1])+1:0,0,nx);P.t=amNow();amSave();jrRun(nx)}
+/* a tap on the finished words step: more words, or what she answered */
+function jrNewSheet(P){const N=P.b.filter(x=>x.k==='new'&&!x.bo&&x.done);
+  amSheet('מילים',`<div class="jh-sheetb">${wQueueCount()>0?'<button class="btn" id="nsMore">➕ ללמוד עוד מילים</button>':''}${N.map((x,i)=>`<button class="btn secondary" data-nsv="${esc(x.id)}">👀 מה שעניתי${N.length>1?' · קבוצה '+(i+1):''}</button>`).join('')}</div>`);
+  const d=$('amSheet'),m=$('nsMore');if(m)m.onclick=()=>{d.remove();try{jrMoreWords()}catch(err){drawFail(err)}};d.querySelectorAll('[data-nsv]').forEach(b=>b.onclick=()=>{d.remove();try{jvOpen(jrBlock(b.dataset.nsv))}catch(err){drawFail(err)}})}
 function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
   const T=dayKey(),ck=jrCurKey(),goal=jrGoal(T),mins=jrMin(T),gap=jrGap();
   const r=34,c=2*Math.PI*r,f=Math.min(1,mins/goal);
@@ -1504,13 +1518,13 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
       <svg class="am-ring jh-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="bg"/><circle cx="40" cy="40" r="${r}" class="fg" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}"/><text x="40" y="40" text-anchor="middle" style="font-size:17px;font-weight:800">${mins}</text><text x="40" y="54" text-anchor="middle" style="font-size:9px;font-weight:600">מתוך ${goal} דק׳</text></svg>
       ${ck&&ck<T?'<p class="jh-k">יום שפספסת</p>':''}
       <h2>${nb?JBx(nb)[0]+' '+JBx(nb)[1]:bn?(goal>=60?'השעה הושלמה 🎉':'חצי השעה הושלמה 🎉'):ck===T?'סיימת את היום 🎉':'היום הזה הושלם ✓'}</h2>
-      <p class="jh-d">${nb?(nb.x&&nb.k==='new'?`עוד קבוצת מילים עד היעד · עוד ${Math.max(0,goal-mins)} דק׳`:nb.x||fill?`תרגול עד היעד · עוד ${Math.max(0,goal-mins)} דק׳`:jrWhat(nb)):bn?`למדת ${mins} דקות ✓ · מכאן הכול בונוס: ${JBx(bn)[0]} ${JBx(bn)[1]}`:`למדת היום ${mins} דקות${mins<goal?` · היעד ${goal}`:' ✓'}`}</p>${ck===T&&jrExtraTxt(T)?`<p class="jh-d" style="font-size:.8rem">⏱ זמן נוסף היום: ${jrExtraTxt(T)}</p>`:''}
+      <p class="jh-d">${nb?(nb.x&&nb.k==='new'&&mins>=goal?'המילים הנוספות שבחרת ללמוד · אחריהן – החזרות':nb.x&&nb.k==='new'?`עוד קבוצת מילים עד היעד · עוד ${Math.max(0,goal-mins)} דק׳`:nb.x||fill?`תרגול עד היעד · עוד ${Math.max(0,goal-mins)} דק׳`:jrWhat(nb)):bn?`למדת ${mins} דקות ✓ · מכאן הכול בונוס: ${JBx(bn)[0]} ${JBx(bn)[1]}`:`למדת היום ${mins} דקות${mins<goal?` · היעד ${goal}`:' ✓'}`}</p>${ck===T&&jrExtraTxt(T)?`<p class="jh-d" style="font-size:.8rem">⏱ זמן נוסף היום: ${jrExtraTxt(T)}</p>`:''}
       ${nb?`<button class="btn jh-go" id="jrGo">▶ ${jrOpen(nb)||nb.d||nb.used?'להמשיך':'להתחיל'}${ptBtn(ck)}</button>`:bn?`<button class="btn jh-go" id="jrBo">▶ בונוס</button>${ck===T||ck>T?'<button class="link jh-l" id="jrNext">לתוכנית של מחר</button>':''}`:ck===T||ck>T?`<button class="btn jh-go" id="jrNext">▶ לתוכנית של מחר</button>`:''}
-      ${!nb&&ck===T&&wQueueCount()>0?'<button class="link jh-l" id="jrMoreW">➕ ללמוד עוד קבוצת מילים</button>':''}
+      ${ck===T&&!P.b.some(x=>x.k==='new'&&!x.done&&!x.bo)&&wQueueCount()>0?'<button class="link jh-l" id="jrMoreW">➕ ללמוד עוד מילים</button>':''}
       ${nb&&nb.x?'<button class="link jh-l" id="jrNext">לעבור לתוכנית של מחר בכל זאת</button>':''}${ck!==T?`<button class="link jh-l" id="jrToday">← חזרה למסע של היום</button>`:''}
     </section>
     ${ck?ptHub(ck):''}
-    <div class="jh-steps" style="--bn:${Math.min(5,Math.max(3,P.b.filter(x=>x.bo).length))}">${P.b.filter(x=>!x.bo).map(x=>`<button class="jh-st row${x.skip?' skip':x.done?' done':x===nb?' on':''}" data-jstep="${esc(x.id)}"><span class="i" data-e="${JBx(x)[0].replace(/\uFE0F/g,'')}">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}${(()=>{const R=revOver(x);return R&&R.over?`<span class="ov">+${R.over} דק׳</span>`:''})()}</button>`).join('')}${P.b.some(x=>x.bo)?`<p class="jh-bo">⭐ בונוס · לא חובה</p>`+P.b.filter(x=>x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" data-jstep="${esc(x.id)}"><span class="i" data-e="${JBx(x)[0].replace(/\uFE0F/g,'')}">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}</button>`).join(''):''}</div>
+    <div class="jh-steps" style="--bn:${Math.min(5,Math.max(3,P.b.filter(x=>x.bo).length))}">${jrRows(P,nb).map(x=>`<button class="jh-st row${x.skip?' skip':x.done?' done':x.on?' on':''}" data-jstep="${esc(x.id)}"><span class="i" data-e="${JBx(x)[0].replace(/\uFE0F/g,'')}">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.x&&x.k!=='new'?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}${(()=>{const R=revOver(x);return R&&R.over?`<span class="ov">+${R.over} דק׳</span>`:''})()}</button>`).join('')}${P.b.some(x=>x.bo)?`<p class="jh-bo">⭐ בונוס · לא חובה</p>`+P.b.filter(x=>x.bo).map(x=>`<button class="jh-st${x.skip?' skip':x.done?' done':x===nb?' on':''}" data-jstep="${esc(x.id)}"><span class="i" data-e="${JBx(x)[0].replace(/\uFE0F/g,'')}">${x.done?'✓':JBx(x)[0]}</span><span class="n">${x.more?'עוד מילים':x.x?'עד היעד':(x.qt&&SH['q_'+x.qt]||SH[x.k])||JBx(x)[1]}</span><span class="s">${stS(x)}</span>${x.m?`<span class="m">⏱ ${Math.round((x.used||0)/6e4)}/${x.m} דק׳</span>`:''}</button>`).join(''):''}</div>
     <div class="jh-foot">
       <button data-go="amp"><span class="i">📊</span>התקדמות</button>
       <button data-go="amgap" class="${gp?'warn':''}"><span class="i">${gp?'⏳':'✓'}</span>${gp?'פערים':'אין פערים'}</button>
@@ -1522,9 +1536,9 @@ function amHub(){if(!AMD)return amLoading();amWarmUp();wKnownDaily();
   const fo=$('fpOpen');if(fo)fo.onclick=()=>amSheet('תרגול חופשי','<p class="hint">לא חלק מהמסע – לתרגל מה שבא לך.</p><div class="jh-sheetb"><button class="btn secondary" data-sgo="amqh">✏️ שאלות</button><button class="btn secondary" data-sgo="amwp">🧬 תחיליות וסופיות</button></div>');
   amBindNav();
   const g=$('jrGo');if(g)g.onclick=()=>{try{jrRun(nb)}catch(err){drawFail(err)}};const gb=$('jrBo');if(gb)gb.onclick=()=>{try{jrRun(bn)}catch(err){drawFail(err)}};
-  app.querySelectorAll('[data-jstep]').forEach(li=>li.onclick=()=>{const x=jrBlock(li.dataset.jstep);if(!x)return;try{x.done?jvOpen(x):jrRun(x)}catch(err){drawFail(err)}});
+  app.querySelectorAll('[data-jstep]').forEach(li=>li.onclick=()=>{const x=jrBlock(li.dataset.jstep);if(!x)return;try{x.done?(x.k==='new'&&!x.bo&&ck===T?jrNewSheet(P):jvOpen(x)):jrRun(x)}catch(err){drawFail(err)}});
   const nx=$('jrNext');if(nx)nx.onclick=()=>{let k=kAdd(ck>T?ck:T,1);while(AMS.jp&&AMS.jp[k]&&jrDone(AMS.jp[k]))k=kAdd(k,1);jrPlan(k);S.jday=k;persist();draw()};
-  const mw=$('jrMoreW');if(mw)mw.onclick=()=>{const TP=jrPlan(T);const id=T+'|x'+TP.b.length;const nx={id,k:'new',m:12,n:wNPer(),d:0,done:0,used:0,x:1,more:1};TP.b.push(nx);TP.t=amNow();amSave();try{jrRun(nx)}catch(err){drawFail(err)}};
+  const mw=$('jrMoreW');if(mw)mw.onclick=()=>{try{jrMoreWords()}catch(err){drawFail(err)}};
   const td=$('jrToday');if(td)td.onclick=()=>{S.jday=null;persist();draw()};
   app.querySelectorAll('[data-go]').forEach(b=>{if(b.id==='bk')return;b.onclick=()=>go({screen:b.dataset.go,mfrom:'am'})})}
 /* ================= 📖 daily reading passage (Dec 8, her request) =================
@@ -1752,7 +1766,7 @@ function amNewWords(){if(!AMD)return amLoading();wDayJoin();const x=jrBlock(S.jb
   /* another group of new words, as many times as she likes (her request): a new 'new' step is added to the day's plan right after this one (synced with the plan) */
   const mo=$('nwMore');if(mo)mo.onclick=()=>{jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wMaster(w);jrCount(x.id)}});jrFinish(x.id,1);
     const day=String(x.id).split('|')[0],P=AMS.jp[day];if(!P)return go({screen:'am'});let i=P.b.length,id;do{id=day+'|new'+(i++)}while(P.b.some(b=>b.id===id));
-    const nx={id,k:'new',m:12,n:wNPer(),d:0,done:0,used:0,more:1,x:1};P.b.splice(P.b.indexOf(x)+1,0,nx);P.t=amNow();amSave();jrRun(nx)};
+    const nx={id,k:'new',m:12,n:wNPer(),d:0,done:0,used:0,more:1,x:1,vx:1};P.b.splice(P.b.indexOf(x)+1,0,nx);P.t=amNow();amSave();jrRun(nx)};
   const dn=$('nwDone');if(dn)dn.onclick=()=>{jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wMaster(w);jrCount(x.id)}});jrFinish(x.id,1);go({screen:'am'})}}
 
 

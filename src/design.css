@@ -164,3 +164,8 @@ html.ds-tab .st-screen{min-height:0!important}html.ds-tab .totop{bottom:calc(84p
 .wg-st{margin:0;text-align:center;font-size:.86rem;padding:9px 12px;border-radius:14px;background:var(--fill);color:var(--ink)}.wg-st.ok{color:var(--ok);font-weight:700}.wg-st.bad{color:var(--bad)}
 .am-mpath p.am-bef{color:var(--ok)}
 .ds-tabs button.dead,.ds-tabs button.dead.on{color:var(--muted);opacity:.38;background:none;font-weight:600}.wg-dead .jh-head,.wg-dead .wg-now{opacity:.55;filter:grayscale(1)}.wg-dead .wg-now{background:var(--fill);box-shadow:none;text-align:center}
+
+/* Jan 1 (her request): "lit" = blue, only the step to do now; finished and waiting steps are grey (✓ in a grey circle) – every row can still be tapped */
+.jhub .jh-st.row.done::after,.jhub .jh-st.done:not(.row) .i::after{background-color:color-mix(in srgb,var(--muted) 62%,var(--surface))}
+.jhub .jh-st.row:not(.on) .i{background:var(--fill);color:var(--muted)}
+.jhub .jh-st.row.skip{opacity:.75}.jhub .jh-st.row.on .n{color:var(--accent)}
