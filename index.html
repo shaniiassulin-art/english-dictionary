@@ -4006,7 +4006,7 @@ function amNewWords(){if(!AMD)return amLoading();wDayJoin();const x=jrBlock(S.jb
     /* words she marked ✓ in the dictionary leave the learning (counted for the step) */
     jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wLog(w,'known',1,0);wMaster(w);jrCount(x.id)}});
     amSave();const all=jnGrp(x),base={jr:x.id,from:'amnw',t0:amNow(),all,pool:jnBatch(x).slice()};for(let r=1;r<=4;r++)if(wRound(r,all,base))return;draw()};
-  app.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{const r=+b.dataset.round;if(open&&WS.round===r)return go({screen:'amwl'});const so=new Set(jsToSort(x)),rk=jnBatch(x).filter(k=>wInRound(k,r)&&!so.has(k)),ra=rk;if(!wRound(r,ra,Object.assign({jr:x.id,from:'amnw',t0:amNow(),all:ra,pool:jnBatch(x).slice()},open?{hist:WS.hist,counted:WS.counted}:{}),1))amToast('אין מילים שמחכות בסבב הזה')});
+  app.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>{const r=+b.dataset.round;if(open&&WS.round===r)return go({screen:'amwl'});const so=new Set(jsToSort(x)),rk=jnBatch(x).filter(k=>wInRound(k,r)&&!so.has(k)),ra=rk;if(!wRound(r,ra,Object.assign({jr:x.id,from:'amnw',t0:amNow(),all:ra,pool:jnBatch(x).slice()},open?{hist:WS.hist,hn:WS.hn,counted:WS.counted}:{}),1))amToast('אין מילים שמחכות בסבב הזה')});
   /* another group of new words, as many times as she likes (her request): a new 'new' step is added to the day's plan right after this one (synced with the plan) */
   const mo=$('nwMore');if(mo)mo.onclick=()=>{jnBatch(x).forEach(k=>{const w=AMS.w[k],c=jnCard(k);if(w&&w.st===0&&c&&isY(c)){wMaster(w);jrCount(x.id)}});jrFinish(x.id,1);
     const day=String(x.id).split('|')[0],P=AMS.jp[day];if(!P)return go({screen:'am'});let i=P.b.length,id;do{id=day+'|new'+(i++)}while(P.b.some(b=>b.id===id));
@@ -5699,7 +5699,7 @@ const wDayIn=(jr,r)=>{const x=jr&&jrBlock(jr);if(!x||x.k!=='new'||!Array.isArray
 /* pick = she tapped this round herself: it stays open although an earlier round still has words */
 function wRound(r,keys,base,pick){base=base||{};keys=[...new Set((keys||[]).filter(k=>wInRound(k,r)).concat(wDayIn(base.jr,r)))];if(!keys.length)return false;
   if(base.all)base=Object.assign({},base,{all:[...new Set(base.all.concat(keys))]});
-  WS={jr:base.jr,from:base.from||'amnw',t0:base.t0||amNow(),all:base.all||keys,pool:base.pool,ok:base.ok||0,bad:base.bad||0,counted:base.counted||[],hist:base.hist||[],collect:base.collect,
+  WS={jr:base.jr,from:base.from||'amnw',t0:base.t0||amNow(),all:base.all||keys,pool:base.pool,ok:base.ok||0,bad:base.bad||0,counted:base.counted||[],hist:base.hist||[],hn:base.hn||0,collect:base.collect,
     perWord:1,pick:pick?1:0,round:r,list:keys,i:0,hint:0,res:null,cur:null,view:null,mode:r===1?'new':'r2',step:r===1?'tr':'recall',phase:{2:'e2h',3:'he',4:'mc'}[r],t2:r===2?amNow():base.t2};
   /* round 2 = "הפירוש בעברית" written and checked by Gemini, like review 3 (Nov 25, her request – no ידעתי / לא ידעתי) */
   wSave();go({screen:'amwl'});draw();window.scrollTo(0,0);return true}
@@ -5764,7 +5764,7 @@ function jvAdd(k,r,snap,h){const id=WS&&WS.jr;if(!id||!jrBlock(id))return;const 
   JVS.save()}
 function jvList(x){const D=jrDayOf(x),L0=((JV[x.id]||{}).L||[]),h0=new Set(L0.map(e=>e.k+'|'+e.t)),L=L0.concat((((AMS.jv||{})[x.id]||{}).L||[]).filter(e=>!h0.has(e.k+'|'+e.t))).filter(e=>AMS.w[e.k]),have=new Set(L.map(e=>e.k+'|'+e.lt)),out=L.slice();
   /* pages kept for "→ למילה הקודמת" (their id starts with the time) fill in answers made before the archive existed */
-  const old=Object.keys(whh()).map(h=>[parseInt(h.slice(0,-4),36),h]).filter(a=>a[0]>1.7e12&&!L.some(e=>e.h===a[1])).sort((a,b)=>a[0]-b[0]),rows=[];
+  const old=Object.keys(whh()).map(h=>[parseInt(h.slice(0,8),36),h]).filter(a=>a[0]>1.7e12&&!L.some(e=>e.h===a[1])).sort((a,b)=>a[0]-b[0]),rows=[];
   Object.entries(AMS.w).forEach(([k,w])=>(w&&w.log||[]).forEach(g=>{if(g&&dayKey(g[0])===D)rows.push([g[0],k,g])}));rows.sort((a,b)=>a[0]-b[0]);
   const r2=(k,t)=>rows.some(a=>a[1]===k&&a[0]<=t&&a[2][1]==='r2');
   const has2=((AMS.jp||{})[String(x.id).split('|')[0]]||{b:[]}).b.some(y=>y.k==='rev2');
@@ -5792,13 +5792,19 @@ function amStepView(){if(!AMD)return amLoading();const wg=S.jv==='wg',x=wg?null:
   if(h&&JVSN[h]===undefined){JVSN[h]=null;IDB.get('jvh:'+h).then(s=>{JVSN[h]=s||'';if(S.screen==='amjv')amRedrawKeep()})}
   if(h&&JVSN[h]===null){app.innerHTML=`<div class="screen qz am-scr"><div class="nav"><button class="back" id="bk">המסע</button><span class="nav-ic">${HOME}</span></div></div>`;$('bk').onclick=()=>go({screen:'am'});return}
   wHistPage({H,v,snap:h?JVSN[h]:it.old?whh()[it.old]:'',title:wg?'📱 מה שעניתי בווידגט':jvTitle(x),back:wg?'wgt':'am'})}
-function wPrevBind(){const pv=$('wPrev');if(pv&&!pv.onclick)pv.onclick=()=>{WS.view=WS.hist.length-1;wSave();draw();window.scrollTo(0,0)}}
-function wHistPage(J){const H=J?J.H:WS.hist||[],v=Math.max(0,Math.min(J?J.v:WS.view,H.length-1)),it=H[v],w=it&&AMS.w[it.k];if(J&&(!it||!w))return go({screen:'am'});if(!it||!w){WS.view=null;wSave();return draw()}
+/* Jan 1 (her screenshot "60/60" when she had really answered more, of 110): the session keeps its last 60 answers (it is synced, so it stays small);
+   the earlier ones of this round come from the step's archive (JV / AMS.jv, answered since the round began), and the counter shows the real place */
+function wHistAll(){const H=WS&&WS.hist||[];if(!WS||H.length<60||!WS.jr||!WS.t0||!H[0].hid)return H;const t1=parseInt(H[0].hid.slice(0,8),36);if(!(t1>1.6e12))return H;
+  const seen=new Set(),L=[];[JV,AMS.jv||{}].forEach(A=>((A[WS.jr]||{}).L||[]).forEach(e=>{const u=e.k+'|'+e.t;if(e.t>=WS.t0&&e.t<t1&&AMS.w[e.k]&&!seen.has(u)){seen.add(u);L.push(e)}}));
+  return L.sort((a,b)=>a.t-b.t).concat(H)}
+function wHistCnt(v,n){const rev=WS.mode==='rev'&&!WS.perWord,N=Math.max(n,WS.hn||0,rev?WS.i||0:0),all=rev?Math.max(N,(WS.list||[]).length):N;return `${N-n+v+1}/${all}`}
+function wPrevBind(){const pv=$('wPrev');if(pv&&!pv.onclick)pv.onclick=()=>{WS.view=wHistAll().length-1;wSave();draw();window.scrollTo(0,0)}}
+function wHistPage(J){const H=J?J.H:wHistAll(),v=Math.max(0,Math.min(J?J.v:WS.view,H.length-1)),it=H[v],w=it&&AMS.w[it.k];if(J&&(!it||!w))return go({screen:'am'});if(!it||!w){WS.view=null;wSave();return draw()}
   const r=it.res||{},t=r.task||it.task||'',nm=t==='tr'?'תרגום משפט':WTN[t]||WTASKN[t]||'';
   const snap=(J?J.snap:it.hid&&whh()[it.hid])||jvReal(it);
   let h=`<div class="screen qz am-scr">
     <div class="nav"><button class="back" id="bk">${J?(J.back==='wgt'?'ווידגט':'המסע'):'יציאה'}</button><span class="nav-ic">${HOME}</span></div>
-    <div class="am-bar"><span class="am-chip t">${J?esc(J.title):'↩ מילה שכבר עשית'}</span><span>${v+1}/${H.length}</span></div>${J?jvNav(H,v):''}`;
+    <div class="am-bar"><span class="am-chip t">${J?esc(J.title):'↩ מילה שכבר עשית'}</span><span>${J?`${v+1}/${H.length}`:wHistCnt(v,H.length)}</span></div>${J?jvNav(H,v):''}`;
   const fbn=r.pl&&WTN[r.pl]&&r.pl!==t&&!(snap&&/am-fbnote/.test(snap))?fbNote(r.pl,t,r.plw):'';h+=fbn;
   if(snap){h+=`<div class="am-histsnap">${snap}</div>${it.st?`<p class="hint center" style="margin:0">איפה המילה עכשיו: ${esc(wRevLbl(it.st))}</p>`:''}`}
   else{h+=`<div class="am-card"><div class="w"><button class="spk" data-amsay="${esc(w.e)}">${SPK}</button><span>${esc(w.e)}</span></div><div class="m">${esc(w.h)}</div>${wAllMeans(w)}
@@ -6048,7 +6054,7 @@ function wIdeas(w){const k='as|'+wK(w),ai=AMAI[k];let h='';
   return h}
 function wBind(w,x){
   app.querySelectorAll('[data-round]').forEach(b=>b.onclick=()=>wRoundSwitch(+b.dataset.round));
-  const pv=$('wPrev');if(pv)pv.onclick=()=>{WS.view=WS.hist.length-1;wSave();draw();window.scrollTo(0,0)};
+  const pv=$('wPrev');if(pv)pv.onclick=()=>{WS.view=wHistAll().length-1;wSave();draw();window.scrollTo(0,0)};
   app.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{wSave();go({screen:'ampath',pfrom:'amwl'})});
   app.querySelectorAll('[data-wtr]').forEach(b=>{const s=b.dataset.wtr,sp=b.nextElementSibling;if(WTRO[s]!==false&&sp&&/מתרגמת/.test(sp.textContent))trSentMean(s,AMS.w[b.dataset.wtrk]).then(r=>{if(sp.isConnected){sp.textContent=r&&r.h?r.h:'לא הצלחתי לתרגם עכשיו';trFixAdd(sp,r)}})});
   app.querySelectorAll('[data-wtr]').forEach(b=>b.onclick=()=>{const s=b.dataset.wtr;WTRO[s]=WTRO[s]===false;const sp=b.nextElementSibling;b.textContent=WTRO[s]?'הסתרת התרגום':'תרגום לעברית';if(sp)sp.hidden=!WTRO[s];
@@ -6288,7 +6294,7 @@ function wNextWord(){WS.nwOpen=0;WS.trw='';WS.e2hOther='';WS.draft='';WS.busy=fa
   /* remember the answered word, so she can go back to it */
   {const k=WS.list[WS.i],r=WS.res;if(k&&r&&(r.rec||r.ok!=null||r.ai)){const hid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     try{const H=whh(),snap=S.screen==='amwl'?wSnap():'';if(snap){H[hid]=snap;WHHS.save()}try{jvAdd(k,r,snap,hid)}catch(e){console.warn('step archive',e)}}catch(e){}
-    WS.hist=(WS.hist||[]).concat({k,hid,res:JSON.parse(JSON.stringify(r)),task:r.task,st:(AMS.w[k]||{}).st,m:jvMode()}).slice(-60)}WS.view=null}
+    WS.hn=Math.max(WS.hn||0,(WS.hist||[]).length)+1;WS.hist=(WS.hist||[]).concat({k,hid,res:JSON.parse(JSON.stringify(r)),task:r.task,st:(AMS.w[k]||{}).st,m:jvMode()}).slice(-60)}WS.view=null}
   /* a review starts with round 1 for all its words (a new sentence each), then each word's own task */
   if(WS.step==='tr'&&WS.mode!=='new'){WS.res=null;WS.hint=0;WS.i++;if(WS.i>=WS.list.length){WS.i=0;WS.step='recall'}wSave();draw();window.scrollTo(0,0);return}
   if(WS.perWord){wRoundMigrate();
